@@ -18,10 +18,9 @@ setWorkerUrl(workerUrl)
 Wrap `<MapView>` in `<ClientOnly>` on pages.
 
 ## Free Map Layers (`web/app/constants/mapStyles.ts`)
-- `positron` — Light minimal (`https://tiles.openfreemap.org/styles/positron`)
-- `liberty` — Streets & POIs (`https://tiles.openfreemap.org/styles/liberty`)
-- `bright` — High-contrast vector (`https://tiles.openfreemap.org/styles/bright`)
-- `satellite` — ESRI World Imagery raster tiles (`server.arcgisonline.com/.../World_Imagery`)
+- `positron` — Light (`https://tiles.openfreemap.org/styles/positron`, `/images/layers/light.jpeg`)
+- `liberty` — Street (`https://tiles.openfreemap.org/styles/liberty`, `/images/layers/Street.jpeg`)
+- `satellite` — Satellite ESRI World Imagery (`server.arcgisonline.com/.../World_Imagery`, `/images/layers/Satellite.jpeg`)
 
 ## Component Structure
 - `web/app/components/map/MapView.vue` — MapLibre instance, custom markers, drop-pin cursor, exposed camera methods

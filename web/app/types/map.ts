@@ -2,14 +2,13 @@ import type { StyleSpecification } from 'maplibre-gl'
 
 export type LngLatTuple = [number, number]
 
-export type MapStyleId = 'positron' | 'liberty' | 'bright' | 'satellite'
+export type MapStyleId = 'positron' | 'liberty' | 'satellite'
 
 export interface MapStyleOption {
   id: MapStyleId
   label: string
   description: string
-  icon: string
-  previewClass: string
+  previewImage: string
   style: string | StyleSpecification
 }
 

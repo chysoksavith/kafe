@@ -11,6 +11,7 @@ const emit = defineEmits<{
 }>()
 
 const isOpen = ref(false)
+const rootRef = ref<HTMLElement | null>(null)
 
 const activeStyle = computed(
   () => props.styles.find((s) => s.id === props.activeStyleId) ?? props.styles[0],
@@ -20,11 +21,20 @@ const chooseStyle = (id: MapStyleId) => {
   emit('select', id)
   isOpen.value = false
 }
+
+const handleOutsideClick = (event: MouseEvent) => {
+  if (isOpen.value && rootRef.value && !rootRef.value.contains(event.target as Node)) {
+    isOpen.value = false
+  }
+}
+
+onMounted(() => window.addEventListener('click', handleOutsideClick))
+onBeforeUnmount(() => window.removeEventListener('click', handleOutsideClick))
 </script>
 
 <template>
-  <div class="pointer-events-auto relative flex flex-col items-start gap-2">
-    <!-- Layer Options Panel -->
+  <div ref="rootRef" class="pointer-events-auto relative flex flex-col items-start gap-2.5">
+    <!-- Google Maps-style Layer Picker Popover -->
     <Transition
       enter-active-class="transition duration-150 ease-out"
       enter-from-class="translate-y-2 opacity-0 scale-95"
@@ -35,78 +45,65 @@ const chooseStyle = (id: MapStyleId) => {
     >
       <div
         v-if="isOpen"
-        class="w-64 rounded-2xl border border-base-300/80 bg-base-100/95 p-2 shadow-xl shadow-black/10 backdrop-blur-md"
+        class="rounded-2xl border border-base-300/80 bg-base-100/95 p-2.5 shadow-xl shadow-black/12 backdrop-blur-md"
       >
-        <div class="mb-1.5 flex items-center justify-between px-2 pt-1">
-          <span class="text-xs font-semibold uppercase tracking-wider text-base-content/55">
-            Map Layers
-          </span>
-          <button
-            type="button"
-            class="btn btn-ghost btn-xs btn-circle text-base-content/50"
-            aria-label="Close layer picker"
-            @click="isOpen = false"
-          >
-            <i class="fa-solid fa-xmark text-xs" />
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-1.5">
+        <div class="flex items-start gap-2.5">
           <button
             v-for="option in styles"
             :key="option.id"
             type="button"
-            class="flex flex-col items-start gap-1.5 rounded-xl border p-2 text-left transition"
-            :class="
-              option.id === activeStyleId
-                ? 'border-primary bg-primary/10 text-base-content shadow-xs'
-                : 'border-base-300/60 bg-base-100 text-base-content/80 hover:border-base-300 hover:bg-base-200/50'
-            "
+            class="group flex w-16 flex-col items-center gap-1.5 cursor-pointer"
             @click="chooseStyle(option.id)"
           >
-            <div class="flex w-full items-center justify-between">
-              <span
-                class="flex h-7 w-7 items-center justify-center rounded-lg text-xs"
-                :class="option.previewClass"
-              >
-                <i :class="option.icon" />
-              </span>
-              <i
-                v-if="option.id === activeStyleId"
-                class="fa-solid fa-circle-check text-xs text-primary"
+            <div
+              class="relative h-14 w-14 overflow-hidden rounded-xl border-2 bg-base-200 transition-all"
+              :class="
+                option.id === activeStyleId
+                  ? 'border-primary ring-2 ring-primary/20 shadow-xs'
+                  : 'border-base-300/70 group-hover:border-base-content/30'
+              "
+            >
+              <img
+                :src="option.previewImage"
+                :alt="option.label"
+                class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
               />
             </div>
-            <div>
-              <p class="text-xs font-semibold leading-tight">{{ option.label }}</p>
-              <p class="text-[10px] leading-tight text-base-content/55">
-                {{ option.description }}
-              </p>
-            </div>
+            <span
+              class="text-[11px] leading-none transition-colors"
+              :class="
+                option.id === activeStyleId
+                  ? 'font-semibold text-primary'
+                  : 'font-medium text-base-content/75 group-hover:text-base-content'
+              "
+            >
+              {{ option.label }}
+            </span>
           </button>
         </div>
       </div>
     </Transition>
 
-    <!-- Compact Trigger Pill -->
+    <!-- Google Maps-style Square Layers Tile -->
     <button
       type="button"
-      class="flex items-center gap-2.5 rounded-2xl border border-base-300/80 bg-base-100/95 px-3 py-2 text-sm font-medium text-base-content shadow-lg shadow-black/5 backdrop-blur-md transition hover:border-primary/40 hover:bg-base-100"
+      class="group relative h-16 w-16 overflow-hidden rounded-2xl border-2 border-white bg-base-100 shadow-lg shadow-black/15 transition hover:scale-[1.03] active:scale-95 cursor-pointer"
       aria-label="Select map layer"
       :aria-expanded="isOpen"
       @click="isOpen = !isOpen"
     >
-      <span
+      <img
         v-if="activeStyle"
-        class="flex h-6 w-6 items-center justify-center rounded-lg text-xs"
-        :class="activeStyle.previewClass"
-      >
-        <i :class="activeStyle.icon" />
-      </span>
-      <span>{{ activeStyle?.label ?? 'Layers' }}</span>
-      <i
-        class="fa-solid fa-chevron-up text-[10px] text-base-content/50 transition-transform"
-        :class="{ 'rotate-180': isOpen }"
+        :src="activeStyle.previewImage"
+        :alt="activeStyle.label"
+        class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
       />
+      <div
+        class="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-1.5 pt-3 pb-1 text-white"
+      >
+        <i class="fa-solid fa-layer-group text-[10px]" />
+        <span class="text-[11px] font-semibold tracking-tight">Layers</span>
+      </div>
     </button>
   </div>
 </template>

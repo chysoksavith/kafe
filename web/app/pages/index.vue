@@ -135,23 +135,23 @@ const handleResetView = () => {
     <header class="pointer-events-none fixed inset-x-0 top-0 z-20 p-3 sm:p-4">
       <div class="mx-auto flex max-w-6xl flex-col gap-2">
         <div
-          class="pointer-events-auto flex items-center justify-between gap-2.5 rounded-2xl border border-base-300/80 bg-base-100/95 px-3 py-2 shadow-lg shadow-black/5 backdrop-blur-md sm:gap-4 sm:px-4"
+          class="pointer-events-auto flex items-center justify-between gap-2 rounded-2xl border border-base-300/80 bg-base-100/95 px-2.5 py-2 shadow-lg shadow-black/5 backdrop-blur-md sm:gap-3 sm:px-3.5"
         >
           <!-- Brand -->
           <NuxtLink
             to="/"
-            class="flex shrink-0 items-center gap-2.5 rounded-xl px-1 py-0.5 transition hover:opacity-85"
+            class="flex shrink-0 items-center gap-2.5 rounded-xl px-1.5 py-1 transition hover:bg-base-200/60"
           >
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary shadow-xs">
-              <i class="fa-solid fa-mug-hot text-base" />
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <i class="fa-solid fa-mug-hot text-sm" />
             </span>
-            <span class="hidden text-lg font-bold tracking-tight text-base-content sm:inline">Kafe</span>
+            <span class="hidden text-base font-bold tracking-tight text-base-content sm:inline">Kafe</span>
           </NuxtLink>
 
           <!-- Search Input + Results -->
           <div class="relative flex-1 md:max-w-md">
             <label
-              class="input input-sm sm:input-md flex w-full items-center gap-2.5 rounded-xl border-transparent bg-base-200/75 text-base-content transition focus-within:border-primary/40 focus-within:bg-base-100 focus-within:outline-none"
+              class="input input-sm h-9 flex w-full items-center gap-2 rounded-xl border-base-300/60 bg-base-200/65 text-base-content transition focus-within:border-primary/50 focus-within:bg-base-100 focus-within:outline-none"
             >
               <i class="fa-solid fa-magnifying-glass text-xs text-base-content/50" />
               <input
@@ -161,15 +161,16 @@ const handleResetView = () => {
                 placeholder="Search cafés, neighborhoods…"
                 aria-label="Search cafés"
               />
-              <button
+              <UiButton
                 v-if="searchQuery"
-                type="button"
-                class="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-base-content"
+                variant="ghost"
+                size="xs"
+                circle
+                icon="fa-solid fa-xmark text-xs"
+                class="text-base-content/50 hover:text-base-content"
                 aria-label="Clear search"
                 @click="searchQuery = ''"
-              >
-                <i class="fa-solid fa-xmark text-xs" />
-              </button>
+              />
             </label>
 
             <!-- Search Suggestions Dropdown -->
@@ -196,50 +197,49 @@ const handleResetView = () => {
             </div>
           </div>
 
-          <!-- Filters & Pin Action -->
-          <nav class="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Map filters and actions">
-            <div class="hidden items-center gap-1 rounded-xl bg-base-200/70 p-1 md:flex">
-              <button
-                type="button"
-                class="btn btn-xs rounded-lg border-none font-medium"
-                :class="activeFilter === 'all' ? 'bg-base-100 text-base-content shadow-xs' : 'btn-ghost text-base-content/70'"
+          <!-- Filters & Primary Action -->
+          <nav class="flex shrink-0 items-center gap-2" aria-label="Map filters and actions">
+            <div class="hidden items-center gap-0.5 rounded-xl border border-base-300/60 bg-base-200/65 p-1 md:flex">
+              <UiButton
+                variant="ghost"
+                size="xs"
+                class="h-7 rounded-lg px-2.5 font-medium"
+                :class="activeFilter === 'all' ? 'bg-base-100 text-base-content shadow-xs hover:bg-base-100' : 'text-base-content/65'"
                 @click="activeFilter = 'all'"
               >
                 All
-              </button>
-              <button
-                type="button"
-                class="btn btn-xs gap-1.5 rounded-lg border-none font-medium"
-                :class="activeFilter === 'nearby' ? 'bg-base-100 text-base-content shadow-xs' : 'btn-ghost text-base-content/70'"
+              </UiButton>
+              <UiButton
+                variant="ghost"
+                size="xs"
+                icon="fa-solid fa-location-arrow text-[10px]"
+                class="h-7 rounded-lg px-2.5 font-medium"
+                :class="activeFilter === 'nearby' ? 'bg-base-100 text-base-content shadow-xs hover:bg-base-100' : 'text-base-content/65'"
                 @click="activeFilter = 'nearby'"
               >
-                <i class="fa-solid fa-location-arrow text-[10px]" />
                 Nearby
-              </button>
-              <button
-                type="button"
-                class="btn btn-xs gap-1.5 rounded-lg border-none font-medium"
-                :class="activeFilter === 'saved' ? 'bg-base-100 text-base-content shadow-xs' : 'btn-ghost text-base-content/70'"
+              </UiButton>
+              <UiButton
+                variant="ghost"
+                size="xs"
+                icon="fa-regular fa-bookmark text-[10px]"
+                class="h-7 rounded-lg px-2.5 font-medium"
+                :class="activeFilter === 'saved' ? 'bg-base-100 text-base-content shadow-xs hover:bg-base-100' : 'text-base-content/65'"
                 @click="activeFilter = 'saved'"
               >
-                <i class="fa-regular fa-bookmark text-[10px]" />
                 Saved
-              </button>
+              </UiButton>
             </div>
 
-            <button
-              type="button"
-              class="btn btn-sm gap-2 rounded-xl border-none shadow-xs transition"
-              :class="
-                isDropPinMode
-                  ? 'bg-slate-900 text-white hover:bg-slate-800'
-                  : 'btn-primary'
-              "
+            <UiButton
+              :variant="isDropPinMode ? 'neutral' : 'primary'"
+              size="sm"
+              :icon="isDropPinMode ? 'fa-solid fa-xmark text-xs' : 'fa-solid fa-map-pin text-xs'"
+              class="h-9 rounded-xl px-3.5 font-medium shadow-xs"
               @click="isDropPinMode = !isDropPinMode"
             >
-              <i :class="isDropPinMode ? 'fa-solid fa-xmark' : 'fa-solid fa-map-pin'" class="text-xs" />
-              <span class="hidden sm:inline">{{ isDropPinMode ? 'Cancel Pin' : 'Pin Location' }}</span>
-            </button>
+              <span class="hidden sm:inline">{{ isDropPinMode ? 'Cancel' : 'Pin Spot' }}</span>
+            </UiButton>
           </nav>
         </div>
 
@@ -259,9 +259,15 @@ const handleResetView = () => {
         >
           <i class="fa-solid fa-circle-exclamation" />
           <span>{{ locationError }}</span>
-          <button type="button" class="ml-1 opacity-70 hover:opacity-100" @click="locationError = null">
-            <i class="fa-solid fa-xmark" />
-          </button>
+          <UiButton
+            variant="ghost"
+            size="xs"
+            circle
+            icon="fa-solid fa-xmark text-xs"
+            class="opacity-70 hover:opacity-100"
+            aria-label="Dismiss location error"
+            @click="locationError = null"
+          />
         </div>
       </div>
     </header>
