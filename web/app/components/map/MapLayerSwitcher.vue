@@ -59,7 +59,7 @@ const chooseStyle = (id: MapStyleId) => {
             class="flex flex-col items-start gap-1.5 rounded-xl border p-2 text-left transition"
             :class="
               option.id === activeStyleId
-                ? 'border-amber-500 bg-amber-50/70 text-base-content shadow-xs'
+                ? 'border-primary bg-primary/10 text-base-content shadow-xs'
                 : 'border-base-300/60 bg-base-100 text-base-content/80 hover:border-base-300 hover:bg-base-200/50'
             "
             @click="chooseStyle(option.id)"
@@ -73,7 +73,7 @@ const chooseStyle = (id: MapStyleId) => {
               </span>
               <i
                 v-if="option.id === activeStyleId"
-                class="fa-solid fa-circle-check text-xs text-amber-600"
+                class="fa-solid fa-circle-check text-xs text-primary"
               />
             </div>
             <div>
@@ -90,7 +90,7 @@ const chooseStyle = (id: MapStyleId) => {
     <!-- Compact Trigger Pill -->
     <button
       type="button"
-      class="flex items-center gap-2.5 rounded-2xl border border-base-300/80 bg-base-100/95 px-3 py-2 text-sm font-medium text-base-content shadow-lg shadow-black/5 backdrop-blur-md transition hover:border-amber-500/40 hover:bg-base-100"
+      class="flex items-center gap-2.5 rounded-2xl border border-base-300/80 bg-base-100/95 px-3 py-2 text-sm font-medium text-base-content shadow-lg shadow-black/5 backdrop-blur-md transition hover:border-primary/40 hover:bg-base-100"
       aria-label="Select map layer"
       :aria-expanded="isOpen"
       @click="isOpen = !isOpen"

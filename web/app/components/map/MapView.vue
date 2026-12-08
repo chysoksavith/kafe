@@ -46,8 +46,8 @@ const createSpotMarkerElement = (spot: CafeSpot, isSelected: boolean) => {
   el.className = [
     'group relative flex h-9 w-9 items-center justify-center rounded-full border-2 shadow-md transition-transform duration-150 cursor-pointer',
     isSelected
-      ? 'scale-115 border-white bg-amber-600 text-white ring-4 ring-amber-500/30 z-10'
-      : 'border-white bg-white text-amber-700 hover:scale-110 hover:bg-amber-50',
+      ? 'scale-115 border-white bg-primary text-primary-content ring-4 ring-primary/30 z-10'
+      : 'border-white bg-white text-primary hover:scale-110 hover:bg-primary/10',
   ].join(' ')
 
   const icon = document.createElement('i')
@@ -59,7 +59,7 @@ const createSpotMarkerElement = (spot: CafeSpot, isSelected: boolean) => {
   if (spot.saved && !isSelected) {
     const dot = document.createElement('span')
     dot.className =
-      'absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border border-white bg-amber-500'
+      'absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border border-white bg-primary'
     el.appendChild(dot)
   }
 

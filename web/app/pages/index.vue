@@ -123,7 +123,7 @@ const handleResetView = () => {
         <template #fallback>
           <div class="flex h-full w-full items-center justify-center bg-base-100">
             <div class="flex flex-col items-center gap-3 text-base-content/60">
-              <span class="loading loading-spinner loading-md text-amber-600" />
+              <span class="loading loading-spinner loading-md text-primary" />
               <span class="text-sm font-medium">Loading map…</span>
             </div>
           </div>
@@ -142,7 +142,7 @@ const handleResetView = () => {
             to="/"
             class="flex shrink-0 items-center gap-2.5 rounded-xl px-1 py-0.5 transition hover:opacity-85"
           >
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700 shadow-xs">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary shadow-xs">
               <i class="fa-solid fa-mug-hot text-base" />
             </span>
             <span class="hidden text-lg font-bold tracking-tight text-base-content sm:inline">Kafe</span>
@@ -151,7 +151,7 @@ const handleResetView = () => {
           <!-- Search Input + Results -->
           <div class="relative flex-1 md:max-w-md">
             <label
-              class="input input-sm sm:input-md flex w-full items-center gap-2.5 rounded-xl border-transparent bg-base-200/75 text-base-content transition focus-within:border-amber-500/40 focus-within:bg-base-100 focus-within:outline-none"
+              class="input input-sm sm:input-md flex w-full items-center gap-2.5 rounded-xl border-transparent bg-base-200/75 text-base-content transition focus-within:border-primary/40 focus-within:bg-base-100 focus-within:outline-none"
             >
               <i class="fa-solid fa-magnifying-glass text-xs text-base-content/50" />
               <input
@@ -185,7 +185,7 @@ const handleResetView = () => {
                 @click="handleSelectSpot(spot.id)"
               >
                 <div class="flex items-center gap-2.5">
-                  <i class="fa-solid fa-mug-hot text-xs text-amber-600" />
+                  <i class="fa-solid fa-mug-hot text-xs text-primary" />
                   <div>
                     <p class="text-xs font-semibold text-base-content">{{ spot.name }}</p>
                     <p class="text-[11px] text-base-content/55">{{ spot.neighborhood }}</p>
@@ -233,7 +233,7 @@ const handleResetView = () => {
               :class="
                 isDropPinMode
                   ? 'bg-slate-900 text-white hover:bg-slate-800'
-                  : 'bg-amber-600 text-white hover:bg-amber-700'
+                  : 'btn-primary'
               "
               @click="isDropPinMode = !isDropPinMode"
             >
@@ -246,9 +246,9 @@ const handleResetView = () => {
         <!-- Drop Pin Mode Banner -->
         <div
           v-if="isDropPinMode"
-          class="pointer-events-auto mx-auto flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50/95 px-4 py-1.5 text-xs font-medium text-amber-900 shadow-md backdrop-blur-md"
+          class="pointer-events-auto mx-auto flex items-center gap-2 rounded-full border border-primary/25 bg-base-100/95 px-4 py-1.5 text-xs font-medium text-base-content shadow-md backdrop-blur-md"
         >
-          <i class="fa-solid fa-crosshairs text-amber-600" />
+          <i class="fa-solid fa-crosshairs text-primary" />
           <span>Click anywhere on the map to drop a pin</span>
         </div>
 
@@ -314,7 +314,7 @@ const handleResetView = () => {
       >
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <i class="fa-solid fa-map-pin text-sm" />
             </span>
             <h3 class="text-base font-bold text-base-content">Save Pin Location</h3>
@@ -362,7 +362,7 @@ const handleResetView = () => {
           </button>
           <button
             type="submit"
-            class="btn btn-sm gap-1.5 rounded-xl border-none bg-amber-600 text-white hover:bg-amber-700"
+            class="btn btn-primary btn-sm gap-1.5 rounded-xl"
           >
             <i class="fa-solid fa-check text-xs" />
             Save Pin

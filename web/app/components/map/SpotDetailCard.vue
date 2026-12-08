@@ -19,7 +19,7 @@ const emit = defineEmits<{
   >
     <div class="flex items-start justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <i :class="spot.isCustom ? 'fa-solid fa-location-dot' : 'fa-solid fa-mug-hot'" class="text-sm" />
         </span>
         <div>
@@ -52,7 +52,7 @@ const emit = defineEmits<{
         <button
           type="button"
           class="btn btn-xs gap-1.5 rounded-lg"
-          :class="spot.saved ? 'bg-amber-100 text-amber-800 border-amber-200' : 'btn-ghost text-base-content/70'"
+          :class="spot.saved ? 'bg-primary/10 text-primary border-primary/20' : 'btn-ghost text-base-content/70'"
           @click="emit('toggleSave', spot.id)"
         >
           <i :class="spot.saved ? 'fa-solid fa-bookmark' : 'fa-regular fa-bookmark'" class="text-[11px]" />
@@ -72,7 +72,7 @@ const emit = defineEmits<{
 
       <button
         type="button"
-        class="btn btn-xs gap-1.5 rounded-lg border-none bg-amber-600 text-white hover:bg-amber-700"
+        class="btn btn-primary btn-xs gap-1.5 rounded-lg"
         @click="emit('focusSpot', spot)"
       >
         <i class="fa-solid fa-location-arrow text-[10px]" />

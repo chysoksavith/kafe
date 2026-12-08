@@ -19,13 +19,13 @@ const emit = defineEmits<{
     <!-- Locate Me Button -->
     <button
       type="button"
-      class="btn btn-square btn-sm h-10 w-10 rounded-xl border border-base-300/80 bg-base-100/95 text-base-content shadow-lg shadow-black/5 backdrop-blur-md transition hover:border-amber-500/40 hover:bg-base-100 hover:text-amber-600"
+      class="btn btn-square btn-sm h-10 w-10 rounded-xl border border-base-300/80 bg-base-100/95 text-base-content shadow-lg shadow-black/5 backdrop-blur-md transition hover:border-primary/40 hover:bg-base-100 hover:text-primary"
       title="My location"
       aria-label="Locate my position"
       :disabled="isLocating"
       @click="emit('locateMe')"
     >
-      <span v-if="isLocating" class="loading loading-spinner loading-xs text-amber-600" />
+      <span v-if="isLocating" class="loading loading-spinner loading-xs text-primary" />
       <i v-else class="fa-solid fa-location-crosshairs text-sm" />
     </button>
 
@@ -59,7 +59,7 @@ const emit = defineEmits<{
 
       <button
         type="button"
-        class="flex h-10 w-10 items-center justify-center text-base-content/80 transition hover:bg-base-200/80 hover:text-amber-600 active:scale-95"
+        class="flex h-10 w-10 items-center justify-center text-base-content/80 transition hover:bg-base-200/80 hover:text-primary active:scale-95"
         title="Reset bearing to north"
         aria-label="Reset bearing to north"
         @click="emit('resetNorth')"
@@ -74,7 +74,7 @@ const emit = defineEmits<{
 
       <button
         type="button"
-        class="flex h-10 w-10 items-center justify-center text-base-content/80 transition hover:bg-base-200/80 hover:text-amber-600 active:scale-95"
+        class="flex h-10 w-10 items-center justify-center text-base-content/80 transition hover:bg-base-200/80 hover:text-primary active:scale-95"
         title="Reset default view"
         aria-label="Reset default view"
         @click="emit('resetView')"
