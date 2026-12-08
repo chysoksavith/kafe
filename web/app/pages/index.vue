@@ -104,7 +104,7 @@ const handleResetView = () => {
 </script>
 
 <template>
-  <div class="relative h-screen w-screen overflow-hidden bg-base-200">
+  <div class="fixed inset-0 h-dvh w-full overflow-hidden bg-base-200">
     <!-- Full-screen Map Layer -->
     <main class="absolute inset-0 h-full w-full">
       <ClientOnly>
