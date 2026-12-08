@@ -23,7 +23,7 @@ Coordination layer and single source of truth for all AI agents working across `
 2. **Web (`web/`)**:
    - **MapLibre v6 Worker**: Always keep `setWorkerUrl(workerUrl)` with `?worker&url` in `web/app/components/map/MapView.vue`.
    - **Light Mode UI**: Keep `data-theme="light"` in `web/nuxt.config.ts` and `themes: light --default;` in `web/app/assets/css/main.css`.
-   - **Reuse UI & Composables**: Check `web/app/components/` and `web/app/composables/` before creating new components or state helpers.
+   - **Reuse UI & Composables**: Reuse `<UiButton>` (`web/app/components/ui/Button.vue`) and `<FormInput>`, `<FormTextarea>`, `<FormSelect>`, `<FormCheckbox>`, `<FormToggle>`, `<FormField>` (`web/app/components/form/`) instead of raw HTML/DaisyUI inputs or buttons. Check `web/app/composables/` before creating new helpers.
 3. **Ponytail Simplicity & Anti-Bloat**:
    - **Smallest complete change**: Check if it already exists in `api/` or `web/`, or in installed dependencies, before writing new abstractions.
    - **Zero unrequested dependencies**: NEVER run `pnpm add` / `npm install` without explicit user permission.

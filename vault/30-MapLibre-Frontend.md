@@ -28,3 +28,5 @@ Wrap `<MapView>` in `<ClientOnly>` on pages.
 - `web/app/components/map/MapControls.vue` — Redesigned Zoom In/Out, Compass, Home, Locate Me, Zoom pill
 - `web/app/components/map/MapLayerSwitcher.vue` — Bottom-left style picker
 - `web/app/components/map/SpotDetailCard.vue` — Floating pin detail card
+- `web/app/components/ui/Button.vue` — Reusable DaisyUI v5 button (`<UiButton>`)
+- `web/app/components/form/` — Reusable DaisyUI v5 form primitives (`<FormField>`, `<FormInput>`, `<FormTextarea>`, `<FormSelect>`, `<FormCheckbox>`, `<FormToggle>`)

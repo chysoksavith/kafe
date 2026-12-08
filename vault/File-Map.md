@@ -27,6 +27,8 @@ Check this map before globbing `api/` or `web/`.
 | MapLibre canvas & worker | `web/app/components/map/MapView.vue` |
 | Map UI controls | `web/app/components/map/MapControls.vue`, `web/app/components/map/MapLayerSwitcher.vue` |
 | Spot detail card | `web/app/components/map/SpotDetailCard.vue` |
+| Reusable UI button | `web/app/components/ui/Button.vue` |
+| Reusable form primitives | `web/app/components/form/Field.vue`, `web/app/components/form/Input.vue`, `web/app/components/form/Textarea.vue`, `web/app/components/form/Select.vue`, `web/app/components/form/Checkbox.vue`, `web/app/components/form/Toggle.vue` |
 | State & API composables | `web/app/composables/useMapSpots.ts`, `web/app/composables/useApi.ts` |
 | Tile styles & types | `web/app/constants/mapStyles.ts`, `web/app/types/map.ts` |
 | Tailwind v4 + DaisyUI v5 CSS | `web/app/assets/css/main.css` |
