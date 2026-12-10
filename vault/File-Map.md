@@ -8,27 +8,27 @@ tags: [reference, file-map]
 
 Back to [[00-Index]]
 
-Check this map before globbing `api/` or `web/`.
+Check this map before globbing `app/api/` or `app/web/`.
 
-## API (`api/`)
+## API (`app/api/`)
 | Purpose | Path |
 | :--- | :--- |
-| App entry | `api/src/main.ts` |
-| Root module | `api/src/app.module.ts` |
-| Health endpoint | `api/src/modules/health/health.controller.ts` |
-| Prisma schema | `api/prisma/schema.prisma` |
-| Prisma service & module | `api/src/prisma/prisma.service.ts`, `api/src/prisma/prisma.module.ts` |
+| App entry | `app/api/src/main.ts` |
+| Root module | `app/api/src/app.module.ts` |
+| Health endpoint | `app/api/src/modules/health/health.controller.ts` |
+| Prisma schema | `app/api/prisma/schema.prisma` |
+| Prisma service & module | `app/api/src/prisma/prisma.service.ts`, `app/api/src/prisma/prisma.module.ts` |
 
-## Web (`web/`)
+## Web (`app/web/`)
 | Purpose | Path |
 | :--- | :--- |
-| Root app & layout | `web/app/app.vue`, `web/app/layouts/default.vue` |
-| Main map page | `web/app/pages/index.vue` |
-| MapLibre canvas & worker | `web/app/components/map/MapView.vue` |
-| Map UI controls | `web/app/components/map/MapControls.vue`, `web/app/components/map/MapLayerSwitcher.vue` |
-| Spot detail card | `web/app/components/map/SpotDetailCard.vue` |
-| Reusable UI button | `web/app/components/ui/Button.vue` |
-| Reusable form primitives | `web/app/components/form/Field.vue`, `web/app/components/form/Input.vue`, `web/app/components/form/Textarea.vue`, `web/app/components/form/Select.vue`, `web/app/components/form/Checkbox.vue`, `web/app/components/form/Toggle.vue` |
-| State & API composables | `web/app/composables/useMapSpots.ts`, `web/app/composables/useApi.ts` |
-| Tile styles & types | `web/app/constants/mapStyles.ts`, `web/app/types/map.ts` |
-| Tailwind v4 + DaisyUI v5 CSS | `web/app/assets/css/main.css` |
+| Root app & layout | `app/web/app/app.vue`, `app/web/app/layouts/default.vue` |
+| Main map page | `app/web/app/pages/index.vue` |
+| MapLibre canvas & worker | `app/web/app/components/map/MapView.vue` |
+| Map UI controls | `app/web/app/components/map/MapControls.vue`, `app/web/app/components/map/MapLayerSwitcher.vue` |
+| Spot detail card | `app/web/app/components/map/SpotDetailCard.vue` |
+| Reusable UI button | `app/web/app/components/ui/Button.vue` |
+| Reusable form primitives | `app/web/app/components/form/Field.vue`, `app/web/app/components/form/Input.vue`, `app/web/app/components/form/Textarea.vue`, `app/web/app/components/form/Select.vue`, `app/web/app/components/form/Checkbox.vue`, `app/web/app/components/form/Toggle.vue` |
+| State & API composables | `app/web/app/composables/useMapSpots.ts`, `app/web/app/composables/useApi.ts` |
+| Tile styles & types | `app/web/app/constants/mapStyles.ts`, `app/web/app/types/map.ts` |
+| Tailwind v4 + DaisyUI v5 CSS | `app/web/app/assets/css/main.css` |

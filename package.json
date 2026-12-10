@@ -2,12 +2,12 @@
   "name": "kafe",
   "private": true,
   "scripts": {
-    "dev:api": "pnpm --dir api start:dev",
-    "dev:web": "pnpm --dir web dev",
-    "dev": "sh -c 'pnpm --dir api start:dev & pnpm --dir web dev & wait'",
-    "build:api": "pnpm --dir api build",
-    "build:web": "pnpm --dir web build",
+    "dev:api": "pnpm --dir app/api start:dev",
+    "dev:web": "pnpm --dir app/web dev",
+    "dev": "sh -c 'pnpm --dir app/api start:dev & pnpm --dir app/web dev & wait'",
+    "build:api": "pnpm --dir app/api build",
+    "build:web": "pnpm --dir app/web build",
     "build": "pnpm build:api && pnpm build:web",
-    "test:api": "pnpm --dir api test"
+    "test:api": "pnpm --dir app/api test"
   }
 }

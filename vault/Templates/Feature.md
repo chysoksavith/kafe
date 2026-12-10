@@ -7,8 +7,8 @@ type: template
 Back to [[00-Index]]
 
 ## Scope
-- Backend (`api/`):
-- Frontend (`web/`):
+- Backend (`app/api/`):
+- Frontend (`app/web/`):
 
 ## Verification
 -

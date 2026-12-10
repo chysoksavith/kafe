@@ -17,15 +17,15 @@ setWorkerUrl(workerUrl)
 ```
 Wrap `<MapView>` in `<ClientOnly>` on pages.
 
-## Free Map Layers (`web/app/constants/mapStyles.ts`)
+## Free Map Layers (`app/web/app/constants/mapStyles.ts`)
 - `positron` — Light (`https://tiles.openfreemap.org/styles/positron`, `/images/layers/light.jpeg`)
 - `liberty` — Street (`https://tiles.openfreemap.org/styles/liberty`, `/images/layers/Street.jpeg`)
 - `satellite` — Satellite ESRI World Imagery (`server.arcgisonline.com/.../World_Imagery`, `/images/layers/Satellite.jpeg`)
 
 ## Component Structure
-- `web/app/components/map/MapView.vue` — MapLibre instance, custom markers, drop-pin cursor, exposed camera methods
-- `web/app/components/map/MapControls.vue` — Redesigned Zoom In/Out, Compass, Home, Locate Me, Zoom pill
-- `web/app/components/map/MapLayerSwitcher.vue` — Bottom-left style picker
-- `web/app/components/map/SpotDetailCard.vue` — Floating pin detail card
-- `web/app/components/ui/Button.vue` — Reusable DaisyUI v5 button (`<UiButton>`)
-- `web/app/components/form/` — Reusable DaisyUI v5 form primitives (`<FormField>`, `<FormInput>`, `<FormTextarea>`, `<FormSelect>`, `<FormCheckbox>`, `<FormToggle>`)
+- `app/web/app/components/map/MapView.vue` — MapLibre instance, custom markers, drop-pin cursor, exposed camera methods
+- `app/web/app/components/map/MapControls.vue` — Redesigned Zoom In/Out, Compass, Home, Locate Me, Zoom pill
+- `app/web/app/components/map/MapLayerSwitcher.vue` — Bottom-left style picker
+- `app/web/app/components/map/SpotDetailCard.vue` — Floating pin detail card
+- `app/web/app/components/ui/Button.vue` — Reusable DaisyUI v5 button (`<UiButton>`)
+- `app/web/app/components/form/` — Reusable DaisyUI v5 form primitives (`<FormField>`, `<FormInput>`, `<FormTextarea>`, `<FormSelect>`, `<FormCheckbox>`, `<FormToggle>`)

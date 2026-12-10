@@ -8,24 +8,24 @@ Coordination layer and single source of truth for all AI agents working across `
 
 | Directory | Stack | Guide / Entry |
 | :--- | :--- | :--- |
-| `api/` | NestJS 12 (`nodenext` ESM) + Prisma 7 (`@prisma/adapter-pg`) + PostgreSQL 16 | [api/src/main.ts](api/src/main.ts) |
-| `web/` | Nuxt 4 + Vue 3.5 + MapLibre GL 6 + Tailwind v4 + DaisyUI v5 (`light`) | [web/app/pages/index.vue](web/app/pages/index.vue) |
+| `app/api/` | NestJS 12 (`nodenext` ESM) + Prisma 7 (`@prisma/adapter-pg`) + PostgreSQL 16 | [app/api/src/main.ts](app/api/src/main.ts) |
+| `app/web/` | Nuxt 4 + Vue 3.5 + MapLibre GL 6 + Tailwind v4 + DaisyUI v5 (`light`) | [app/web/app/pages/index.vue](app/web/app/pages/index.vue) |
 | `vault/` | Obsidian Second Brain (architecture, domain model, `File-Map.md`, decisions) | [vault/00-Index.md](vault/00-Index.md) |
 
 ---
 
 ## 1. Mandatory Architectural Invariants
 
-1. **API (`api/`)**:
-   - **ESM (`nodenext`)**: Relative TS imports in `api/src/` MUST end in `.js`.
-   - **Prisma 7**: Generated client lives in `api/src/generated/prisma/` via `@prisma/adapter-pg`; inject `PrismaService` from `api/src/prisma/`.
+1. **API (`app/api/`)**:
+   - **ESM (`nodenext`)**: Relative TS imports in `app/api/src/` MUST end in `.js`.
+   - **Prisma 7**: Generated client lives in `app/api/src/generated/prisma/` via `@prisma/adapter-pg`; inject `PrismaService` from `app/api/src/prisma/`.
    - **Thin Controllers**: `Controller` (DTO validation) → `Service` (business logic + Prisma).
-2. **Web (`web/`)**:
-   - **MapLibre v6 Worker**: Always keep `setWorkerUrl(workerUrl)` with `?worker&url` in `web/app/components/map/MapView.vue`.
-   - **Light Mode UI**: Keep `data-theme="light"` in `web/nuxt.config.ts` and `themes: light --default;` in `web/app/assets/css/main.css`.
-   - **Reuse UI & Composables**: Reuse `<UiButton>` (`web/app/components/ui/Button.vue`) and `<FormInput>`, `<FormTextarea>`, `<FormSelect>`, `<FormCheckbox>`, `<FormToggle>`, `<FormField>` (`web/app/components/form/`) instead of raw HTML/DaisyUI inputs or buttons. Check `web/app/composables/` before creating new helpers.
+2. **Web (`app/web/`)**:
+   - **MapLibre v6 Worker**: Always keep `setWorkerUrl(workerUrl)` with `?worker&url` in `app/web/app/components/map/MapView.vue`.
+   - **Light Mode UI**: Keep `data-theme="light"` in `app/web/nuxt.config.ts` and `themes: light --default;` in `app/web/app/assets/css/main.css`.
+   - **Reuse UI & Composables**: Reuse `<UiButton>` (`app/web/app/components/ui/Button.vue`) and `<FormInput>`, `<FormTextarea>`, `<FormSelect>`, `<FormCheckbox>`, `<FormToggle>`, `<FormField>` (`app/web/app/components/form/`) instead of raw HTML/DaisyUI inputs or buttons. Check `app/web/app/composables/` before creating new helpers.
 3. **Ponytail Simplicity & Anti-Bloat**:
-   - **Smallest complete change**: Check if it already exists in `api/` or `web/`, or in installed dependencies, before writing new abstractions.
+   - **Smallest complete change**: Check if it already exists in `app/api/` or `app/web/`, or in installed dependencies, before writing new abstractions.
    - **Zero unrequested dependencies**: NEVER run `pnpm add` / `npm install` without explicit user permission.
    - **YAGNI / Root-cause / Delete over add**: Fix shared logic once; remove dead code immediately.
 
@@ -38,6 +38,6 @@ Coordination layer and single source of truth for all AI agents working across `
 
 | Area Touched | Targeted Verification Command |
 | :--- | :--- |
-| **API (`api/`)** | `pnpm --dir api build && pnpm --dir api lint && pnpm --dir api test` |
-| **Web (`web/`)** | `pnpm --dir web build` |
+| **API (`app/api/`)** | `pnpm --dir app/api build && pnpm --dir app/api lint && pnpm --dir app/api test` |
+| **Web (`app/web/`)** | `pnpm --dir app/web build` |
 | **Second Brain (`vault/`)** | `python3 scripts/validate_vault.py` |

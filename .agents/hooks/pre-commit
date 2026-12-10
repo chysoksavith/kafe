@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Ponytail Pre-Commit Hook for Kafe
 # Runs fast automated gates (vault validation) and prints targeted reminders
-# for staged api/ and web/ files. Bypass with: git commit --no-verify
+# for staged app/api/ and app/web/ files. Bypass with: git commit --no-verify
 
 STAGED=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null)
 if [ -z "$STAGED" ]; then
   exit 0
 fi
 
-API_FILES=$(echo "$STAGED" | grep -E "^api/src/.*\.ts$" || true)
-PRISMA_FILES=$(echo "$STAGED" | grep -E "^api/prisma/schema\.prisma$" || true)
-WEB_FILES=$(echo "$STAGED" | grep -E "^web/app/.*\.(vue|ts|css)$" || true)
+API_FILES=$(echo "$STAGED" | grep -E "^app/api/src/.*\.ts$" || true)
+PRISMA_FILES=$(echo "$STAGED" | grep -E "^app/api/prisma/schema\.prisma$" || true)
+WEB_FILES=$(echo "$STAGED" | grep -E "^app/web/app/.*\.(vue|ts|css)$" || true)
 VAULT_FILES=$(echo "$STAGED" | grep -E "^vault/.*\.md$" || true)
 
 if [ -z "$API_FILES" ] && [ -z "$PRISMA_FILES" ] && [ -z "$WEB_FILES" ] && [ -z "$VAULT_FILES" ]; then
@@ -23,7 +23,7 @@ echo "KAFE PRE-COMMIT CHECK"
 if [ -n "$API_FILES" ]; then
   echo "API files staged:"
   echo "$API_FILES" | sed 's/^/  /'
-  echo "  - Relative TS imports in api/src/ end in .js (nodenext)?"
+  echo "  - Relative TS imports in app/api/src/ end in .js (nodenext)?"
 fi
 
 if [ -n "$WEB_FILES" ]; then

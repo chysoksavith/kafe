@@ -11,12 +11,12 @@ Back to [[00-Index]]
 ## Core User Goal
 Users open Kafe to view a full-screen map of **the best coffee spots**, filter by **All / Nearby / Saved**, search by café or neighborhood, switch map layers (including **Satellite**), and **drop custom pins** for new coffee finds.
 
-## Current Frontend Model (`web/app/types/map.ts`)
+## Current Frontend Model (`app/web/app/types/map.ts`)
 - `CafeSpot`: `id`, `name`, `neighborhood`, `notes`, `coordinates: [lng, lat]`, `saved: boolean`, `isCustom?: boolean`
-- State & helpers live in `web/app/composables/useMapSpots.ts`.
+- State & helpers live in `app/web/app/composables/useMapSpots.ts`.
 
-## Recommended Next Backend Model (`api/prisma/schema.prisma`)
+## Recommended Next Backend Model (`app/api/prisma/schema.prisma`)
 When persisting pins to PostgreSQL:
 - `Cafe` model: `id` (cuid/uuid), `name`, `neighborhood`, `notes`, `lat` (Float), `lng` (Float), `rating` (Float?), `specialty` (String?), `hasWifi` (Boolean), `createdAt`, `updatedAt`.
-- NestJS module: `api/src/modules/cafes/` (`cafes.module.ts`, `cafes.controller.ts`, `cafes.service.ts`) injecting `PrismaService`.
+- NestJS module: `app/api/src/modules/cafes/` (`cafes.module.ts`, `cafes.controller.ts`, `cafes.service.ts`) injecting `PrismaService`.
 - Connect frontend `useMapSpots.ts` to `$fetch(\`\${apiBase}/cafes\`)`.

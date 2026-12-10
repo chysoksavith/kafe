@@ -7,7 +7,7 @@ Errors (exit 1):
   2. Broken [[WikiLinks]]
   3. Notes missing frontmatter / `type:` or using an unknown type
   4. Unfilled template placeholders ({{date}}, {{Name}}) outside Templates/
-  5. Code paths in backticks (api/..., web/...) that no longer exist
+  5. Code paths in backticks (app/api/..., app/web/...) that no longer exist
 
 Warnings (exit 0, or exit 1 with --strict):
   6. Stale notes: `last_verified` older than STALE_DAYS
@@ -48,7 +48,7 @@ VALID_TYPES = {
 
 LINK_RE = re.compile(r"\[\[([^\]\|]+)(?:\|[^\]]+)?\]\]")
 CODE_PATH_RE = re.compile(
-    r"`((?:api|web)/[A-Za-z0-9_/.\-]+\.(?:ts|js|mjs|vue|css|prisma|json))`"
+    r"`(app/(?:api|web)/[A-Za-z0-9_/.\-]+\.(?:ts|js|mjs|vue|css|prisma|json))`"
 )
 PLACEHOLDER_RE = re.compile(r"\{\{\s*[A-Za-z_]+\s*\}\}")
 

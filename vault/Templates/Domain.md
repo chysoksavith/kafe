@@ -10,7 +10,7 @@ Back to [[00-Index]]
 {{What this domain owns in Kafe.}}
 
 ## Models & Contracts
-- Prisma model: `api/prisma/schema.prisma`
+- Prisma model: `app/api/prisma/schema.prisma`
 - API endpoints:
 - Frontend types/composables:
 

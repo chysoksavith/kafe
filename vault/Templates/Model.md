@@ -6,7 +6,7 @@ type: template
 
 Back to [[00-Index]]
 
-## Schema (`api/prisma/schema.prisma`)
+## Schema (`app/api/prisma/schema.prisma`)
 - Fields:
 - Indexes / Relations:
 

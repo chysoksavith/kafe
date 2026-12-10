@@ -16,7 +16,7 @@ Update `vault/` **in the same task** ONLY when introducing or structurally modif
 
 | Changed Component | Target Vault Notes |
 | :--- | :--- |
-| **New/moved files in `api/` or `web/`** | `vault/File-Map.md` |
+| **New/moved files in `app/api/` or `app/web/`** | `vault/File-Map.md` |
 | **Prisma model / API contract** | `vault/20-Cafe-Domain-Model.md` (and `vault/File-Map.md`) |
 | **MapLibre layer / style / UI pattern** | `vault/30-MapLibre-Frontend.md` |
 | **Architecture / stack / UX decision** | `vault/40-Decisions-Log.md` (use `Templates/Decision.md`) |

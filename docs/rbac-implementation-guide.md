@@ -1,11 +1,11 @@
 # Dynamic RBAC Implementation Guide (Complete Flow)
 
-End-to-end, step-by-step guide to implement **Setup → User Registration & Login → Dynamic Roles & Permissions → Admin Control → Frontend UI** in Kafe (`api/` NestJS 12 + Prisma 7 + PostgreSQL, and `web/` Nuxt 4).
+End-to-end, step-by-step guide to implement **Setup → User Registration & Login → Dynamic Roles & Permissions → Admin Control → Frontend UI** in Kafe (`app/api/` NestJS 12 + Prisma 7 + PostgreSQL, and `app/web/` Nuxt 4).
 
 > **Kafe Rules:**
-> - Relative TypeScript imports in `api/src/` **must** end with `.js` (`nodenext` ESM).
+> - Relative TypeScript imports in `app/api/src/` **must** end with `.js` (`nodenext` ESM).
 > - Keep controllers thin (validation + routing) and put business logic + Prisma in services.
-> - In `web/`, reuse `<UiButton>` and `<Form*>` components.
+> - In `app/web/`, reuse `<UiButton>` and `<Form*>` components.
 
 ---
 
@@ -13,16 +13,16 @@ End-to-end, step-by-step guide to implement **Setup → User Registration & Logi
 
 ### 1.1 Install Backend Packages
 ```bash
-pnpm --dir api add @nestjs/jwt argon2 class-validator class-transformer
+pnpm --dir app/api add @nestjs/jwt argon2 class-validator class-transformer
 ```
 
-### 1.2 Add JWT Environment Variables (`api/.env`)
+### 1.2 Add JWT Environment Variables (`app/api/.env`)
 ```env
 JWT_SECRET="replace-with-a-long-random-secret"
 JWT_EXPIRES_IN="7d"
 ```
 
-### 1.3 Define RBAC Tables (`api/prisma/schema.prisma`)
+### 1.3 Define RBAC Tables (`app/api/prisma/schema.prisma`)
 ```prisma
 model User {
   id           String    @id @default(cuid())
@@ -78,13 +78,13 @@ model RolePermission {
 
 ### 1.4 Run Migration & Generate Client
 ```bash
-pnpm --dir api exec prisma migrate dev --name init_rbac
-pnpm --dir api exec prisma generate
+pnpm --dir app/api exec prisma migrate dev --name init_rbac
+pnpm --dir app/api exec prisma generate
 ```
 
 ---
 
-## Step 2: Seed Default Roles, Permissions & First Admin (`api/prisma/seed.ts`)
+## Step 2: Seed Default Roles, Permissions & First Admin (`app/api/prisma/seed.ts`)
 
 Before any user can register, the database needs:
 1. **Permissions** (all action keys your API supports).
@@ -108,12 +108,12 @@ const PERMISSIONS = [
 
 Run seed:
 ```bash
-pnpm --dir api exec prisma db seed
+pnpm --dir app/api exec prisma db seed
 ```
 
 ---
 
-## Step 3: Create Public User Flow (`api/src/modules/auth/`)
+## Step 3: Create Public User Flow (`app/api/src/modules/auth/`)
 
 Files to create:
 - `auth.module.ts` (imports `PrismaModule`, `JwtModule.registerAsync(...)`)
@@ -144,21 +144,21 @@ Files to create:
 
 ---
 
-## Step 4: Protect Routes with RBAC Guards (`api/src/common/`)
+## Step 4: Protect Routes with RBAC Guards (`app/api/src/common/`)
 
 Create three building blocks:
 
-1. **`JwtAuthGuard`** (`api/src/common/guards/jwt-auth.guard.ts`)
+1. **`JwtAuthGuard`** (`app/api/src/common/guards/jwt-auth.guard.ts`)
    - Reads `Authorization: Bearer <token>`.
    - Verifies token via `JwtService.verifyAsync(token)`.
    - Queries `User` from Prisma (including `role` + `permissions`) so role changes or bans apply immediately.
    - Rejects if user not found or `isActive === false`.
    - Attaches `request.user = { id, email, name, role, permissions: string[] }`.
 
-2. **`@RequirePermissions(...keys: string[])`** (`api/src/common/decorators/require-permissions.decorator.ts`)
+2. **`@RequirePermissions(...keys: string[])`** (`app/api/src/common/decorators/require-permissions.decorator.ts`)
    - Stores required permission keys via `SetMetadata('permissions', keys)`.
 
-3. **`PermissionsGuard`** (`api/src/common/guards/permissions.guard.ts`)
+3. **`PermissionsGuard`** (`app/api/src/common/guards/permissions.guard.ts`)
    - Reads required keys using `Reflector`.
    - Checks that `request.user.permissions` contains every required key → otherwise throws `403 ForbiddenException`.
 
@@ -174,7 +174,7 @@ remove(@Param('id') id: string) {
 
 ---
 
-## Step 5: Admin Dashboard API (`api/src/modules/roles/` & `users/`)
+## Step 5: Admin Dashboard API (`app/api/src/modules/roles/` & `users/`)
 
 Protect all admin endpoints with `@UseGuards(JwtAuthGuard, PermissionsGuard)`.
 
@@ -196,21 +196,21 @@ Protect all admin endpoints with `@UseGuards(JwtAuthGuard, PermissionsGuard)`.
 
 ---
 
-## Step 6: Connect Nuxt 4 Frontend (`web/`)
+## Step 6: Connect Nuxt 4 Frontend (`app/web/`)
 
-1. **`useAuth()` Composable (`web/app/composables/useAuth.ts`)**
+1. **`useAuth()` Composable (`app/web/app/composables/useAuth.ts`)**
    - Store token in `useCookie('kafe_token')` and user in `useState('auth_user')`.
    - Expose `login()`, `register()`, `logout()`, `fetchMe()`, and `hasPermission(key: string)`.
-   - Update `web/app/composables/useApi.ts` to send `Authorization: Bearer <token>` automatically.
+   - Update `app/web/app/composables/useApi.ts` to send `Authorization: Bearer <token>` automatically.
 
 2. **Public Auth Pages**
-   - `web/app/pages/login.vue` (using `<FormInput>`, `<UiButton>`)
-   - `web/app/pages/register.vue` (using `<FormInput>`, `<UiButton>`)
+   - `app/web/app/pages/login.vue` (using `<FormInput>`, `<UiButton>`)
+   - `app/web/app/pages/register.vue` (using `<FormInput>`, `<UiButton>`)
 
-3. **Admin Route Guard (`web/app/middleware/admin.ts`)**
+3. **Admin Route Guard (`app/web/app/middleware/admin.ts`)**
    - Redirect to `/login` if not logged in, or `/` if user lacks admin permissions (`user:read` / `role:read`).
 
-4. **Admin Dashboard Pages (`web/app/pages/admin/`)**
+4. **Admin Dashboard Pages (`app/web/app/pages/admin/`)**
    - `admin/roles.vue` — Create/edit roles and toggle grouped `<FormCheckbox>` permissions.
    - `admin/users.vue` — Search users, change role via `<FormSelect>`, ban/unban via `<FormToggle>`.
 
@@ -220,8 +220,8 @@ Protect all admin endpoints with `@UseGuards(JwtAuthGuard, PermissionsGuard)`.
 
 Run automated checks:
 ```bash
-pnpm --dir api build && pnpm --dir api lint && pnpm --dir api test
-pnpm --dir web build
+pnpm --dir app/api build && pnpm --dir app/api lint && pnpm --dir app/api test
+pnpm --dir app/web build
 ```
 
 Then test the complete flow manually:
