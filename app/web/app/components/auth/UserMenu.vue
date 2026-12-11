@@ -1,4 +1,13 @@
 <script setup lang="ts">
+const props = withDefaults(
+  defineProps<{
+    placement?: 'header' | 'sidebar';
+  }>(),
+  {
+    placement: 'header',
+  },
+);
+
 const { token, user, isAdmin, fetchMe, logout } = useAuth();
 const toast = useToast();
 const { t } = useI18n();
@@ -31,7 +40,11 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div v-if="user" class="dropdown dropdown-end">
+  <div
+    v-if="user"
+    class="dropdown"
+    :class="props.placement === 'sidebar' ? 'dropdown-top dropdown-right' : 'dropdown-end'"
+  >
     <button
       type="button"
       tabindex="0"
@@ -51,7 +64,8 @@ async function handleLogout() {
 
     <div
       tabindex="0"
-      class="dropdown-content z-40 mt-2.5 w-64 rounded-2xl bg-base-100 border border-base-300/90 shadow-xl overflow-hidden"
+      class="dropdown-content z-40 w-64 rounded-2xl bg-base-100 border border-base-300/90 shadow-xl overflow-hidden"
+      :class="props.placement === 'sidebar' ? 'ml-2 mb-1' : 'mt-2.5'"
     >
       <!-- User Info Header -->
       <div class="px-4 py-3 bg-base-200/40 border-b border-base-200">
@@ -97,6 +111,17 @@ async function handleLogout() {
     </div>
   </div>
 
+  <UiButton
+    v-else-if="props.placement === 'sidebar'"
+    to="/login"
+    variant="ghost"
+    size="sm"
+    circle
+    icon="fa-solid fa-right-to-bracket text-sm"
+    class="h-10 w-10 text-base-content/75 hover:bg-base-200 hover:text-primary"
+    :title="t('auth.signIn')"
+    :aria-label="t('auth.signIn')"
+  />
   <UiButton v-else to="/login" variant="ghost" size="sm" class="h-9 rounded-xl">
     {{ t('auth.signIn') }}
   </UiButton>
