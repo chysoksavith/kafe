@@ -162,7 +162,7 @@ onMounted(() => {
     style: resolveStyle(props.styleId),
     center: DEFAULT_MAP_CENTER,
     zoom: DEFAULT_MAP_ZOOM,
-    attributionControl: { compact: true },
+    attributionControl: false,
   })
 
   map.on('load', () => {

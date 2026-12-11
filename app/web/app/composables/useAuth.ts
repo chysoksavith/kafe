@@ -1,0 +1,96 @@
+import type { ApiResponse, AuthUser } from '~/types/auth';
+
+interface AuthPayload {
+  accessToken: string;
+  user: AuthUser;
+}
+
+/** Manages authentication state, cookie token, and permission checks. */
+export const useAuth = () => {
+  const api = useApi();
+  const token = useCookie<string | null>('kafe_token', {
+    default: () => null,
+    sameSite: 'lax',
+  });
+  const user = useState<AuthUser | null>('auth_user', () => null);
+
+  /** Signs in with email and password and stores the session token. */
+  async function login(email: string, password: string) {
+    const res = await api<ApiResponse<AuthPayload>>('/auth/login', {
+      method: 'POST',
+      body: { email, password },
+    });
+    token.value = res.data.accessToken;
+    user.value = res.data.user;
+    return res.data.user;
+  }
+
+  /** Registers a new public user and stores the returned token. */
+  async function register(name: string, email: string, password: string) {
+    const res = await api<ApiResponse<AuthPayload>>('/auth/register', {
+      method: 'POST',
+      body: { name, email, password },
+    });
+    token.value = res.data.accessToken;
+    await fetchMe();
+    return user.value;
+  }
+
+  /** Fetches the current authenticated user and permissions from /auth/me. */
+  async function fetchMe() {
+    if (!token.value) {
+      user.value = null;
+      return null;
+    }
+    try {
+      const res = await api<ApiResponse<AuthUser>>('/auth/me');
+      user.value = res.data;
+      return res.data;
+    } catch {
+      token.value = null;
+      user.value = null;
+      return null;
+    }
+  }
+
+  /** Clears the auth cookie and in-memory user state. */
+  function logout() {
+    token.value = null;
+    user.value = null;
+  }
+
+  /** Checks whether the current user holds the given permission key. */
+  function hasPermission(key: string) {
+    if (user.value?.role?.name === 'super-admin') {
+      return true;
+    }
+    return user.value?.permissions?.includes(key) ?? false;
+  }
+
+  const isAdmin = computed(
+    () =>
+      user.value?.role?.name === 'super-admin' ||
+      hasPermission('user:read') ||
+      hasPermission('role:read'),
+  );
+
+  /** Returns the post-login landing route based on the user's permissions. */
+  function getDefaultRoute() {
+    if (isAdmin.value) {
+      return '/admin';
+    }
+    return '/';
+  }
+
+  return {
+    token,
+    user,
+    isAdmin,
+    login,
+    register,
+    fetchMe,
+    logout,
+    hasPermission,
+    getDefaultRoute,
+  };
+};

@@ -1,0 +1,102 @@
+<script setup lang="ts">
+const { token, user, isAdmin, fetchMe, logout } = useAuth();
+const toast = useToast();
+
+const initials = computed(() => {
+  const name = user.value?.name?.trim() || user.value?.email || 'U';
+  return name.slice(0, 2).toUpperCase();
+});
+
+onMounted(async () => {
+  if (token.value && !user.value) {
+    await fetchMe();
+  }
+});
+
+/** Closes the focus-based dropdown menu after an action. */
+function closeMenu() {
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+}
+
+/** Signs out the current user and shows a toast notification. */
+async function handleLogout() {
+  closeMenu();
+  logout();
+  toast.info('Signed out');
+  await navigateTo('/login');
+}
+</script>
+
+<template>
+  <div v-if="user" class="dropdown dropdown-end">
+    <button
+      type="button"
+      tabindex="0"
+      aria-label="Account menu"
+      class="btn btn-ghost btn-circle avatar placeholder h-9 w-9 min-h-0 border border-base-300/80"
+    >
+      <div v-if="user.avatarUrl" class="w-8 rounded-full">
+        <img :src="user.avatarUrl" :alt="user.name" />
+      </div>
+      <div
+        v-else
+        class="bg-primary text-primary-content w-8 rounded-full text-xs font-bold flex items-center justify-center"
+      >
+        <span>{{ initials }}</span>
+      </div>
+    </button>
+
+    <div
+      tabindex="0"
+      class="dropdown-content z-40 mt-2.5 w-64 rounded-2xl bg-base-100 border border-base-300/90 shadow-xl overflow-hidden"
+    >
+      <!-- User Info Header -->
+      <div class="px-4 py-3 bg-base-200/40 border-b border-base-200">
+        <p class="text-sm font-semibold text-base-content truncate">{{ user.name }}</p>
+        <p class="text-xs text-base-content/60 truncate mt-0.5">{{ user.email }}</p>
+      </div>
+
+      <!-- Navigation Links -->
+      <ul class="p-1.5 flex flex-col gap-0.5">
+        <li>
+          <NuxtLink
+            to="/profile"
+            class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-base-content/80 hover:bg-base-200 hover:text-base-content transition-colors"
+            @click="closeMenu"
+          >
+            <i class="fa-regular fa-user w-4 text-center text-xs text-base-content/60" />
+            <span>Profile</span>
+          </NuxtLink>
+        </li>
+        <li v-if="isAdmin">
+          <NuxtLink
+            to="/admin"
+            class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-base-content/80 hover:bg-base-200 hover:text-base-content transition-colors"
+            @click="closeMenu"
+          >
+            <i class="fa-solid fa-gauge-high w-4 text-center text-xs text-base-content/60" />
+            <span>Admin Dashboard</span>
+          </NuxtLink>
+        </li>
+      </ul>
+
+      <!-- Sign Out -->
+      <div class="p-1.5 border-t border-base-200">
+        <button
+          type="button"
+          class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-error hover:bg-error/10 transition-colors cursor-pointer"
+          @click="handleLogout"
+        >
+          <i class="fa-solid fa-right-from-bracket w-4 text-center text-xs" />
+          <span>Sign out</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <UiButton v-else to="/login" variant="ghost" size="sm" class="h-9 rounded-xl">
+    Sign in
+  </UiButton>
+</template>

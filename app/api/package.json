@@ -16,6 +16,7 @@
     "start:prod": "node dist/main",
     "lint": "oxlint --type-aware src/ test/",
     "db:seed": "tsc --ignoreConfig prisma/seed.ts --outDir dist --rootDir . --module nodenext --moduleResolution nodenext --target ES2023 --esModuleInterop --skipLibCheck && node dist/prisma/seed.js",
+    "db:seed:permissions": "tsc --ignoreConfig prisma/seed-permissions.ts --outDir dist --rootDir . --module nodenext --moduleResolution nodenext --target ES2023 --esModuleInterop --skipLibCheck && node dist/prisma/seed-permissions.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",

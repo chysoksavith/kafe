@@ -1,6 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import argon2 from 'argon2';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import { PERMISSIONS, seedPermissions } from './seed-permissions.js';
 
 try {
   process.loadEnvFile();
@@ -17,32 +18,9 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString }),
 });
 
-const PERMISSIONS = [
-  { key: 'cafe:read', group: 'cafes', description: 'View cafes' },
-  { key: 'cafe:create', group: 'cafes', description: 'Pin a new cafe' },
-  { key: 'cafe:update', group: 'cafes', description: 'Edit any cafe' },
-  { key: 'cafe:delete', group: 'cafes', description: 'Delete any cafe' },
-  { key: 'user:read', group: 'users', description: 'View user list' },
-  { key: 'user:manage', group: 'users', description: 'Ban users or change roles' },
-  { key: 'role:read', group: 'roles', description: 'View roles & permissions' },
-  { key: 'role:manage', group: 'roles', description: 'Create/edit/delete roles' },
-] as const;
-
-const PUBLIC_USER_PERMISSION_KEYS = ['cafe:read', 'cafe:create'] as const;
-
+/** Seeds default roles, all permissions, and initial admin/super-admin accounts. */
 async function main() {
-  const permissionsByKey = new Map<string, string>();
-
-  for (const perm of PERMISSIONS) {
-    const record = await prisma.permission.upsert({
-      where: { key: perm.key },
-      update: { group: perm.group, description: perm.description },
-      create: perm,
-    });
-    permissionsByKey.set(record.key, record.id);
-  }
-
-  const userRole = await prisma.role.upsert({
+  await prisma.role.upsert({
     where: { name: 'user' },
     update: { isSystem: true, isDefault: true },
     create: {
@@ -66,21 +44,19 @@ async function main() {
     },
   });
 
-  await prisma.rolePermission.createMany({
-    data: PUBLIC_USER_PERMISSION_KEYS.map((key) => ({
-      roleId: userRole.id,
-      permissionId: permissionsByKey.get(key)!,
-    })),
-    skipDuplicates: true,
+  const superAdminRole = await prisma.role.upsert({
+    where: { name: 'super-admin' },
+    update: { isSystem: true, isDefault: false },
+    create: {
+      name: 'super-admin',
+      label: 'Super Administrator',
+      description: 'Unrestricted access to all resources',
+      isSystem: true,
+      isDefault: false,
+    },
   });
 
-  await prisma.rolePermission.createMany({
-    data: Array.from(permissionsByKey.values()).map((permissionId) => ({
-      roleId: adminRole.id,
-      permissionId,
-    })),
-    skipDuplicates: true,
-  });
+  await seedPermissions(prisma);
 
   const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? 'admin@kafe.local')
     .trim()
@@ -100,8 +76,29 @@ async function main() {
     },
   });
 
+  const superAdminEmail = (
+    process.env.SEED_SUPER_ADMIN_EMAIL ?? 'superadmin@kafe.local'
+  )
+    .trim()
+    .toLowerCase();
+  const superAdminPassword =
+    process.env.SEED_SUPER_ADMIN_PASSWORD ?? 'SuperAdmin123!';
+  const superAdminPasswordHash = await argon2.hash(superAdminPassword);
+
+  await prisma.user.upsert({
+    where: { email: superAdminEmail },
+    update: {},
+    create: {
+      email: superAdminEmail,
+      name: 'Super Admin',
+      passwordHash: superAdminPasswordHash,
+      roleId: superAdminRole.id,
+      isActive: true,
+    },
+  });
+
   console.log(
-    `Seeded ${PERMISSIONS.length} permissions, roles (user, admin), and admin user (${adminEmail}).`,
+    `Seeded ${PERMISSIONS.length} permissions, roles (user, admin, super-admin), and admin users (${adminEmail}, ${superAdminEmail}).`,
   );
 }
 

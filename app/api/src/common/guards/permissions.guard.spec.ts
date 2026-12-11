@@ -3,8 +3,8 @@ import { Reflector } from '@nestjs/core';
 import { vi } from 'vitest';
 import { PermissionsGuard } from './permissions.guard.js';
 
-function createContext(permissions?: string[]) {
-  const request = permissions ? { user: { permissions } } : {};
+function createContext(permissions?: string[], roleName = 'user') {
+  const request = permissions ? { user: { role: { name: roleName }, permissions } } : {};
   return {
     getHandler: () => ({}),
     getClass: () => ({}),
@@ -43,5 +43,10 @@ describe('PermissionsGuard', () => {
     expect(() => guard.canActivate(createContext(['role:read']))).toThrow(
       ForbiddenException,
     );
+  });
+
+  it('allows super-admin role regardless of explicit permission list', () => {
+    reflectorMock.getAllAndOverride.mockReturnValue(['role:manage', 'user:manage']);
+    expect(guard.canActivate(createContext([], 'super-admin'))).toBe(true);
   });
 });

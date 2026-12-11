@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import type { AdminNavItem } from '~/components/admin/Sidebar.vue';
+
+const route = useRoute();
+const { hasPermission, user } = useAuth();
+
+const sidebarCollapsed = ref(false);
+
+const canReadUsers = computed(
+  () => user.value?.role?.name === 'super-admin' || hasPermission('user:read'),
+);
+const canReadRoles = computed(
+  () => user.value?.role?.name === 'super-admin' || hasPermission('role:read'),
+);
+
+const visibleNavItems = computed<AdminNavItem[]>(() => {
+  const items: AdminNavItem[] = [
+    { label: 'Overview', to: '/admin', icon: 'fa-solid fa-gauge-high' },
+  ];
+  if (canReadUsers.value) {
+    items.push({ label: 'Users', to: '/admin/users', icon: 'fa-solid fa-users' });
+  }
+  if (canReadRoles.value) {
+    items.push({ label: 'Roles & Permissions', to: '/admin/roles', icon: 'fa-solid fa-shield-halved' });
+  }
+  return items;
+});
+
+const currentSectionTitle = computed(() => {
+  const match = visibleNavItems.value.find((item) => item.to === route.path);
+  return match?.label ?? 'Admin Dashboard';
+});
+</script>
+
+<template>
+  <div class="drawer lg:drawer-open min-h-screen bg-base-200/70">
+    <input id="admin-drawer" type="checkbox" class="drawer-toggle" />
+
+    <div class="drawer-content flex flex-col min-w-0 w-full">
+      <!-- Top Bar -->
+      <header class="navbar h-16 min-h-16 bg-base-100 border-b border-base-300 px-4 lg:px-6 sticky top-0 z-20">
+        <div class="flex-1 flex items-center gap-2 min-w-0">
+          <label
+            for="admin-drawer"
+            aria-label="Open admin menu"
+            class="btn btn-ghost btn-sm btn-square lg:hidden"
+          >
+            <i class="fa-solid fa-bars" />
+          </label>
+          <span class="text-sm font-semibold text-base-content/80 truncate">
+            {{ currentSectionTitle }}
+          </span>
+        </div>
+
+        <div class="flex-none flex items-center gap-2">
+          <UiButton to="/" variant="ghost" size="sm">
+            <i class="fa-solid fa-map-location-dot text-xs" />
+            <span class="hidden sm:inline">View Map</span>
+          </UiButton>
+          <AuthUserMenu />
+        </div>
+      </header>
+
+      <!-- Full-Width Page Content -->
+      <main class="flex-1 w-full px-4 py-5 lg:px-6 lg:py-6">
+        <slot />
+      </main>
+    </div>
+
+    <!-- Collapsible Sidebar -->
+    <div class="drawer-side z-30">
+      <label for="admin-drawer" aria-label="Close admin menu" class="drawer-overlay" />
+      <AdminSidebar
+        v-model:collapsed="sidebarCollapsed"
+        :items="visibleNavItems"
+        :active-path="route.path"
+      >
+        <template #footer="{ collapsed, showTooltip, hideTooltip }">
+          <div
+            class="w-full"
+            @mouseenter="showTooltip($event, 'Back to Map')"
+            @mouseleave="hideTooltip"
+          >
+            <UiButton
+              to="/"
+              variant="outline"
+              size="sm"
+              :block="!collapsed"
+              :class="collapsed ? 'w-full px-0 justify-center' : ''"
+            >
+              <i class="fa-solid fa-arrow-left text-xs" />
+              <span v-if="!collapsed">Back to Map</span>
+            </UiButton>
+          </div>
+        </template>
+      </AdminSidebar>
+    </div>
+  </div>
+</template>
