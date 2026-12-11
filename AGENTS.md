@@ -2,6 +2,8 @@
 
 Coordination layer and single source of truth for all AI agents working across `kafe/`.
 
+**Product Scope:** Public-login map web app where users pin favorite places (cafés, food spots, and custom locations), save favorites to their personal list, and share pins with other users.
+
 ---
 
 ## 0. Workspace Map & Guides
