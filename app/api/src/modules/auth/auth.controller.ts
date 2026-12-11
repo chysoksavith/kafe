@@ -1,6 +1,18 @@
-import { Body, Controller, Post } from '@nestjs/common';
-import { sendResponse } from '../../common/utils/api-response.js';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import type { AuthenticatedUser } from '../../common/types/auth.types.js';
+import { sendSuccess } from '../../common/utils/api-response.js';
 import { AuthService } from './auth.service.js';
+import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 
 @Controller('auth')
@@ -10,6 +22,19 @@ export class AuthController {
   @Post('register')
   async register(@Body() dto: RegisterDto) {
     const result = await this.authService.register(dto);
-    return sendResponse(result, 'User registered successfully');
+    return sendSuccess(result, 'User registered successfully');
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  async login(@Body() dto: LoginDto) {
+    const result = await this.authService.login(dto);
+    return sendSuccess(result, 'Login successful');
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  me(@CurrentUser() user: AuthenticatedUser) {
+    return sendSuccess(user, 'Current user fetched');
   }
 }

@@ -1,6 +1,8 @@
 import {
   ConflictException,
+  ForbiddenException,
   InternalServerErrorException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
@@ -15,6 +17,7 @@ describe('AuthService', () => {
     user: {
       findUnique: vi.fn(),
       create: vi.fn(),
+      update: vi.fn(),
     },
     role: {
       findFirst: vi.fn(),
@@ -118,6 +121,112 @@ describe('AuthService', () => {
       ).rejects.toThrow(InternalServerErrorException);
 
       expect(prismaMock.user.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('login', () => {
+    it('verifies credentials, updates lastLoginAt, and returns token + user with permissions', async () => {
+      const passwordHash = await argon2.hash('password123');
+      prismaMock.user.findUnique.mockResolvedValue({
+        id: 'user-1',
+        email: 'alice@example.com',
+        name: 'Alice',
+        isActive: true,
+        passwordHash,
+        role: {
+          id: 'role-user',
+          name: 'user',
+          label: 'Public User',
+          permissions: [
+            { permission: { key: 'cafe:read' } },
+            { permission: { key: 'cafe:create' } },
+          ],
+        },
+      });
+      prismaMock.user.update.mockResolvedValue({});
+      jwtServiceMock.signAsync.mockResolvedValue('login-jwt-token');
+
+      const result = await authService.login({
+        email: '  Alice@Example.COM ',
+        password: 'password123',
+      });
+
+      expect(prismaMock.user.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { email: 'alice@example.com' },
+        }),
+      );
+      expect(prismaMock.user.update).toHaveBeenCalledWith({
+        where: { id: 'user-1' },
+        data: { lastLoginAt: expect.any(Date) },
+      });
+      expect(jwtServiceMock.signAsync).toHaveBeenCalledWith({
+        sub: 'user-1',
+        email: 'alice@example.com',
+      });
+      expect(result).toEqual({
+        accessToken: 'login-jwt-token',
+        user: {
+          id: 'user-1',
+          email: 'alice@example.com',
+          name: 'Alice',
+          role: { id: 'role-user', name: 'user', label: 'Public User' },
+          permissions: ['cafe:read', 'cafe:create'],
+        },
+      });
+    });
+
+    it('throws UnauthorizedException when user is not found', async () => {
+      prismaMock.user.findUnique.mockResolvedValue(null);
+
+      await expect(
+        authService.login({
+          email: 'missing@example.com',
+          password: 'password123',
+        }),
+      ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('throws UnauthorizedException when password is invalid', async () => {
+      const passwordHash = await argon2.hash('password123');
+      prismaMock.user.findUnique.mockResolvedValue({
+        id: 'user-1',
+        email: 'alice@example.com',
+        name: 'Alice',
+        isActive: true,
+        passwordHash,
+        role: { id: 'role-user', name: 'user', label: 'Public User', permissions: [] },
+      });
+
+      await expect(
+        authService.login({
+          email: 'alice@example.com',
+          password: 'wrong-password',
+        }),
+      ).rejects.toThrow(UnauthorizedException);
+
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
+    });
+
+    it('throws ForbiddenException when account is disabled', async () => {
+      const passwordHash = await argon2.hash('password123');
+      prismaMock.user.findUnique.mockResolvedValue({
+        id: 'user-1',
+        email: 'alice@example.com',
+        name: 'Alice',
+        isActive: false,
+        passwordHash,
+        role: { id: 'role-user', name: 'user', label: 'Public User', permissions: [] },
+      });
+
+      await expect(
+        authService.login({
+          email: 'alice@example.com',
+          password: 'password123',
+        }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
     });
   });
 });

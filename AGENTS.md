@@ -28,6 +28,7 @@ Coordination layer and single source of truth for all AI agents working across `
    - **Smallest complete change**: Check if it already exists in `app/api/` or `app/web/`, or in installed dependencies, before writing new abstractions.
    - **Zero unrequested dependencies**: NEVER run `pnpm add` / `npm install` without explicit user permission.
    - **YAGNI / Root-cause / Delete over add**: Fix shared logic once; remove dead code immediately.
+   - **Clean Function Comments**: Add a brief, one-line comment on functions/methods explaining what they do; keep comments clean and avoid over-explaining obvious lines.
 
 ---
 
