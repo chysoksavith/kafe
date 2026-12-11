@@ -9,3 +9,4 @@ trigger: always_on
 - **ESM Imports in API:** Relative TS imports in `app/api/src/` must use `.js` extensions (`nodenext`).
 - **MapLibre v6 Worker:** Always keep `setWorkerUrl(workerUrl)` with `?worker&url` in `app/web/app/components/map/MapView.vue`.
 - **Light Mode UI:** Keep `app/web/` in light mode (`data-theme="light"`).
+- **Postman Collection Sync:** Whenever an API endpoint, route, or request DTO changes in `app/api/src/modules/`, update `app/api/postman/kafe.postman_collection.json` and run `pnpm --dir app/api postman:sync` (or `pnpm --dir app/api postman:sync -- --validate` if `POSTMAN_API_KEY` is not set).

@@ -15,8 +15,12 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+    it('should return standard response with "Hello World!"', () => {
+      expect(appController.getHello()).toEqual({
+        success: true,
+        message: 'Success',
+        data: 'Hello World!',
+      });
     });
   });
 });

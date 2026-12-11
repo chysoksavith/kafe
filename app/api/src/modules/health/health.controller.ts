@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { sendResponse } from '../../common/utils/api-response.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 @Controller('health')
@@ -9,9 +10,12 @@ export class HealthController {
   async check() {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
-      return { status: 'ok', database: 'connected' };
+      return sendResponse({ status: 'ok', database: 'connected' }, 'Healthy');
     } catch {
-      return { status: 'degraded', database: 'disconnected' };
+      return sendResponse(
+        { status: 'degraded', database: 'disconnected' },
+        'Database disconnected',
+      );
     }
   }
 }

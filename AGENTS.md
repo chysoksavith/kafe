@@ -34,6 +34,7 @@ Coordination layer and single source of truth for all AI agents working across `
 ## 2. Second Brain & Targeted Verification Gate
 
 - **Second Brain**: Read `vault/00-Index.md` and `vault/File-Map.md` before scanning directories. Sync `vault/` notes only when adding or structurally changing Prisma models, API contracts, MapLibre layers, or architectural decisions (use `.agents/skills/second-brain-sync/SKILL.md`).
+- **Postman Collection Sync**: Whenever adding, renaming, or changing an API endpoint or request DTO in `app/api/src/modules/`, update `app/api/postman/kafe.postman_collection.json` and run `pnpm --dir app/api postman:sync` (or `-- --validate` if `POSTMAN_API_KEY` is not set).
 - **Targeted Verification** (run only checks matching touched files):
 
 | Area Touched | Targeted Verification Command |
