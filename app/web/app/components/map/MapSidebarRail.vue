@@ -22,11 +22,11 @@ const { t, locale, toggleLocale } = useI18n();
     <!-- Brand Logo -->
     <NuxtLink
       to="/"
-      class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition hover:bg-primary/15"
+      class="flex h-10 w-10 items-center justify-center rounded-xl bg-base-200/70 p-1.5 transition hover:bg-base-200"
       :title="t('brand.name')"
       :aria-label="t('brand.name')"
     >
-      <i class="fa-solid fa-mug-hot text-base" />
+      <img src="/images/favicon.ico" :alt="t('brand.name')" class="h-full w-full rounded-lg object-contain" />
     </NuxtLink>
 
     <!-- Panel Collapse / Expand Toggle -->

@@ -78,6 +78,8 @@ export const km = {
     email: 'អ៊ីមែល',
     emailPlaceholder: 'you@example.com',
     password: 'ពាក្យសម្ងាត់',
+    showPassword: 'បង្ហាញពាក្យសម្ងាត់',
+    hidePassword: 'លាក់ពាក្យសម្ងាត់',
     noAccount: 'មិនទាន់មានគណនីមែនទេ?',
     createOne: 'បង្កើតគណនី',
     createAccount: 'បង្កើតគណនី',

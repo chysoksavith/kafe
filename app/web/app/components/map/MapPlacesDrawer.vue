@@ -58,7 +58,7 @@ const { t } = useI18n();
             <i class="fa-solid fa-magnifying-glass text-xs text-base-content/50" />
             <input
               :value="searchQuery"
-              type="search"
+              type="text"
               class="grow text-sm placeholder:text-base-content/45"
               :placeholder="t('map.searchPlaceholder')"
               :aria-label="t('map.searchAria')"
@@ -88,42 +88,45 @@ const { t } = useI18n();
         </div>
 
         <!-- Filter Segmented Tabs -->
-        <div class="grid grid-cols-3 gap-1 rounded-xl bg-base-200/70 p-1">
+        <div class="grid grid-cols-3 gap-1 rounded-xl bg-base-200/80 p-1">
           <button
             type="button"
-            class="rounded-lg py-1.5 text-xs font-medium transition cursor-pointer"
+            class="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs transition cursor-pointer"
             :class="
               activeFilter === 'all'
-                ? 'bg-base-100 text-base-content shadow-xs'
-                : 'text-base-content/65 hover:text-base-content'
+                ? 'bg-primary font-semibold text-primary-content shadow-xs'
+                : 'font-medium text-base-content/65 hover:bg-base-100/60 hover:text-base-content'
             "
             @click="emit('selectFilter', 'all')"
           >
-            {{ t('map.allPlaces') }}
+            <i class="fa-regular fa-compass text-[11px]" />
+            <span>{{ t('map.allPlaces') }}</span>
           </button>
           <button
             type="button"
-            class="rounded-lg py-1.5 text-xs font-medium transition cursor-pointer"
+            class="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs transition cursor-pointer"
             :class="
               activeFilter === 'nearby'
-                ? 'bg-base-100 text-base-content shadow-xs'
-                : 'text-base-content/65 hover:text-base-content'
+                ? 'bg-primary font-semibold text-primary-content shadow-xs'
+                : 'font-medium text-base-content/65 hover:bg-base-100/60 hover:text-base-content'
             "
             @click="emit('selectFilter', 'nearby')"
           >
-            {{ t('map.nearby') }}
+            <i class="fa-solid fa-location-dot text-[11px]" />
+            <span>{{ t('map.nearby') }}</span>
           </button>
           <button
             type="button"
-            class="rounded-lg py-1.5 text-xs font-medium transition cursor-pointer"
+            class="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs transition cursor-pointer"
             :class="
               activeFilter === 'saved'
-                ? 'bg-base-100 text-base-content shadow-xs'
-                : 'text-base-content/65 hover:text-base-content'
+                ? 'bg-primary font-semibold text-primary-content shadow-xs'
+                : 'font-medium text-base-content/65 hover:bg-base-100/60 hover:text-base-content'
             "
             @click="emit('selectFilter', 'saved')"
           >
-            {{ t('common.saved') }}
+            <i class="fa-regular fa-bookmark text-[11px]" />
+            <span>{{ t('common.saved') }}</span>
           </button>
         </div>
 

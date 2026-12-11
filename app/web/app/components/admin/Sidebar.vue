@@ -85,8 +85,8 @@ watch(
         to="/admin"
         class="flex items-center gap-2.5 min-w-0"
       >
-        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <i :class="brandIcon" class="text-sm" />
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-base-200/70 p-1">
+          <img src="/images/favicon.ico" :alt="brandTitle" class="h-full w-full rounded-md object-contain" />
         </span>
         <div class="leading-tight truncate">
           <p class="font-bold text-base-content truncate">{{ brandTitle === 'Kafe' ? t('brand.name') : brandTitle }}</p>

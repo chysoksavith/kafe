@@ -78,6 +78,8 @@ export const en = {
     email: 'Email',
     emailPlaceholder: 'you@example.com',
     password: 'Password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     noAccount: "Don't have an account?",
     createOne: 'Create one',
     createAccount: 'Create account',

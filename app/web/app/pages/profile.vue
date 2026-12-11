@@ -35,8 +35,8 @@ async function handleLogout() {
     <header class="navbar h-16 min-h-16 bg-base-100 border-b border-base-300 px-4 lg:px-6 sticky top-0 z-20">
       <div class="flex-1 flex items-center gap-2.5">
         <NuxtLink to="/" class="flex items-center gap-2.5">
-          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <i class="fa-solid fa-mug-hot text-sm" />
+          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-base-200/70 p-1">
+            <img src="/images/favicon.ico" :alt="t('brand.name')" class="h-full w-full rounded-md object-contain" />
           </span>
           <span class="font-bold text-base-content">{{ t('brand.name') }}</span>
         </NuxtLink>

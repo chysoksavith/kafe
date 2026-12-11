@@ -17,7 +17,10 @@ export default defineNuxtConfig({
       'data-theme': 'light',
     },
     head: {
+      title: 'Kafe',
       link: [
+        { rel: 'icon', type: 'image/x-icon', href: '/images/favicon.ico' },
+        { rel: 'shortcut icon', href: '/images/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
