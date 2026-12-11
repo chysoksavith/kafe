@@ -3,6 +3,7 @@ import type { AdminNavItem } from '~/components/admin/Sidebar.vue';
 
 const route = useRoute();
 const { hasPermission, user } = useAuth();
+const { t } = useI18n();
 
 const sidebarCollapsed = ref(false);
 
@@ -15,20 +16,20 @@ const canReadRoles = computed(
 
 const visibleNavItems = computed<AdminNavItem[]>(() => {
   const items: AdminNavItem[] = [
-    { label: 'Overview', to: '/admin', icon: 'fa-solid fa-gauge-high' },
+    { label: t('admin.overview'), to: '/admin', icon: 'fa-solid fa-gauge-high' },
   ];
   if (canReadUsers.value) {
-    items.push({ label: 'Users', to: '/admin/users', icon: 'fa-solid fa-users' });
+    items.push({ label: t('admin.users'), to: '/admin/users', icon: 'fa-solid fa-users' });
   }
   if (canReadRoles.value) {
-    items.push({ label: 'Roles & Permissions', to: '/admin/roles', icon: 'fa-solid fa-shield-halved' });
+    items.push({ label: t('admin.rolesAndPermissions'), to: '/admin/roles', icon: 'fa-solid fa-shield-halved' });
   }
   return items;
 });
 
 const currentSectionTitle = computed(() => {
   const match = visibleNavItems.value.find((item) => item.to === route.path);
-  return match?.label ?? 'Admin Dashboard';
+  return match?.label ?? t('auth.adminDashboard');
 });
 </script>
 
@@ -42,7 +43,7 @@ const currentSectionTitle = computed(() => {
         <div class="flex-1 flex items-center gap-2 min-w-0">
           <label
             for="admin-drawer"
-            aria-label="Open admin menu"
+            :aria-label="t('admin.openMenu')"
             class="btn btn-ghost btn-sm btn-square lg:hidden"
           >
             <i class="fa-solid fa-bars" />
@@ -53,9 +54,10 @@ const currentSectionTitle = computed(() => {
         </div>
 
         <div class="flex-none flex items-center gap-2">
+          <UiLanguageSwitcher />
           <UiButton to="/" variant="ghost" size="sm">
             <i class="fa-solid fa-map-location-dot text-xs" />
-            <span class="hidden sm:inline">View Map</span>
+            <span class="hidden sm:inline">{{ t('common.viewMap') }}</span>
           </UiButton>
           <AuthUserMenu />
         </div>
@@ -69,7 +71,7 @@ const currentSectionTitle = computed(() => {
 
     <!-- Collapsible Sidebar -->
     <div class="drawer-side z-30">
-      <label for="admin-drawer" aria-label="Close admin menu" class="drawer-overlay" />
+      <label for="admin-drawer" :aria-label="t('admin.closeMenu')" class="drawer-overlay" />
       <AdminSidebar
         v-model:collapsed="sidebarCollapsed"
         :items="visibleNavItems"
@@ -78,7 +80,7 @@ const currentSectionTitle = computed(() => {
         <template #footer="{ collapsed, showTooltip, hideTooltip }">
           <div
             class="w-full"
-            @mouseenter="showTooltip($event, 'Back to Map')"
+            @mouseenter="showTooltip($event, t('common.backToMap'))"
             @mouseleave="hideTooltip"
           >
             <UiButton
@@ -89,7 +91,7 @@ const currentSectionTitle = computed(() => {
               :class="collapsed ? 'w-full px-0 justify-center' : ''"
             >
               <i class="fa-solid fa-arrow-left text-xs" />
-              <span v-if="!collapsed">Back to Map</span>
+              <span v-if="!collapsed">{{ t('common.backToMap') }}</span>
             </UiButton>
           </div>
         </template>

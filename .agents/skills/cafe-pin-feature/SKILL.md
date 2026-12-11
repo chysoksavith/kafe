@@ -17,4 +17,5 @@ description: >-
 4. **Frontend (`app/web/app/`):**
    - Update `types/map.ts` and `composables/useMapSpots.ts`.
    - Keep UI in `components/map/` using Tailwind v4 + DaisyUI light theme + Font Awesome, reusing `<UiButton>` and `<Form*>` components.
+   - Translate all new labels in `locales/en.ts` and `locales/km.ts` via `useI18n()` (`t(...)`), reusing existing keys (e.g. `common.*`) whenever the same label already exists.
    - Verify: `pnpm --dir app/web build`.

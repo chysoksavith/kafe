@@ -28,6 +28,8 @@ const emit = defineEmits<{
   'update:collapsed': [value: boolean];
 }>();
 
+const { t } = useI18n();
+
 const activeTooltip = ref<{ label: string; top: number; left: number } | null>(null);
 
 /** Toggles the desktop sidebar collapsed state. */
@@ -87,17 +89,17 @@ watch(
           <i :class="brandIcon" class="text-sm" />
         </span>
         <div class="leading-tight truncate">
-          <p class="font-bold text-base-content truncate">{{ brandTitle }}</p>
-          <p class="text-[11px] text-base-content/60 truncate">{{ brandSubtitle }}</p>
+          <p class="font-bold text-base-content truncate">{{ brandTitle === 'Kafe' ? t('brand.name') : brandTitle }}</p>
+          <p class="text-[11px] text-base-content/60 truncate">{{ brandSubtitle === 'Admin Console' ? t('admin.console') : brandSubtitle }}</p>
         </div>
       </NuxtLink>
 
       <button
         type="button"
         class="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-base-content hidden lg:inline-flex"
-        :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        :aria-label="collapsed ? t('admin.expandSidebar') : t('admin.collapseSidebar')"
         @click="toggleCollapse"
-        @mouseenter="showTooltip($event, collapsed ? 'Expand sidebar' : 'Collapse sidebar')"
+        @mouseenter="showTooltip($event, collapsed ? t('admin.expandSidebar') : t('admin.collapseSidebar'))"
         @mouseleave="hideTooltip"
       >
         <i

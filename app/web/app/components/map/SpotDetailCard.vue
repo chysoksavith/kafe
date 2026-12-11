@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { CafeSpot } from '~/types/map'
 
+const { t } = useI18n()
+
 defineProps<{
   spot: CafeSpot
 }>()
@@ -31,7 +33,7 @@ const emit = defineEmits<{
       <button
         type="button"
         class="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-base-content"
-        aria-label="Close spot details"
+        :aria-label="t('map.closeSpotDetails')"
         @click="emit('close')"
       >
         <i class="fa-solid fa-xmark text-xs" />
@@ -56,7 +58,7 @@ const emit = defineEmits<{
           @click="emit('toggleSave', spot.id)"
         >
           <i :class="spot.saved ? 'fa-solid fa-bookmark' : 'fa-regular fa-bookmark'" class="text-[11px]" />
-          {{ spot.saved ? 'Saved' : 'Save' }}
+          {{ spot.saved ? t('common.saved') : t('common.save') }}
         </button>
 
         <button
@@ -66,7 +68,7 @@ const emit = defineEmits<{
           @click="emit('removeSpot', spot.id)"
         >
           <i class="fa-regular fa-trash-can text-[11px]" />
-          Remove
+          {{ t('common.remove') }}
         </button>
       </div>
 
@@ -76,7 +78,7 @@ const emit = defineEmits<{
         @click="emit('focusSpot', spot)"
       >
         <i class="fa-solid fa-location-arrow text-[10px]" />
-        Center
+        {{ t('map.center') }}
       </button>
     </div>
   </div>

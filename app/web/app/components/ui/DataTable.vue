@@ -65,6 +65,8 @@ const emit = defineEmits<{
   'update:filterValues': [values: Record<string, string>];
 }>();
 
+const { t } = useI18n();
+
 const searchInput = ref(props.search);
 const filterOpen = ref(false);
 const filterContainerRef = ref<HTMLElement | null>(null);
@@ -249,14 +251,14 @@ function handleLimitChange(event: Event) {
             :value="searchInput"
             type="text"
             class="grow min-w-0"
-            :placeholder="searchPlaceholder"
+            :placeholder="searchPlaceholder === 'Search...' ? t('common.search') : searchPlaceholder"
             @input="handleSearchInput"
           />
           <button
             v-if="searchInput"
             type="button"
             class="btn btn-ghost btn-xs btn-circle h-5 w-5 min-h-0 text-base-content/50 hover:text-base-content"
-            aria-label="Clear search"
+            :aria-label="t('common.clearSearch')"
             @click="clearSearch"
           >
             <i class="fa-solid fa-xmark text-[10px]" />
@@ -272,7 +274,7 @@ function handleLimitChange(event: Event) {
             @click="filterOpen = !filterOpen"
           >
             <i class="fa-solid fa-filter text-xs" />
-            <span>Filter</span>
+            <span>{{ t('common.filter') }}</span>
             <span
               v-if="activeFilterCount > 0"
               class="badge badge-xs badge-primary"
@@ -287,7 +289,7 @@ function handleLimitChange(event: Event) {
           >
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold uppercase tracking-wider text-base-content/60">
-                Filters
+                {{ t('common.filters') }}
               </span>
               <button
                 v-if="activeFilterCount > 0"
@@ -295,7 +297,7 @@ function handleLimitChange(event: Event) {
                 class="text-xs font-medium text-primary hover:underline cursor-pointer"
                 @click="resetFilters"
               >
-                Reset
+                {{ t('common.reset') }}
               </button>
             </div>
 
@@ -345,13 +347,13 @@ function handleLimitChange(event: Event) {
           <tr v-if="loading">
             <td :colspan="columns.length" class="py-12 text-center text-sm text-base-content/60">
               <span class="loading loading-spinner loading-sm mr-2 align-middle" />
-              <span>Loading...</span>
+              <span>{{ t('common.loading') }}</span>
             </td>
           </tr>
 
           <tr v-else-if="data.length === 0">
             <td :colspan="columns.length" class="py-12 text-center text-sm text-base-content/60">
-              <slot name="empty">{{ emptyText }}</slot>
+              <slot name="empty">{{ emptyText === 'No records found.' ? t('common.noRecordsFound') : emptyText }}</slot>
             </td>
           </tr>
 
@@ -387,20 +389,15 @@ function handleLimitChange(event: Event) {
     >
       <div class="flex items-center gap-4 text-base-content/70">
         <span>
-          Showing
-          <span class="font-medium text-base-content">{{ rangeStart }}</span>
-          to
-          <span class="font-medium text-base-content">{{ rangeEnd }}</span>
-          of
-          <span class="font-medium text-base-content">{{ resolvedTotal }}</span>
+          {{ t('common.showingRange', { start: rangeStart, end: rangeEnd, total: resolvedTotal }) }}
         </span>
 
         <label class="flex items-center gap-2 text-xs">
-          <span>Rows:</span>
+          <span>{{ t('common.rows') }}</span>
           <select
             :value="limit"
             class="select select-xs w-18"
-            aria-label="Rows per page"
+            :aria-label="t('common.rowsPerPage')"
             @change="handleLimitChange"
           >
             <option v-for="size in pageSizeOptions" :key="size" :value="size">
@@ -415,11 +412,11 @@ function handleLimitChange(event: Event) {
           size="xs"
           variant="outline"
           :disabled="page <= 1 || loading"
-          aria-label="Previous page"
+          :aria-label="t('common.previousPage')"
           @click="goToPage(page - 1)"
         >
           <i class="fa-solid fa-chevron-left text-[10px]" />
-          <span class="hidden sm:inline">Prev</span>
+          <span class="hidden sm:inline">{{ t('common.prev') }}</span>
         </UiButton>
 
         <template v-for="item in visiblePages" :key="item">
@@ -445,10 +442,10 @@ function handleLimitChange(event: Event) {
           size="xs"
           variant="outline"
           :disabled="page >= resolvedTotalPages || loading"
-          aria-label="Next page"
+          :aria-label="t('common.nextPage')"
           @click="goToPage(page + 1)"
         >
-          <span class="hidden sm:inline">Next</span>
+          <span class="hidden sm:inline">{{ t('common.next') }}</span>
           <i class="fa-solid fa-chevron-right text-[10px]" />
         </UiButton>
       </div>

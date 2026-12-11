@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useI18n();
+
 defineProps<{
   bearing?: number
   zoom?: number
@@ -20,8 +22,8 @@ const emit = defineEmits<{
     <button
       type="button"
       class="btn btn-square btn-sm h-10 w-10 rounded-xl border border-base-300/80 bg-base-100/95 text-base-content shadow-lg shadow-black/5 backdrop-blur-md transition hover:border-primary/40 hover:bg-base-100 hover:text-primary"
-      title="My location"
-      aria-label="Locate my position"
+      :title="t('map.myLocation')"
+      :aria-label="t('map.locatePosition')"
       :disabled="isLocating"
       @click="emit('locateMe')"
     >
@@ -36,8 +38,8 @@ const emit = defineEmits<{
       <button
         type="button"
         class="flex h-10 w-10 items-center justify-center text-base-content/80 transition hover:bg-base-200/80 hover:text-base-content active:scale-95"
-        title="Zoom in"
-        aria-label="Zoom in"
+        :title="t('map.zoomIn')"
+        :aria-label="t('map.zoomIn')"
         @click="emit('zoomIn')"
       >
         <i class="fa-solid fa-plus text-xs" />
@@ -48,8 +50,8 @@ const emit = defineEmits<{
       <button
         type="button"
         class="flex h-10 w-10 items-center justify-center text-base-content/80 transition hover:bg-base-200/80 hover:text-base-content active:scale-95"
-        title="Zoom out"
-        aria-label="Zoom out"
+        :title="t('map.zoomOut')"
+        :aria-label="t('map.zoomOut')"
         @click="emit('zoomOut')"
       >
         <i class="fa-solid fa-minus text-xs" />
@@ -60,8 +62,8 @@ const emit = defineEmits<{
       <button
         type="button"
         class="flex h-10 w-10 items-center justify-center text-base-content/80 transition hover:bg-base-200/80 hover:text-primary active:scale-95"
-        title="Reset bearing to north"
-        aria-label="Reset bearing to north"
+        :title="t('map.resetBearing')"
+        :aria-label="t('map.resetBearing')"
         @click="emit('resetNorth')"
       >
         <i
@@ -75,8 +77,8 @@ const emit = defineEmits<{
       <button
         type="button"
         class="flex h-10 w-10 items-center justify-center text-base-content/80 transition hover:bg-base-200/80 hover:text-primary active:scale-95"
-        title="Reset default view"
-        aria-label="Reset default view"
+        :title="t('map.resetDefaultView')"
+        :aria-label="t('map.resetDefaultView')"
         @click="emit('resetView')"
       >
         <i class="fa-solid fa-house text-xs" />
@@ -88,7 +90,7 @@ const emit = defineEmits<{
       v-if="zoom !== undefined"
       class="rounded-lg border border-base-300/70 bg-base-100/90 px-2 py-0.5 text-[11px] font-medium tabular-nums text-base-content/60 shadow-xs backdrop-blur-md"
     >
-      Zoom {{ zoom.toFixed(1) }}
+      {{ t('map.zoomLabel', { zoom: zoom.toFixed(1) }) }}
     </div>
   </div>
 </template>

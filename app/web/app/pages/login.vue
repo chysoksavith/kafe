@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { login, getDefaultRoute } = useAuth();
 const toast = useToast();
+const { t } = useI18n();
 
 const email = ref('');
 const password = ref('');
@@ -13,11 +14,11 @@ async function handleSubmit() {
   loading.value = true;
   try {
     await login(email.value, password.value);
-    toast.success('Signed in successfully');
+    toast.success(t('auth.signedInSuccess'));
     await navigateTo(getDefaultRoute());
   } catch (err: unknown) {
     const data = (err as { data?: { message?: string } })?.data;
-    const message = data?.message ?? 'Invalid email or password';
+    const message = data?.message ?? t('auth.invalidCredentials');
     errorMessage.value = message;
     toast.error(message);
   } finally {
@@ -30,11 +31,14 @@ async function handleSubmit() {
   <main class="min-h-screen bg-base-200 flex items-center justify-center p-4">
     <div class="card w-full max-w-md bg-base-100 shadow-sm border border-base-300">
       <div class="card-body gap-4">
-        <div>
-          <h1 class="text-2xl font-bold text-base-content">Sign in to Kafe</h1>
-          <p class="text-sm text-base-content/70 mt-1">
-            Discover and pin the best coffee spots.
-          </p>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-base-content">{{ t('auth.signInTitle') }}</h1>
+            <p class="text-sm text-base-content/70 mt-1">
+              {{ t('auth.signInSubtitle') }}
+            </p>
+          </div>
+          <UiLanguageSwitcher />
         </div>
 
         <div v-if="errorMessage" class="alert alert-error text-sm py-2.5">
@@ -44,28 +48,28 @@ async function handleSubmit() {
         <form class="flex flex-col gap-3" @submit.prevent="handleSubmit">
           <FormInput
             v-model="email"
-            label="Email"
+            :label="t('auth.email')"
             type="email"
-            placeholder="you@example.com"
+            :placeholder="t('auth.emailPlaceholder')"
             required
           />
           <FormInput
             v-model="password"
-            label="Password"
+            :label="t('auth.password')"
             type="password"
             placeholder="••••••••"
             required
           />
 
           <UiButton type="submit" block :loading="loading" class="mt-2">
-            Sign in
+            {{ t('auth.signIn') }}
           </UiButton>
         </form>
 
         <p class="text-sm text-center text-base-content/70">
-          Don't have an account?
+          {{ t('auth.noAccount') }}
           <NuxtLink to="/register" class="link link-primary font-medium">
-            Create one
+            {{ t('auth.createOne') }}
           </NuxtLink>
         </p>
       </div>

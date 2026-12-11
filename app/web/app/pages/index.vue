@@ -2,6 +2,8 @@
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, MAP_STYLE_OPTIONS } from '~/constants/mapStyles';
 import type { LngLatTuple, MapStyleId } from '~/types/map';
 
+const { t } = useI18n();
+
 const {
   filteredSpots,
   searchQuery,
@@ -34,7 +36,7 @@ function handleSelectSpot(spotId: string) {
 /** Requests browser geolocation and flies the map to the user's position. */
 function handleLocateMe() {
   if (!import.meta.client || !('geolocation' in navigator)) {
-    locationError.value = 'Geolocation is not supported by this browser.';
+    locationError.value = t('map.geolocationUnsupported');
     return;
   }
 
@@ -49,7 +51,7 @@ function handleLocateMe() {
       isLocating.value = false;
     },
     () => {
-      locationError.value = 'Unable to access your location.';
+      locationError.value = t('map.geolocationError');
       isLocating.value = false;
     },
     { enableHighAccuracy: true, timeout: 8000 },
@@ -83,7 +85,7 @@ function handleResetView() {
           <div class="flex h-full w-full items-center justify-center bg-base-100">
             <div class="flex flex-col items-center gap-3 text-base-content/60">
               <span class="loading loading-spinner loading-md text-primary" />
-              <span class="text-sm font-medium">Loading map…</span>
+              <span class="text-sm font-medium">{{ t('map.loadingMap') }}</span>
             </div>
           </div>
         </template>
@@ -104,7 +106,7 @@ function handleResetView() {
             <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <i class="fa-solid fa-mug-hot text-sm" />
             </span>
-            <span class="hidden text-base font-bold tracking-tight text-base-content sm:inline">Kafe</span>
+            <span class="hidden text-base font-bold tracking-tight text-base-content sm:inline">{{ t('brand.name') }}</span>
           </NuxtLink>
 
           <!-- Search Input -->
@@ -117,8 +119,8 @@ function handleResetView() {
                 v-model="searchQuery"
                 type="search"
                 class="grow text-sm placeholder:text-base-content/45"
-                placeholder="Search cafés…"
-                aria-label="Search cafés"
+                :placeholder="t('map.searchPlaceholder')"
+                :aria-label="t('map.searchAria')"
               />
               <UiButton
                 v-if="searchQuery"
@@ -127,14 +129,15 @@ function handleResetView() {
                 circle
                 icon="fa-solid fa-xmark text-xs"
                 class="text-base-content/50 hover:text-base-content"
-                aria-label="Clear search"
+                :aria-label="t('common.clearSearch')"
                 @click="searchQuery = ''"
               />
             </label>
           </div>
 
-          <!-- Account Menu -->
-          <nav class="flex shrink-0 items-center gap-2" aria-label="Account navigation">
+          <!-- Language & Account Menu -->
+          <nav class="flex shrink-0 items-center gap-2" :aria-label="t('auth.accountNav')">
+            <UiLanguageSwitcher />
             <AuthUserMenu />
           </nav>
         </div>
@@ -152,7 +155,7 @@ function handleResetView() {
             circle
             icon="fa-solid fa-xmark text-xs"
             class="opacity-70 hover:opacity-100"
-            aria-label="Dismiss location error"
+            :aria-label="t('map.dismissLocationError')"
             @click="locationError = null"
           />
         </div>

@@ -9,5 +9,6 @@ trigger: always_on
 - **ESM Imports in API:** Relative TS imports in `app/api/src/` must use `.js` extensions (`nodenext`).
 - **MapLibre v6 Worker:** Always keep `setWorkerUrl(workerUrl)` with `?worker&url` in `app/web/app/components/map/MapView.vue`.
 - **Light Mode UI:** Keep `app/web/` in light mode (`data-theme="light"`).
+- **Bilingual UI (EN / Khmer):** All visible UI labels in `app/web/` must use `useI18n()` (`t(...)`) with keys in both `app/web/app/locales/en.ts` and `app/web/app/locales/km.ts` (`Kantumruy Pro` font for Khmer). Reuse existing translation keys when the same label already exists instead of duplicating keys.
 - **Clean Function Comments:** Add a brief, one-line comment on functions/methods explaining their purpose; keep comments clean and avoid over-detailing obvious code.
 - **Postman Collection Sync:** Whenever an API endpoint, route, or request DTO changes in `app/api/src/modules/`, update `app/api/postman/kafe.postman_collection.json` and run `pnpm --dir app/api postman:sync` (or `pnpm --dir app/api postman:sync -- --validate` if `POSTMAN_API_KEY` is not set).

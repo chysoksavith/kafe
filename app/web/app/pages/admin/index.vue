@@ -6,6 +6,7 @@ definePageMeta({ middleware: 'admin', layout: 'admin' });
 
 const api = useApi();
 const { user, hasPermission } = useAuth();
+const { t } = useI18n();
 
 const loadingStats = ref(true);
 const loadingUsers = ref(false);
@@ -23,12 +24,12 @@ const canRoles = computed(
   () => user.value?.role?.name === 'super-admin' || hasPermission('role:read'),
 );
 
-const userColumns: DataTableColumn[] = [
-  { key: 'name', label: 'User' },
-  { key: 'role', label: 'Role' },
-  { key: 'isActive', label: 'Status' },
-  { key: 'createdAt', label: 'Joined', align: 'right' },
-];
+const userColumns = computed<DataTableColumn[]>(() => [
+  { key: 'name', label: t('admin.colUser') },
+  { key: 'role', label: t('admin.colRole') },
+  { key: 'isActive', label: t('admin.colStatus') },
+  { key: 'createdAt', label: t('admin.colJoined'), align: 'right' },
+]);
 
 /** Loads summary KPIs and recent users for the dashboard overview. */
 async function loadOverview() {
@@ -100,19 +101,19 @@ onMounted(loadOverview);
     <!-- Header -->
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-base-content">Overview</h1>
+        <h1 class="text-2xl font-bold text-base-content">{{ t('admin.overview') }}</h1>
         <p class="text-sm text-base-content/65 mt-0.5">
-          Welcome back, {{ user?.name }}.
+          {{ t('admin.welcomeBack', { name: user?.name ?? '' }) }}
         </p>
       </div>
       <div class="flex items-center gap-2">
         <UiButton v-if="canUsers" to="/admin/users" variant="outline" size="sm">
           <i class="fa-solid fa-users text-xs" />
-          <span>Users</span>
+          <span>{{ t('admin.users') }}</span>
         </UiButton>
         <UiButton v-if="canRoles" to="/admin/roles" size="sm">
           <i class="fa-solid fa-shield-halved text-xs" />
-          <span>Roles</span>
+          <span>{{ t('admin.roles') }}</span>
         </UiButton>
       </div>
     </div>
@@ -121,26 +122,26 @@ onMounted(loadOverview);
     <section v-if="canUsers || canRoles" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <UiStatCard
         v-if="canUsers"
-        title="Total Users"
+        :title="t('admin.totalUsers')"
         :value="totalUsers ?? '—'"
         icon="fa-solid fa-users"
         icon-bg-class="bg-primary/10 text-primary"
         :loading="loadingStats"
-        subtitle="Registered accounts"
+        :subtitle="t('admin.registeredAccounts')"
         :to="'/admin/users'"
-        action-label="Manage"
+        :action-label="t('admin.manage')"
       />
 
       <UiStatCard
         v-if="canRoles"
-        title="Configured Roles"
+        :title="t('admin.configuredRoles')"
         :value="totalRoles ?? '—'"
         icon="fa-solid fa-shield-halved"
         icon-bg-class="bg-secondary/10 text-secondary"
         :loading="loadingStats"
-        subtitle="Dynamic RBAC roles"
+        :subtitle="t('admin.dynamicRbacRoles')"
         :to="'/admin/roles'"
-        action-label="Configure"
+        :action-label="t('admin.configure')"
       />
     </section>
 
@@ -155,17 +156,17 @@ onMounted(loadOverview);
         :total="usersMeta?.total ?? 0"
         :total-pages="usersMeta?.totalPages ?? 1"
         :page-size-options="[5, 10, 20]"
-        empty-text="No users found."
+        :empty-text="t('admin.noUsersFound')"
         @update:page="handlePageChange"
         @update:limit="handleLimitChange"
       >
         <template #toolbar>
           <div>
-            <h2 class="text-base font-semibold text-base-content">Accounts</h2>
-            <p class="text-xs text-base-content/60">Registered users and their assigned roles</p>
+            <h2 class="text-base font-semibold text-base-content">{{ t('admin.accounts') }}</h2>
+            <p class="text-xs text-base-content/60">{{ t('admin.accountsSubtitle') }}</p>
           </div>
           <UiButton to="/admin/users" variant="ghost" size="xs">
-            Open User Management
+            {{ t('admin.openUserManagement') }}
             <i class="fa-solid fa-arrow-right text-[10px]" />
           </UiButton>
         </template>
@@ -184,7 +185,7 @@ onMounted(loadOverview);
             class="badge badge-sm"
             :class="row.isActive ? 'badge-success badge-soft' : 'badge-error badge-soft'"
           >
-            {{ row.isActive ? 'Active' : 'Disabled' }}
+            {{ row.isActive ? t('common.active') : t('common.disabled') }}
           </span>
         </template>
 

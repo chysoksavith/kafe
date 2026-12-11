@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { token, user, isAdmin, fetchMe, logout } = useAuth();
 const toast = useToast();
+const { t } = useI18n();
 
 const initials = computed(() => {
   const name = user.value?.name?.trim() || user.value?.email || 'U';
@@ -24,7 +25,7 @@ function closeMenu() {
 async function handleLogout() {
   closeMenu();
   logout();
-  toast.info('Signed out');
+  toast.info(t('auth.signedOut'));
   await navigateTo('/login');
 }
 </script>
@@ -34,7 +35,7 @@ async function handleLogout() {
     <button
       type="button"
       tabindex="0"
-      aria-label="Account menu"
+      :aria-label="t('auth.accountMenu')"
       class="btn btn-ghost btn-circle avatar placeholder h-9 w-9 min-h-0 border border-base-300/80"
     >
       <div v-if="user.avatarUrl" class="w-8 rounded-full">
@@ -67,7 +68,7 @@ async function handleLogout() {
             @click="closeMenu"
           >
             <i class="fa-regular fa-user w-4 text-center text-xs text-base-content/60" />
-            <span>Profile</span>
+            <span>{{ t('auth.profile') }}</span>
           </NuxtLink>
         </li>
         <li v-if="isAdmin">
@@ -77,7 +78,7 @@ async function handleLogout() {
             @click="closeMenu"
           >
             <i class="fa-solid fa-gauge-high w-4 text-center text-xs text-base-content/60" />
-            <span>Admin Dashboard</span>
+            <span>{{ t('auth.adminDashboard') }}</span>
           </NuxtLink>
         </li>
       </ul>
@@ -90,13 +91,13 @@ async function handleLogout() {
           @click="handleLogout"
         >
           <i class="fa-solid fa-right-from-bracket w-4 text-center text-xs" />
-          <span>Sign out</span>
+          <span>{{ t('auth.signOut') }}</span>
         </button>
       </div>
     </div>
   </div>
 
   <UiButton v-else to="/login" variant="ghost" size="sm" class="h-9 rounded-xl">
-    Sign in
+    {{ t('auth.signIn') }}
   </UiButton>
 </template>

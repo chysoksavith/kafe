@@ -1,5 +1,19 @@
 <script setup lang="ts">
 import type { MapStyleId, MapStyleOption } from '~/types/map'
+import type { TranslationKey } from '~/composables/useI18n'
+
+const { t } = useI18n()
+
+const styleLabelKeys: Record<MapStyleId, TranslationKey> = {
+  positron: 'map.layerLight',
+  liberty: 'map.layerStreet',
+  satellite: 'map.layerSatellite',
+}
+
+/** Returns the localized label for a map style option. */
+function getStyleLabel(option: MapStyleOption): string {
+  return t(styleLabelKeys[option.id])
+}
 
 const props = defineProps<{
   styles: MapStyleOption[]
@@ -65,7 +79,7 @@ onBeforeUnmount(() => window.removeEventListener('click', handleOutsideClick))
             >
               <img
                 :src="option.previewImage"
-                :alt="option.label"
+                :alt="getStyleLabel(option)"
                 class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
               />
             </div>
@@ -77,7 +91,7 @@ onBeforeUnmount(() => window.removeEventListener('click', handleOutsideClick))
                   : 'font-medium text-base-content/75 group-hover:text-base-content'
               "
             >
-              {{ option.label }}
+              {{ getStyleLabel(option) }}
             </span>
           </button>
         </div>
@@ -88,21 +102,21 @@ onBeforeUnmount(() => window.removeEventListener('click', handleOutsideClick))
     <button
       type="button"
       class="group relative h-16 w-16 overflow-hidden rounded-2xl border-2 border-white bg-base-100 shadow-lg shadow-black/15 transition hover:scale-[1.03] active:scale-95 cursor-pointer"
-      aria-label="Select map layer"
+      :aria-label="t('map.selectLayer')"
       :aria-expanded="isOpen"
       @click="isOpen = !isOpen"
     >
       <img
         v-if="activeStyle"
         :src="activeStyle.previewImage"
-        :alt="activeStyle.label"
+        :alt="getStyleLabel(activeStyle)"
         class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
       />
       <div
         class="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-1.5 pt-3 pb-1 text-white"
       >
         <i class="fa-solid fa-layer-group text-[10px]" />
-        <span class="text-[11px] font-semibold tracking-tight">Layers</span>
+        <span class="text-[11px] font-semibold tracking-tight">{{ t('map.layers') }}</span>
       </div>
     </button>
   </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { token, user, isAdmin, fetchMe, logout } = useAuth();
 const toast = useToast();
+const { t } = useI18n();
 
 const initials = computed(() => {
   const name = user.value?.name?.trim() || user.value?.email || 'U';
@@ -23,7 +24,7 @@ onMounted(async () => {
 /** Signs out and redirects to the login page. */
 async function handleLogout() {
   logout();
-  toast.info('Signed out');
+  toast.info(t('auth.signedOut'));
   await navigateTo('/login');
 }
 </script>
@@ -37,18 +38,19 @@ async function handleLogout() {
           <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <i class="fa-solid fa-mug-hot text-sm" />
           </span>
-          <span class="font-bold text-base-content">Kafe</span>
+          <span class="font-bold text-base-content">{{ t('brand.name') }}</span>
         </NuxtLink>
       </div>
 
       <div class="flex-none flex items-center gap-2">
+        <UiLanguageSwitcher />
         <UiButton to="/" variant="ghost" size="sm">
           <i class="fa-solid fa-map-location-dot text-xs" />
-          <span class="hidden sm:inline">Back to Map</span>
+          <span class="hidden sm:inline">{{ t('common.backToMap') }}</span>
         </UiButton>
         <UiButton v-if="isAdmin" to="/admin" variant="outline" size="sm">
           <i class="fa-solid fa-gauge-high text-xs" />
-          <span class="hidden sm:inline">Admin</span>
+          <span class="hidden sm:inline">{{ t('auth.admin') }}</span>
         </UiButton>
         <AuthUserMenu />
       </div>
@@ -58,9 +60,9 @@ async function handleLogout() {
     <main class="flex-1 px-4 py-8 lg:py-12">
       <div class="max-w-2xl mx-auto flex flex-col gap-6">
         <div>
-          <h1 class="text-2xl font-bold text-base-content">Profile</h1>
+          <h1 class="text-2xl font-bold text-base-content">{{ t('auth.profile') }}</h1>
           <p class="text-sm text-base-content/65 mt-0.5">
-            Manage your personal account details.
+            {{ t('auth.profileSubtitle') }}
           </p>
         </div>
 
@@ -91,12 +93,12 @@ async function handleLogout() {
           <!-- Account Details List -->
           <dl class="divide-y divide-base-200 px-6">
             <div class="py-4 flex items-center justify-between gap-4">
-              <dt class="text-sm text-base-content/65">Full Name</dt>
+              <dt class="text-sm text-base-content/65">{{ t('auth.fullName') }}</dt>
               <dd class="text-sm font-medium text-base-content">{{ user.name }}</dd>
             </div>
 
             <div class="py-4 flex items-center justify-between gap-4">
-              <dt class="text-sm text-base-content/65">Email Address</dt>
+              <dt class="text-sm text-base-content/65">{{ t('auth.emailAddress') }}</dt>
               <dd class="text-sm font-medium text-base-content">{{ user.email }}</dd>
             </div>
           </dl>
@@ -105,11 +107,11 @@ async function handleLogout() {
           <div class="px-6 py-4 bg-base-200/30 border-t border-base-200 flex items-center justify-between gap-3">
             <UiButton to="/" variant="ghost" size="sm">
               <i class="fa-solid fa-arrow-left text-xs" />
-              <span>Back to Map</span>
+              <span>{{ t('common.backToMap') }}</span>
             </UiButton>
             <UiButton variant="error" outline size="sm" @click="handleLogout">
               <i class="fa-solid fa-right-from-bracket text-xs" />
-              <span>Sign out</span>
+              <span>{{ t('auth.signOut') }}</span>
             </UiButton>
           </div>
         </section>

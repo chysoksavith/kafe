@@ -8,6 +8,7 @@ definePageMeta({ middleware: 'admin', layout: 'admin' });
 const api = useApi();
 const { user: currentUser, hasPermission } = useAuth();
 const toast = useToast();
+const { t } = useI18n();
 
 const users = ref<AdminUserItem[]>([]);
 const roles = ref<RoleItem[]>([]);
@@ -30,27 +31,27 @@ const roleOptions = computed<SelectOption[]>(() =>
 const tableFilters = computed<DataTableFilter[]>(() => [
   {
     key: 'roleId',
-    label: 'Role',
-    placeholder: 'All Roles',
+    label: t('admin.colRole'),
+    placeholder: t('admin.allRoles'),
     options: roles.value.map((role) => ({ label: role.label, value: role.id })),
   },
   {
     key: 'isActive',
-    label: 'Status',
-    placeholder: 'All Statuses',
+    label: t('admin.colStatus'),
+    placeholder: t('admin.allStatuses'),
     options: [
-      { label: 'Active', value: 'true' },
-      { label: 'Disabled', value: 'false' },
+      { label: t('common.active'), value: 'true' },
+      { label: t('common.disabled'), value: 'false' },
     ],
   },
 ]);
 
-const columns: DataTableColumn[] = [
-  { key: 'user', label: 'User' },
-  { key: 'role', label: 'Role', cellClass: 'w-56' },
-  { key: 'createdAt', label: 'Joined', cellClass: 'w-32' },
-  { key: 'isActive', label: 'Active', align: 'right', cellClass: 'w-28' },
-];
+const columns = computed<DataTableColumn[]>(() => [
+  { key: 'user', label: t('admin.colUser') },
+  { key: 'role', label: t('admin.colRole'), cellClass: 'w-56' },
+  { key: 'createdAt', label: t('admin.colJoined'), cellClass: 'w-32' },
+  { key: 'isActive', label: t('admin.colActive'), align: 'right', cellClass: 'w-28' },
+]);
 
 /** Loads paginated users and available roles. */
 async function loadUsers() {
@@ -76,7 +77,7 @@ async function loadUsers() {
     roles.value = rolesRes.data;
   } catch (err: unknown) {
     errorMessage.value =
-      (err as { data?: { message?: string } })?.data?.message ?? 'Failed to load users';
+      (err as { data?: { message?: string } })?.data?.message ?? t('admin.failedLoadUsers');
   } finally {
     loading.value = false;
   }
@@ -93,11 +94,11 @@ async function changeRole(userId: string, roleId: string | number | null) {
       method: 'PATCH',
       body: { roleId: String(roleId) },
     });
-    toast.success('User role updated');
+    toast.success(t('admin.userRoleUpdated'));
     await loadUsers();
   } catch (err: unknown) {
     const message =
-      (err as { data?: { message?: string } })?.data?.message ?? 'Failed to update role';
+      (err as { data?: { message?: string } })?.data?.message ?? t('admin.failedUpdateRole');
     errorMessage.value = message;
     toast.error(message);
     await loadUsers();
@@ -112,11 +113,11 @@ async function toggleStatus(userId: string, isActive: boolean) {
       method: 'PATCH',
       body: { isActive },
     });
-    toast.success(isActive ? 'User activated' : 'User disabled');
+    toast.success(isActive ? t('admin.userActivated') : t('admin.userDisabled'));
     await loadUsers();
   } catch (err: unknown) {
     const message =
-      (err as { data?: { message?: string } })?.data?.message ?? 'Failed to update status';
+      (err as { data?: { message?: string } })?.data?.message ?? t('admin.failedUpdateStatus');
     errorMessage.value = message;
     toast.error(message);
     await loadUsers();
@@ -151,9 +152,9 @@ onMounted(loadUsers);
 <template>
   <div class="flex flex-col gap-6 w-full">
     <div>
-      <h1 class="text-2xl font-bold text-base-content">User Management</h1>
+      <h1 class="text-2xl font-bold text-base-content">{{ t('admin.userManagement') }}</h1>
       <p class="text-sm text-base-content/70">
-        Search accounts, assign roles, and manage access.
+        {{ t('admin.userManagementSubtitle') }}
       </p>
     </div>
 
@@ -165,7 +166,7 @@ onMounted(loadUsers);
       v-model:search="search"
       v-model:filter-values="filterValues"
       searchable
-      search-placeholder="Search by name or email..."
+      :search-placeholder="t('admin.searchUsersPlaceholder')"
       :filters="tableFilters"
       :columns="columns"
       :data="users"
@@ -175,7 +176,7 @@ onMounted(loadUsers);
       :total="meta?.total ?? 0"
       :total-pages="meta?.totalPages ?? 1"
       :page-size-options="[10, 20, 50, 100]"
-      empty-text="No users found."
+      :empty-text="t('admin.noUsersFound')"
       @update:page="handlePageChange"
       @update:limit="handleLimitChange"
     >
@@ -209,7 +210,7 @@ onMounted(loadUsers);
             @update:model-value="toggleStatus(row.id, $event)"
           />
           <span v-else class="badge badge-sm" :class="row.isActive ? 'badge-success' : 'badge-error'">
-            {{ row.isActive ? 'Active' : 'Disabled' }}
+            {{ row.isActive ? t('common.active') : t('common.disabled') }}
           </span>
         </div>
       </template>

@@ -6,6 +6,7 @@ definePageMeta({ middleware: 'admin', layout: 'admin' });
 const api = useApi();
 const { hasPermission } = useAuth();
 const toast = useToast();
+const { t } = useI18n();
 
 const roles = ref<RoleItem[]>([]);
 const permissionGroups = ref<PermissionGroup[]>([]);
@@ -62,7 +63,7 @@ async function loadData() {
     permissionGroups.value = permsRes.data;
   } catch (err: unknown) {
     errorMessage.value =
-      (err as { data?: { message?: string } })?.data?.message ?? 'Failed to load roles';
+      (err as { data?: { message?: string } })?.data?.message ?? t('admin.failedLoadRoles');
   } finally {
     loading.value = false;
   }
@@ -156,11 +157,11 @@ async function saveRole() {
       });
     }
     closeModal();
-    toast.success(wasEditing ? 'Role updated' : 'Role created');
+    toast.success(wasEditing ? t('admin.roleUpdated') : t('admin.roleCreated'));
     await loadData();
   } catch (err: unknown) {
     const message =
-      (err as { data?: { message?: string } })?.data?.message ?? 'Failed to save role';
+      (err as { data?: { message?: string } })?.data?.message ?? t('admin.failedSaveRole');
     errorMessage.value = message;
     toast.error(message);
   } finally {
@@ -173,11 +174,11 @@ async function removeRole(id: string) {
   errorMessage.value = '';
   try {
     await api(`/roles/${id}`, { method: 'DELETE' });
-    toast.success('Role deleted');
+    toast.success(t('admin.roleDeleted'));
     await loadData();
   } catch (err: unknown) {
     const message =
-      (err as { data?: { message?: string } })?.data?.message ?? 'Failed to delete role';
+      (err as { data?: { message?: string } })?.data?.message ?? t('admin.failedDeleteRole');
     errorMessage.value = message;
     toast.error(message);
   }
@@ -191,14 +192,14 @@ onMounted(loadData);
     <!-- Header -->
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-base-content">Roles &amp; Permissions</h1>
+        <h1 class="text-2xl font-bold text-base-content">{{ t('admin.rolesAndPermissions') }}</h1>
         <p class="text-sm text-base-content/70 mt-0.5">
-          Create roles and configure granular permission access.
+          {{ t('admin.rolesSubtitle') }}
         </p>
       </div>
       <UiButton v-if="canManage" size="sm" @click="openCreateModal">
         <i class="fa-solid fa-plus text-xs" />
-        <span>Create Role</span>
+        <span>{{ t('admin.createRole') }}</span>
       </UiButton>
     </div>
 
@@ -209,7 +210,7 @@ onMounted(loadData);
     <!-- Roles Grid -->
     <div v-if="loading" class="bg-base-100 rounded-2xl border border-base-300 p-10 text-center text-sm text-base-content/60">
       <span class="loading loading-spinner loading-sm mr-2 align-middle" />
-      <span>Loading roles...</span>
+      <span>{{ t('admin.loadingRoles') }}</span>
     </div>
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -223,14 +224,14 @@ onMounted(loadData);
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <h2 class="font-semibold text-base-content">{{ role.label }}</h2>
-                <span v-if="role.isSystem" class="badge badge-xs badge-neutral">System</span>
-                <span v-if="role.isDefault" class="badge badge-xs badge-primary">Default</span>
+                <span v-if="role.isSystem" class="badge badge-xs badge-neutral">{{ t('admin.systemBadge') }}</span>
+                <span v-if="role.isDefault" class="badge badge-xs badge-primary">{{ t('admin.defaultBadge') }}</span>
               </div>
               <p class="text-xs text-base-content/55 font-mono mt-0.5">{{ role.name }}</p>
             </div>
 
             <span class="badge badge-ghost badge-sm shrink-0">
-              {{ role._count.users }} {{ role._count.users === 1 ? 'user' : 'users' }}
+              {{ role._count.users }} {{ role._count.users === 1 ? t('admin.userSingular') : t('admin.userPlural') }}
             </span>
           </div>
 
@@ -243,7 +244,7 @@ onMounted(loadData);
               v-if="role.name === 'super-admin'"
               class="badge badge-sm badge-primary badge-soft"
             >
-              All permissions (*)
+              {{ t('admin.allPermissions') }}
             </span>
             <template v-else-if="role.permissions.length > 0">
               <span
@@ -255,7 +256,7 @@ onMounted(loadData);
               </span>
             </template>
             <span v-else class="text-xs text-base-content/50">
-              No permissions assigned
+              {{ t('admin.noPermissionsAssigned') }}
             </span>
           </div>
         </div>
@@ -263,7 +264,7 @@ onMounted(loadData);
         <div v-if="canManage" class="flex items-center justify-end gap-2 pt-3 border-t border-base-200">
           <UiButton variant="outline" size="xs" @click="openEditModal(role)">
             <i class="fa-regular fa-pen-to-square text-[11px]" />
-            <span>Edit Permissions</span>
+            <span>{{ t('admin.editPermissions') }}</span>
           </UiButton>
           <UiButton
             v-if="!role.isSystem && role._count.users === 0"
@@ -272,7 +273,7 @@ onMounted(loadData);
             size="xs"
             @click="removeRole(role.id)"
           >
-            Delete
+            {{ t('common.delete') }}
           </UiButton>
         </div>
       </article>
@@ -285,16 +286,16 @@ onMounted(loadData);
         <div class="px-6 py-4 border-b border-base-200 flex items-center justify-between shrink-0">
           <div>
             <h3 class="text-lg font-bold text-base-content">
-              {{ editingRoleId ? `Edit Role: ${form.label}` : 'Create Role' }}
+              {{ editingRoleId ? t('admin.editRole', { label: form.label }) : t('admin.createRole') }}
             </h3>
             <p class="text-xs text-base-content/60">
-              Configure role details and select permissions below.
+              {{ t('admin.configureRoleDetails') }}
             </p>
           </div>
           <button
             type="button"
             class="btn btn-ghost btn-sm btn-square"
-            aria-label="Close modal"
+            :aria-label="t('admin.closeModal')"
             @click="closeModal"
           >
             <i class="fa-solid fa-xmark" />
@@ -307,33 +308,33 @@ onMounted(loadData);
             <FormInput
               v-if="!editingRoleId"
               v-model="form.name"
-              label="Role Key"
-              placeholder="moderator"
+              :label="t('admin.roleKey')"
+              :placeholder="t('admin.roleKeyPlaceholder')"
               required
             />
             <FormInput
               v-model="form.label"
-              label="Display Label"
-              placeholder="Moderator"
+              :label="t('admin.displayLabel')"
+              :placeholder="t('admin.displayLabelPlaceholder')"
               required
               :class="editingRoleId ? 'sm:col-span-2' : ''"
             />
             <FormInput
               v-model="form.description"
-              label="Description"
-              placeholder="Optional description"
+              :label="t('admin.description')"
+              :placeholder="t('admin.descriptionPlaceholder')"
               class="sm:col-span-2"
             />
           </div>
 
-          <FormToggle v-model="form.isDefault" label="Default role for new signups" />
+          <FormToggle v-model="form.isDefault" :label="t('admin.defaultRoleToggle')" />
 
           <!-- Permissions Toolbar -->
           <div class="flex flex-col gap-3 pt-2 border-t border-base-200">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 class="text-sm font-semibold text-base-content">
-                  Permissions
+                  {{ t('admin.permissions') }}
                   <span class="ml-1.5 badge badge-xs badge-primary badge-soft">
                     {{ form.permissionIds.length }} / {{ allPermissionIds.length }}
                   </span>
@@ -341,17 +342,17 @@ onMounted(loadData);
               </div>
               <div class="flex items-center gap-2">
                 <UiButton type="button" variant="ghost" size="xs" @click="selectAllPermissions">
-                  Select All
+                  {{ t('common.selectAll') }}
                 </UiButton>
                 <UiButton type="button" variant="ghost" size="xs" @click="clearAllPermissions">
-                  Clear
+                  {{ t('common.clear') }}
                 </UiButton>
               </div>
             </div>
 
             <FormInput
               v-model="permissionSearch"
-              placeholder="Filter permissions by key or group..."
+              :placeholder="t('admin.filterPermissionsPlaceholder')"
               size="sm"
             />
 
@@ -370,7 +371,7 @@ onMounted(loadData);
                     class="text-xs font-medium text-primary hover:underline cursor-pointer"
                     @click="toggleGroup(group)"
                   >
-                    {{ isGroupAllSelected(group) ? 'Unselect group' : 'Select group' }}
+                    {{ isGroupAllSelected(group) ? t('admin.unselectGroup') : t('admin.selectGroup') }}
                     ({{ groupSelectedCount(group) }}/{{ group.permissions.length }})
                   </button>
                 </div>
@@ -390,10 +391,10 @@ onMounted(loadData);
           <!-- Modal Footer -->
           <div class="flex items-center justify-end gap-2 pt-3 border-t border-base-200">
             <UiButton type="button" variant="ghost" size="sm" @click="closeModal">
-              Cancel
+              {{ t('common.cancel') }}
             </UiButton>
             <UiButton type="submit" size="sm" :loading="saving">
-              {{ editingRoleId ? 'Save Changes' : 'Create Role' }}
+              {{ editingRoleId ? t('admin.saveChanges') : t('admin.createRole') }}
             </UiButton>
           </div>
         </form>

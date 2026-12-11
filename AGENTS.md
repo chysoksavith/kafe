@@ -26,6 +26,7 @@ Coordination layer and single source of truth for all AI agents working across `
    - **MapLibre v6 Worker**: Always keep `setWorkerUrl(workerUrl)` with `?worker&url` in `app/web/app/components/map/MapView.vue`.
    - **Light Mode UI**: Keep `data-theme="light"` in `app/web/nuxt.config.ts` and `themes: light --default;` in `app/web/app/assets/css/main.css`.
    - **Reuse UI & Composables**: Reuse `<UiButton>` (`app/web/app/components/ui/Button.vue`) and `<FormInput>`, `<FormTextarea>`, `<FormSelect>`, `<FormCheckbox>`, `<FormToggle>`, `<FormField>` (`app/web/app/components/form/`) instead of raw HTML/DaisyUI inputs or buttons. Check `app/web/app/composables/` before creating new helpers.
+   - **Bilingual UI (EN / Khmer) & Translation Reuse**: Use `useI18n()` (`t(...)`) for all UI text in `app/web/`—never hardcode visible labels. Reuse existing keys in `app/web/app/locales/en.ts` and `app/web/app/locales/km.ts` (e.g. `common.*`) when a label already exists; only add new keys to both files when needed. Keep `Kantumruy Pro` for Khmer (`html[lang="km"]`).
 3. **Ponytail Simplicity & Anti-Bloat**:
    - **Smallest complete change**: Check if it already exists in `app/api/` or `app/web/`, or in installed dependencies, before writing new abstractions.
    - **Zero unrequested dependencies**: NEVER run `pnpm add` / `npm install` without explicit user permission.
