@@ -264,7 +264,7 @@ export class PlacesService {
     }
   }
 
-  /** Parses and validates a minLng,minLat,maxLng,maxLat bounding box string. */
+  /** Parses a minLng,minLat,maxLng,maxLat bounding box string, clamping unwrapped MapLibre world bounds. */
   private parseBbox(bbox: string): [number, number, number, number] {
     const parts = bbox.split(',').map((part) => Number(part.trim()));
     if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
@@ -274,15 +274,14 @@ export class PlacesService {
       });
     }
 
-    const [minLng, minLat, maxLng, maxLat] = parts as [number, number, number, number];
-    if (
-      minLng < -180 ||
-      maxLng > 180 ||
-      minLat < -90 ||
-      maxLat > 90 ||
-      minLng > maxLng ||
-      minLat > maxLat
-    ) {
+    const [rawMinLng, rawMinLat, rawMaxLng, rawMaxLat] = parts as [number, number, number, number];
+    const minLat = Math.max(-90, Math.min(90, rawMinLat));
+    const maxLat = Math.max(-90, Math.min(90, rawMaxLat));
+    const spansWorldLng = rawMaxLng - rawMinLng >= 360;
+    const minLng = spansWorldLng ? -180 : Math.max(-180, Math.min(180, rawMinLng));
+    const maxLng = spansWorldLng ? 180 : Math.max(-180, Math.min(180, rawMaxLng));
+
+    if (minLng > maxLng || minLat > maxLat) {
       throw new BadRequestException({
         code: 'INVALID_BBOX',
         message: 'bbox coordinates are out of range',

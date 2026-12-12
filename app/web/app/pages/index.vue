@@ -50,6 +50,18 @@ const editingPlace = ref<Place | null>(null);
 
 const savedCount = computed(() => places.value.filter((spot) => spot.saved).length);
 
+const selectedPlaceCategory = computed(() => {
+  const spot = selectedPlace.value;
+  if (!spot) {
+    return null;
+  }
+  return (
+    categories.value.find(
+      (cat) => cat.id === spot.categoryId || cat.slug === spot.categorySlug,
+    ) ?? null
+  );
+});
+
 const mapRef = ref<{
   zoomIn: () => void;
   zoomOut: () => void;
@@ -140,11 +152,6 @@ function handleSelectSpot(spotId: string) {
   if (import.meta.client && window.innerWidth < 640) {
     isPanelOpen.value = false;
   }
-}
-
-/** Flies the map to a specific place from the detail card. */
-function handleFocusSpot(spot: Place) {
-  mapRef.value?.flyTo(spot.coordinates, Math.max(mapZoom.value, 16));
 }
 
 /** Toggles the local saved state of a spot (persisted in Step 2). */
@@ -242,16 +249,29 @@ function handleResetView() {
         <MapView
           ref="mapRef"
           :spots="filteredPlaces"
+          :categories="categories"
           :selected-spot-id="selectedPlaceId"
           :style-id="activeStyleId"
           :is-drop-pin-mode="isDropPinMode"
           :user-location="userLocation"
           @select-spot="handleSelectSpot"
+          @close-popup="selectedPlaceId = null"
           @drop-pin="handleDropPin"
           @update:zoom="mapZoom = $event"
           @update:bearing="mapBearing = $event"
           @update:bounds="handleBoundsChange"
-        />
+        >
+          <template #popup="{ spot }">
+            <MapSpotDetailCard
+              :spot="spot"
+              :category="selectedPlaceCategory"
+              @close="selectedPlaceId = null"
+              @toggle-save="handleToggleSave"
+              @edit-spot="handleOpenEdit"
+              @remove-spot="handleRemoveSpot"
+            />
+          </template>
+        </MapView>
         <template #fallback>
           <div class="flex h-full w-full items-center justify-center bg-base-100">
             <div class="flex flex-col items-center gap-3 text-base-content/60">
@@ -291,31 +311,6 @@ function handleResetView() {
           @click="locationError = null"
         />
       </div>
-
-      <!-- Selected Spot Detail Card -->
-      <Transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="translate-y-2 opacity-0 scale-95"
-        enter-to-class="translate-y-0 opacity-100 scale-100"
-        leave-active-class="transition duration-150 ease-in"
-        leave-from-class="translate-y-0 opacity-100 scale-100"
-        leave-to-class="translate-y-2 opacity-0 scale-95"
-      >
-        <div
-          v-if="selectedPlace"
-          class="pointer-events-none absolute top-4 left-4 right-4 z-10 flex justify-center transition-transform duration-250 ease-out sm:right-auto sm:justify-start"
-          :class="isPanelOpen ? 'sm:translate-x-80 md:translate-x-92' : 'translate-x-0'"
-        >
-          <MapSpotDetailCard
-            :spot="selectedPlace"
-            @close="selectedPlaceId = null"
-            @toggle-save="handleToggleSave"
-            @focus-spot="handleFocusSpot"
-            @edit-spot="handleOpenEdit"
-            @remove-spot="handleRemoveSpot"
-          />
-        </div>
-      </Transition>
 
       <!-- Bottom-Left: Map Layer Switcher -->
       <div

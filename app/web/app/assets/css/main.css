@@ -57,3 +57,27 @@ html[lang="km"] body {
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
   background-color: rgba(0, 0, 0, 0.28);
 }
+
+/* Native MapLibre popup wrapper styled cleanly for SpotDetailCard */
+.kafe-map-popup .maplibregl-popup-content {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 1rem;
+}
+
+.kafe-map-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: rgba(255, 255, 255, 0.96);
+}
+
+.kafe-map-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: rgba(255, 255, 255, 0.96);
+}
+
+.kafe-map-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: rgba(255, 255, 255, 0.96);
+}
+
+.kafe-map-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: rgba(255, 255, 255, 0.96);
+}

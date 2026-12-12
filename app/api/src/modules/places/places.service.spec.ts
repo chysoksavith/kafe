@@ -82,6 +82,29 @@ describe('PlacesService', () => {
     );
   });
 
+  it('clamps unwrapped MapLibre bbox coordinates instead of failing with 400', async () => {
+    prisma.place.findMany.mockResolvedValue([makePlaceRecord({ id: 'p1' })]);
+
+    const result = await service.listPlaces(
+      { bbox: '-3.9976,-45.7238,197.0667,82.2286', limit: 10 },
+      mockActor,
+    );
+
+    expect(result.items).toHaveLength(1);
+    expect(prisma.place.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: expect.arrayContaining([
+            {
+              lat: { gte: -45.7238, lte: 82.2286 },
+              lng: { gte: -3.9976, lte: 180 },
+            },
+          ]),
+        }),
+      }),
+    );
+  });
+
   it('returns 404 when a different user requests a PRIVATE place', async () => {
     prisma.place.findUnique.mockResolvedValue(
       makePlaceRecord({ authorId: 'other-user', visibility: 'PRIVATE' }),

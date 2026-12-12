@@ -1,16 +1,26 @@
 <script setup lang="ts">
-import type { Place } from '~/types/map';
+import type { CategoryItem, Place } from '~/types/map';
 
 const { t } = useI18n();
+const { getCategoryIconClass } = useCategories();
 
-defineProps<{
+const props = defineProps<{
   spot: Place;
+  category?: CategoryItem | null;
 }>();
+
+const iconClass = computed(
+  () => getCategoryIconClass(props.category?.icon) ?? 'fa-solid fa-location-dot',
+);
+
+const iconStyle = computed(() => {
+  const color = props.category?.color?.trim();
+  return color ? { backgroundColor: `${color}1a`, color } : undefined;
+});
 
 const emit = defineEmits<{
   close: [];
   toggleSave: [spotId: string];
-  focusSpot: [spot: Place];
   editSpot: [spot: Place];
   removeSpot: [spotId: string];
 }>();
@@ -18,17 +28,15 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="pointer-events-auto w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-base-300/80 bg-base-100/95 p-4 shadow-xl shadow-black/10 backdrop-blur-md"
+    class="w-72 max-w-[calc(100vw-3rem)] rounded-2xl border border-base-300/80 bg-base-100/95 p-3.5 shadow-xl shadow-black/15 backdrop-blur-md"
   >
     <div class="flex items-start justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <span
           class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+          :style="iconStyle"
         >
-          <i
-            :class="spot.visibility === 'PRIVATE' ? 'fa-solid fa-lock' : 'fa-solid fa-location-dot'"
-            class="text-sm"
-          />
+          <i :class="iconClass" class="text-sm" />
         </span>
         <div>
           <div class="flex items-center gap-1.5">
@@ -71,18 +79,18 @@ const emit = defineEmits<{
       <span class="truncate">{{ spot.author.name }}</span>
     </div>
 
-    <div class="mt-3.5 flex items-center justify-between gap-2 border-t border-base-300/60 pt-3">
-      <div class="flex items-center gap-1">
-        <UiButton
-          variant="ghost"
-          size="xs"
-          :icon="spot.saved ? 'fa-solid fa-bookmark text-[11px]' : 'fa-regular fa-bookmark text-[11px]'"
-          :class="spot.saved ? 'bg-primary/10 text-primary' : 'text-base-content/70'"
-          @click="emit('toggleSave', spot.id)"
-        >
-          {{ spot.saved ? t('common.saved') : t('common.save') }}
-        </UiButton>
+    <div class="mt-3 flex items-center justify-between gap-2 border-t border-base-300/60 pt-2.5">
+      <UiButton
+        variant="ghost"
+        size="xs"
+        :icon="spot.saved ? 'fa-solid fa-bookmark text-[11px]' : 'fa-regular fa-bookmark text-[11px]'"
+        :class="spot.saved ? 'bg-primary/10 text-primary' : 'text-base-content/70'"
+        @click="emit('toggleSave', spot.id)"
+      >
+        {{ spot.saved ? t('common.saved') : t('common.save') }}
+      </UiButton>
 
+      <div v-if="spot.canEdit || spot.canDelete" class="flex items-center gap-1">
         <UiButton
           v-if="spot.canEdit"
           variant="ghost"
@@ -103,15 +111,6 @@ const emit = defineEmits<{
           @click="emit('removeSpot', spot.id)"
         />
       </div>
-
-      <UiButton
-        variant="primary"
-        size="xs"
-        icon="fa-solid fa-location-arrow text-[10px]"
-        @click="emit('focusSpot', spot)"
-      >
-        {{ t('map.center') }}
-      </UiButton>
     </div>
   </div>
 </template>
