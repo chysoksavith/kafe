@@ -31,11 +31,26 @@ const {
   deletePlace,
 } = usePlaces();
 
+const { toggleSave } = useSavedPlaces(places);
+const { usage, isPlaceLimitReached, fetchUsage, clearUsage } = useUsage();
+
 const { categories, loadCategories } = useCategories();
 
 onMounted(() => {
   void loadCategories();
 });
+
+watch(
+  () => user.value?.id,
+  (userId) => {
+    if (userId) {
+      void fetchUsage();
+    } else {
+      clearUsage();
+    }
+  },
+  { immediate: true },
+);
 
 const activeStyleId = ref<MapStyleId>('positron');
 const mapZoom = ref(DEFAULT_MAP_ZOOM);
@@ -78,9 +93,7 @@ watch(selectedCategorySlug, () => {
 });
 
 watch(activeFilter, () => {
-  if (activeFilter.value !== 'saved') {
-    void loadPlaces();
-  }
+  void loadPlaces();
 });
 
 /** Updates the viewport bounding box and triggers a debounced places fetch. */
@@ -94,6 +107,11 @@ function handleToggleDropPin() {
   if (!user.value) {
     toast.warning(t('place.signInToPin'));
     void navigateTo('/login');
+    return;
+  }
+
+  if (isPlaceLimitReached.value && usage.value?.maxPlaces !== null && usage.value?.maxPlaces !== undefined) {
+    toast.warning(t('place.toast.limitReached', { limit: usage.value.maxPlaces }));
     return;
   }
 
@@ -135,9 +153,20 @@ async function handleSubmitPlace(payload: CreatePlacePayload) {
       const created = await createPlace(payload);
       mapRef.value?.flyTo(created.coordinates, Math.max(mapZoom.value, 15));
       toast.success(t('place.toast.created'));
+      void fetchUsage();
     }
     handleClosePlaceModal();
-  } catch {
+  } catch (err) {
+    const errorData = (err as { data?: { code?: string; details?: { limit?: number } } })?.data;
+    if (errorData?.code === 'PLACE_LIMIT_REACHED') {
+      void fetchUsage();
+      toast.warning(
+        t('place.toast.limitReached', {
+          limit: errorData.details?.limit ?? usage.value?.maxPlaces ?? 10,
+        }),
+      );
+      return;
+    }
     toast.error(t('place.toast.saveFailed'));
   }
 }
@@ -154,11 +183,18 @@ function handleSelectSpot(spotId: string) {
   }
 }
 
-/** Toggles the local saved state of a spot (persisted in Step 2). */
-function handleToggleSave(spotId: string) {
-  const target = places.value.find((s) => s.id === spotId);
-  if (target) {
-    target.saved = !target.saved;
+/** Toggles the saved state of a spot via the API with optimistic UI rollback. */
+async function handleToggleSave(spotId: string) {
+  if (!user.value) {
+    toast.warning(t('place.signInToSave'));
+    void navigateTo('/login');
+    return;
+  }
+
+  try {
+    await toggleSave(spotId);
+  } catch {
+    toast.error(t('place.toast.bookmarkFailed'));
   }
 }
 
@@ -167,6 +203,7 @@ async function handleRemoveSpot(spotId: string) {
   try {
     await deletePlace(spotId);
     toast.success(t('place.toast.deleted'));
+    void fetchUsage();
   } catch {
     toast.error(t('place.toast.deleteFailed'));
   }
@@ -174,6 +211,12 @@ async function handleRemoveSpot(spotId: string) {
 
 /** Switches the active filter and opens the places panel. */
 function selectFilter(filter: SpotFilter) {
+  if (filter === 'saved' && !user.value) {
+    toast.warning(t('place.signInToSave'));
+    void navigateTo('/login');
+    return;
+  }
+
   activeFilter.value = filter;
   isPanelOpen.value = true;
   if (filter === 'nearby' && !userLocation.value) {
@@ -239,6 +282,7 @@ function handleResetView() {
         :search-query="searchQuery"
         :selected-category-slug="selectedCategorySlug"
         :selected-spot-id="selectedPlaceId"
+        :usage="usage"
         @close="isPanelOpen = false"
         @update:search-query="searchQuery = $event"
         @select-category="selectedCategorySlug = $event"
@@ -345,6 +389,7 @@ function handleResetView() {
         :categories="categories"
         :initial-place="editingPlace"
         :is-submitting="isSubmitting"
+        :usage="usage"
         @close="handleClosePlaceModal"
         @submit="handleSubmitPlace"
       />

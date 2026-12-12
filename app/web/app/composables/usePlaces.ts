@@ -18,6 +18,7 @@ const DEFAULT_NEARBY_RADIUS_KM = 5;
 /** Manages persisted map places, viewport bbox loading, and place CRUD mutations. */
 export function usePlaces() {
   const api = useApi();
+  const { user } = useAuth();
   const places = ref<Place[]>([]);
   const searchQuery = ref('');
   const activeFilter = ref<SpotFilter>('all');
@@ -32,11 +33,16 @@ export function usePlaces() {
 
   /** Fetches visible places from the API using current viewport and filter state. */
   async function loadPlaces() {
+    if (activeFilter.value === 'saved' && !user.value) {
+      places.value = [];
+      return;
+    }
+
     isLoading.value = true;
     try {
       const query: Record<string, string | number> = { limit: 100 };
 
-      if (viewportBbox.value) {
+      if (viewportBbox.value && activeFilter.value !== 'saved') {
         query.bbox = viewportBbox.value.join(',');
       }
 
@@ -49,7 +55,9 @@ export function usePlaces() {
         query.categorySlug = selectedCategorySlug.value;
       }
 
-      if (activeFilter.value === 'nearby' && userLocation.value) {
+      if (activeFilter.value === 'saved') {
+        query.filter = 'saved';
+      } else if (activeFilter.value === 'nearby' && userLocation.value) {
         query.filter = 'nearby';
         query.lng = userLocation.value[0];
         query.lat = userLocation.value[1];

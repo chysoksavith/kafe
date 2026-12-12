@@ -1,4 +1,9 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthenticatedUser } from '../../common/types/auth.types.js';
 import { PlacePolicy } from './place.policy.js';
@@ -38,10 +43,23 @@ describe('PlacesService', () => {
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
+      count: vi.fn(),
+    },
+    user: {
+      findUnique: vi.fn(),
+    },
+    plan: {
+      findFirst: vi.fn(),
     },
     category: {
       findFirst: vi.fn(),
     },
+    savedPlace: {
+      upsert: vi.fn(),
+      deleteMany: vi.fn(),
+    },
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   };
 
   const policy = new PlacePolicy();
@@ -49,6 +67,14 @@ describe('PlacesService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    prisma.$transaction.mockImplementation(async (callback: (tx: typeof prisma) => unknown) =>
+      callback(prisma),
+    );
+    prisma.user.findUnique.mockResolvedValue({
+      customMaxPlaces: null,
+      plan: { slug: 'free', name: 'Free', maxPlaces: 10 },
+    });
+    prisma.place.count.mockResolvedValue(0);
     service = new PlacesService(prisma as never, policy);
   });
 
@@ -154,5 +180,100 @@ describe('PlacesService', () => {
 
     const res = await service.deletePlace('place-1', mockActor);
     expect(res).toEqual({ id: 'place-1' });
+  });
+
+  it('computes saved=true when the actor has a SavedPlace row', async () => {
+    prisma.place.findMany.mockResolvedValue([
+      makePlaceRecord({ id: 'p1', saves: [{ placeId: 'p1' }] }),
+      makePlaceRecord({ id: 'p2', saves: [] }),
+    ]);
+
+    const result = await service.listPlaces({ filter: 'saved' }, mockActor);
+
+    expect(result.items[0]?.saved).toBe(true);
+    expect(result.items[1]?.saved).toBe(false);
+    expect(prisma.place.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: expect.arrayContaining([{ saves: { some: { userId: mockActor.id } } }]),
+        }),
+      }),
+    );
+  });
+
+  it('rejects filter=saved for unauthenticated callers', async () => {
+    await expect(service.listPlaces({ filter: 'saved' })).rejects.toThrow(UnauthorizedException);
+  });
+
+  it('saves a visible place idempotently for the actor', async () => {
+    prisma.place.findUnique.mockResolvedValue({
+      id: 'place-1',
+      authorId: 'other-user',
+      visibility: 'PUBLIC',
+    });
+    prisma.savedPlace.upsert.mockResolvedValue({ userId: 'user-1', placeId: 'place-1' });
+
+    const res = await service.savePlace('place-1', mockActor);
+    expect(res).toEqual({ id: 'place-1', saved: true });
+    expect(prisma.savedPlace.upsert).toHaveBeenCalledWith({
+      where: { userId_placeId: { userId: 'user-1', placeId: 'place-1' } },
+      create: { userId: 'user-1', placeId: 'place-1' },
+      update: {},
+    });
+  });
+
+  it('returns 404 when saving another user private place', async () => {
+    prisma.place.findUnique.mockResolvedValue({
+      id: 'place-1',
+      authorId: 'other-user',
+      visibility: 'PRIVATE',
+    });
+
+    await expect(service.savePlace('place-1', mockActor)).rejects.toThrow(NotFoundException);
+    expect(prisma.savedPlace.upsert).not.toHaveBeenCalled();
+  });
+
+  it('unsaves a place idempotently for the actor', async () => {
+    prisma.savedPlace.deleteMany.mockResolvedValue({ count: 1 });
+
+    const res = await service.unsavePlace('place-1', mockActor);
+    expect(res).toEqual({ id: 'place-1', saved: false });
+    expect(prisma.savedPlace.deleteMany).toHaveBeenCalledWith({
+      where: { userId: 'user-1', placeId: 'place-1' },
+    });
+  });
+
+  it('blocks creating a place with 403 PLACE_LIMIT_REACHED when quota is full', async () => {
+    prisma.category.findFirst.mockResolvedValue({ id: 'cat-1' });
+    prisma.user.findUnique.mockResolvedValue({
+      customMaxPlaces: null,
+      plan: { slug: 'free', name: 'Free', maxPlaces: 10 },
+    });
+    prisma.place.count.mockResolvedValue(10);
+
+    await expect(
+      service.createPlace(
+        { name: 'Eleventh Spot', categoryId: 'cat-1', lat: 11.5, lng: 104.9 },
+        mockActor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    expect(prisma.place.create).not.toHaveBeenCalled();
+  });
+
+  it('allows creating a place on the unlimited plan (maxPlaces: null)', async () => {
+    prisma.category.findFirst.mockResolvedValue({ id: 'cat-1' });
+    prisma.user.findUnique.mockResolvedValue({
+      customMaxPlaces: null,
+      plan: { slug: 'unlimited', name: 'Unlimited', maxPlaces: null },
+    });
+    prisma.place.create.mockResolvedValue(makePlaceRecord({ id: 'place-unlimited' }));
+
+    const created = await service.createPlace(
+      { name: 'Unlimited Spot', categoryId: 'cat-1', lat: 11.5, lng: 104.9 },
+      mockActor,
+    );
+
+    expect(created.id).toBe('place-unlimited');
+    expect(prisma.place.count).not.toHaveBeenCalled();
   });
 });

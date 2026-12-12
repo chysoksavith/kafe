@@ -80,6 +80,36 @@ export class PlacesController {
     return sendSuccess(place, 'Place updated');
   }
 
+  /** Saves a place to the authenticated user's personal list. */
+  @Post(':id/save')
+  @UseGuards(JwtAuthGuard)
+  async save(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
+    const result = await this.placesService.savePlace(id, actor);
+    void this.activityLogsService.record({
+      userId: actor.id,
+      action: 'PLACE_SAVED',
+      targetType: 'Place',
+      targetId: id,
+      summary: `Saved place ${id}`,
+    });
+    return sendSuccess(result, 'Place saved');
+  }
+
+  /** Removes a place from the authenticated user's personal saved list. */
+  @Delete(':id/save')
+  @UseGuards(JwtAuthGuard)
+  async unsave(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
+    const result = await this.placesService.unsavePlace(id, actor);
+    void this.activityLogsService.record({
+      userId: actor.id,
+      action: 'PLACE_UNSAVED',
+      targetType: 'Place',
+      targetId: id,
+      summary: `Unsaved place ${id}`,
+    });
+    return sendSuccess(result, 'Place unsaved');
+  }
+
   /** Deletes an existing place pin. */
   @Delete(':id')
   @UseGuards(JwtAuthGuard)

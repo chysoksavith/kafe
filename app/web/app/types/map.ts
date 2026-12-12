@@ -65,3 +65,13 @@ export interface CreatePlacePayload {
 }
 
 export type UpdatePlacePayload = Partial<CreatePlacePayload>;
+
+export interface UserUsage {
+  usedPlaces: number;
+  maxPlaces: number | null;
+  maxAttachmentsPerPlace: number;
+  plan: {
+    slug: string;
+    name: string;
+  };
+}

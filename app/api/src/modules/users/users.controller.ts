@@ -15,6 +15,7 @@ import type { AuthenticatedUser } from '../../common/types/auth.types.js';
 import { sendList, sendSuccess } from '../../common/utils/api-response.js';
 import { ActivityLogsService } from '../activity-logs/activity-logs.service.js';
 import { ListUsersQueryDto } from './dto/list-users-query.dto.js';
+import { UpdateUserPlanDto } from './dto/update-user-plan.dto.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import { UsersService } from './users.service.js';
@@ -26,6 +27,21 @@ export class UsersController {
     private readonly usersService: UsersService,
     private readonly activityLogsService: ActivityLogsService,
   ) {}
+
+  /** Returns the authenticated user's place quota usage and plan details. */
+  @Get('me/usage')
+  async getMyUsage(@CurrentUser() actor: AuthenticatedUser) {
+    const usage = await this.usersService.getMyUsage(actor.id);
+    return sendSuccess(usage, 'Usage fetched');
+  }
+
+  /** Lists all active pricing plans for admin user assignment. */
+  @Get('plans')
+  @RequirePermissions('user:read')
+  async listPlans() {
+    const plans = await this.usersService.listPlans();
+    return sendSuccess(plans, 'Plans fetched');
+  }
 
   /** Lists paginated users with optional email or name search. */
   @Get()
@@ -58,6 +74,25 @@ export class UsersController {
       summary: `Updated role for ${user.email} to ${user.role.label}`,
     });
     return sendSuccess(user, 'User role updated');
+  }
+
+  /** Assigns a new plan and optional custom quota overrides to the specified user. */
+  @Patch(':id/plan')
+  @RequirePermissions('user:manage')
+  async updatePlan(
+    @Param('id') id: string,
+    @Body() dto: UpdateUserPlanDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    const user = await this.usersService.updateUserPlan(id, dto);
+    void this.activityLogsService.record({
+      userId: actor.id,
+      action: 'USER_PLAN_UPDATED',
+      targetType: 'User',
+      targetId: id,
+      summary: `Updated plan for ${user.email} to ${user.plan?.name ?? 'Default'}`,
+    });
+    return sendSuccess(user, 'User plan updated');
   }
 
   /** Updates the active status (ban/unban) of the specified user. */

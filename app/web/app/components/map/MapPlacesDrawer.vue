@@ -1,14 +1,24 @@
 <script setup lang="ts">
-import type { CategoryItem, Place } from '~/types/map';
+import type { CategoryItem, Place, UserUsage } from '~/types/map';
 
-defineProps<{
+const props = defineProps<{
   isOpen: boolean;
   spots: Place[];
   categories: CategoryItem[];
   searchQuery: string;
   selectedCategorySlug: string | null;
   selectedSpotId: string | null;
+  usage?: UserUsage | null;
 }>();
+
+const isLimitReached = computed(
+  () =>
+    Boolean(
+      props.usage &&
+        props.usage.maxPlaces !== null &&
+        props.usage.usedPlaces >= props.usage.maxPlaces,
+    ),
+);
 
 const emit = defineEmits<{
   close: [];
@@ -133,8 +143,32 @@ const { getCategoryLabel, getCategoryIconClass } = useCategories();
           </button>
         </div>
 
-        <p class="text-xs font-medium text-base-content/55">
-          {{ t('map.resultsCount', { count: spots.length }) }}
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-medium text-base-content/55">
+            {{ t('map.resultsCount', { count: spots.length }) }}
+          </p>
+          <span
+            v-if="usage"
+            class="rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums"
+            :class="
+              isLimitReached
+                ? 'bg-warning/15 text-warning-content'
+                : 'bg-base-200 text-base-content/70'
+            "
+          >
+            {{
+              usage.maxPlaces === null
+                ? t('place.quota.unlimited', { used: usage.usedPlaces })
+                : t('place.quota.usedOfMax', { used: usage.usedPlaces, max: usage.maxPlaces })
+            }}
+          </span>
+        </div>
+
+        <p
+          v-if="isLimitReached && usage?.maxPlaces !== null && usage?.maxPlaces !== undefined"
+          class="rounded-xl border border-warning/40 bg-warning/10 px-2.5 py-1.5 text-[11px] leading-snug text-warning-content"
+        >
+          {{ t('place.quota.limitNotice', { limit: usage.maxPlaces, plan: usage.plan.name }) }}
         </p>
       </div>
 

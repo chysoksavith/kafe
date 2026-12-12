@@ -6,6 +6,7 @@ import {
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ListUsersQueryDto } from './dto/list-users-query.dto.js';
+import { UpdateUserPlanDto } from './dto/update-user-plan.dto.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 
@@ -18,6 +19,8 @@ const USER_PUBLIC_SELECT = {
   lastLoginAt: true,
   createdAt: true,
   updatedAt: true,
+  customMaxPlaces: true,
+  customMaxAttachmentsPerPlace: true,
   role: {
     select: {
       id: true,
@@ -25,11 +28,134 @@ const USER_PUBLIC_SELECT = {
       label: true,
     },
   },
+  plan: {
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      maxPlaces: true,
+      maxAttachmentsPerPlace: true,
+    },
+  },
+  _count: {
+    select: {
+      places: true,
+    },
+  },
 } as const;
+
+export interface UserUsageResponse {
+  usedPlaces: number;
+  maxPlaces: number | null;
+  maxAttachmentsPerPlace: number;
+  plan: {
+    slug: string;
+    name: string;
+  };
+}
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** Returns the authenticated user's current place quota usage and active plan. */
+  async getMyUsage(userId: string): Promise<UserUsageResponse> {
+    const [user, usedPlaces] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          customMaxPlaces: true,
+          customMaxAttachmentsPerPlace: true,
+          plan: {
+            select: {
+              slug: true,
+              name: true,
+              maxPlaces: true,
+              maxAttachmentsPerPlace: true,
+            },
+          },
+        },
+      }),
+      this.prisma.place.count({ where: { authorId: userId } }),
+    ]);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const plan =
+      user.plan ??
+      (await this.prisma.plan.findFirst({
+        where: { isDefault: true, isActive: true },
+        select: {
+          slug: true,
+          name: true,
+          maxPlaces: true,
+          maxAttachmentsPerPlace: true,
+        },
+      }));
+
+    return {
+      usedPlaces,
+      maxPlaces: user.customMaxPlaces ?? (plan ? plan.maxPlaces : 10),
+      maxAttachmentsPerPlace:
+        user.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 3),
+      plan: {
+        slug: plan?.slug ?? 'free',
+        name: plan?.name ?? 'Free',
+      },
+    };
+  }
+
+  /** Lists all active pricing plans ordered by price. */
+  async listPlans() {
+    return this.prisma.plan.findMany({
+      where: { isActive: true },
+      orderBy: { priceCents: 'asc' },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        maxPlaces: true,
+        maxAttachmentsPerPlace: true,
+        priceCents: true,
+        isDefault: true,
+      },
+    });
+  }
+
+  /** Updates a user's assigned plan and optional custom quota overrides. */
+  async updateUserPlan(targetUserId: string, dto: UpdateUserPlanDto) {
+    const [targetUser, targetPlan] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: targetUserId },
+        select: { id: true },
+      }),
+      this.prisma.plan.findUnique({
+        where: { id: dto.planId },
+        select: { id: true, isActive: true },
+      }),
+    ]);
+
+    if (!targetUser) {
+      throw new NotFoundException('User not found');
+    }
+    if (!targetPlan || !targetPlan.isActive) {
+      throw new NotFoundException('Plan not found');
+    }
+
+    return this.prisma.user.update({
+      where: { id: targetUserId },
+      data: {
+        planId: targetPlan.id,
+        ...(dto.customMaxPlaces !== undefined ? { customMaxPlaces: dto.customMaxPlaces } : {}),
+        ...(dto.customMaxAttachmentsPerPlace !== undefined
+          ? { customMaxAttachmentsPerPlace: dto.customMaxAttachmentsPerPlace }
+          : {}),
+      },
+      select: USER_PUBLIC_SELECT,
+    });
+  }
 
   /** Returns a paginated list of users filtered by search, roleId, and active status. */
   async listUsers(query: ListUsersQueryDto) {

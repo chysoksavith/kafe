@@ -47,6 +47,11 @@ export { Prisma }
  */
 export type User = Prisma.UserModel
 /**
+ * Model Plan
+ * 
+ */
+export type Plan = Prisma.PlanModel
+/**
  * Model Role
  * 
  */
@@ -71,6 +76,11 @@ export type Category = Prisma.CategoryModel
  * 
  */
 export type Place = Prisma.PlaceModel
+/**
+ * Model SavedPlace
+ * 
+ */
+export type SavedPlace = Prisma.SavedPlaceModel
 /**
  * Model ErrorLog
  * 

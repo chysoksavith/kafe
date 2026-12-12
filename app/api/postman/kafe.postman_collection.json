@@ -330,6 +330,73 @@
       "name": "Users",
       "item": [
         {
+          "name": "Get My Usage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/usage",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "usage"]
+            }
+          }
+        },
+        {
+          "name": "List Plans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/plans",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "plans"]
+            }
+          }
+        },
+        {
+          "name": "Update User Plan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"{{planId}}\",\n  \"customMaxPlaces\": null,\n  \"customMaxAttachmentsPerPlace\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/plan",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}", "plan"]
+            }
+          }
+        },
+        {
           "name": "List Users",
           "request": {
             "method": "GET",
@@ -864,6 +931,34 @@
               "raw": "{{baseUrl}}/places/{{placeId}}",
               "host": ["{{baseUrl}}"],
               "path": ["places", "{{placeId}}"]
+            }
+          }
+        },
+        {
+          "name": "Save Place",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/places/{{placeId}}/save",
+              "host": ["{{baseUrl}}"],
+              "path": ["places", "{{placeId}}", "save"]
+            }
+          }
+        },
+        {
+          "name": "Unsave Place",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/places/{{placeId}}/save",
+              "host": ["{{baseUrl}}"],
+              "path": ["places", "{{placeId}}", "save"]
             }
           }
         },

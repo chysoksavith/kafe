@@ -493,14 +493,6 @@ export type CategoryScalarRelationFilter = {
   isNot?: Prisma.CategoryWhereInput
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type CategoryCreateNestedOneWithoutPlacesInput = {
   create?: Prisma.XOR<Prisma.CategoryCreateWithoutPlacesInput, Prisma.CategoryUncheckedCreateWithoutPlacesInput>
   connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutPlacesInput

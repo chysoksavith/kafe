@@ -21,10 +21,32 @@ model User {
   roleId String
   role   Role   @relation(fields: [roleId], references: [id])
 
+  planId                       String?
+  plan                         Plan?   @relation(fields: [planId], references: [id])
+  customMaxPlaces              Int?
+  customMaxAttachmentsPerPlace Int?
+
   activityLogs ActivityLog[]
   places       Place[]
+  savedPlaces  SavedPlace[]
 
   @@index([roleId])
+  @@index([planId])
+}
+
+model Plan {
+  id                     String   @id @default(cuid())
+  slug                   String   @unique // "free", "pro", "unlimited"
+  name                   String
+  maxPlaces              Int?     // null = unlimited
+  maxAttachmentsPerPlace Int      @default(3)
+  priceCents             Int      @default(0)
+  isDefault              Boolean  @default(false)
+  isActive               Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  users User[]
 }
 
 model Role {
@@ -97,13 +119,26 @@ model Place {
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
 
-  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  author   User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  category Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  author   User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  saves    SavedPlace[]
 
   @@index([authorId])
   @@index([categoryId])
   @@index([visibility, createdAt])
   @@index([lat, lng])
+}
+
+model SavedPlace {
+  userId    String
+  placeId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  place Place @relation(fields: [placeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, placeId])
+  @@index([userId, createdAt])
 }
 
 model ErrorLog {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { token, user, isAdmin, fetchMe, logout } = useAuth();
+const { usage, isPlaceLimitReached, fetchUsage, clearUsage } = useUsage();
 const toast = useToast();
 const { t } = useI18n();
 
@@ -18,11 +19,14 @@ onMounted(async () => {
   }
   if (!user.value) {
     await navigateTo('/login');
+    return;
   }
+  await fetchUsage();
 });
 
 /** Signs out and redirects to the login page. */
 async function handleLogout() {
+  clearUsage();
   logout();
   toast.info(t('auth.signedOut'));
   await navigateTo('/login');
@@ -100,6 +104,37 @@ async function handleLogout() {
             <div class="py-4 flex items-center justify-between gap-4">
               <dt class="text-sm text-base-content/65">{{ t('auth.emailAddress') }}</dt>
               <dd class="text-sm font-medium text-base-content">{{ user.email }}</dd>
+            </div>
+
+            <div v-if="usage" class="py-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-sm text-base-content/65">{{ t('place.quota.title') }}</dt>
+                <dd class="flex items-center gap-2 text-sm font-medium text-base-content">
+                  <span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                    {{ t('place.quota.planLabel', { plan: usage.plan.name }) }}
+                  </span>
+                  <span class="tabular-nums">
+                    {{
+                      usage.maxPlaces === null
+                        ? t('place.quota.unlimited', { used: usage.usedPlaces })
+                        : t('place.quota.usedOfMax', { used: usage.usedPlaces, max: usage.maxPlaces })
+                    }}
+                  </span>
+                </dd>
+              </div>
+              <progress
+                v-if="usage.maxPlaces !== null"
+                class="progress w-full"
+                :class="isPlaceLimitReached ? 'progress-warning' : 'progress-primary'"
+                :value="usage.usedPlaces"
+                :max="usage.maxPlaces"
+              />
+              <p
+                v-if="isPlaceLimitReached && usage.maxPlaces !== null"
+                class="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning-content"
+              >
+                {{ t('place.quota.limitNotice', { limit: usage.maxPlaces, plan: usage.plan.name }) }}
+              </p>
             </div>
           </dl>
 

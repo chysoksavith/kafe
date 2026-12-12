@@ -22,6 +22,9 @@ describe('AuthService', () => {
     role: {
       findFirst: vi.fn(),
     },
+    plan: {
+      findFirst: vi.fn(),
+    },
   };
   const jwtServiceMock = {
     signAsync: vi.fn(),

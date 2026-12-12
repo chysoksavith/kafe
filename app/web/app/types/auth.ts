@@ -54,6 +54,16 @@ export interface RoleItem {
   permissions: PermissionItem[];
 }
 
+export interface PlanSummary {
+  id: string;
+  slug: string;
+  name: string;
+  maxPlaces: number | null;
+  maxAttachmentsPerPlace: number;
+  priceCents?: number;
+  isDefault?: boolean;
+}
+
 export interface AdminUserItem {
   id: string;
   email: string;
@@ -61,5 +71,11 @@ export interface AdminUserItem {
   isActive: boolean;
   lastLoginAt: string | null;
   createdAt: string;
+  customMaxPlaces: number | null;
+  customMaxAttachmentsPerPlace: number | null;
   role: RoleSummary;
+  plan: PlanSummary | null;
+  _count?: {
+    places: number;
+  };
 }

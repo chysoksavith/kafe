@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { AuthenticatedUser } from '../../common/types/auth.types.js';
 import type { PlaceVisibility, Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -34,7 +40,9 @@ const PLACE_SELECT = {
   },
 } as const;
 
-type PlaceRecord = Prisma.PlaceGetPayload<{ select: typeof PLACE_SELECT }>;
+type PlaceRecord = Prisma.PlaceGetPayload<{ select: typeof PLACE_SELECT }> & {
+  saves?: { placeId: string }[];
+};
 
 export interface PlaceResponse {
   id: string;
@@ -111,6 +119,16 @@ export class PlacesService {
       });
     }
 
+    if (query.filter === 'saved') {
+      if (!actor) {
+        throw new UnauthorizedException({
+          code: 'AUTH_REQUIRED',
+          message: 'Authentication required to view saved places',
+        });
+      }
+      andFilters.push({ saves: { some: { userId: actor.id } } });
+    }
+
     if (query.filter === 'nearby') {
       if (query.lat === undefined || query.lng === undefined || query.radiusKm === undefined) {
         throw new BadRequestException({
@@ -133,7 +151,7 @@ export class PlacesService {
 
     const rows = await this.prisma.place.findMany({
       where: { AND: andFilters },
-      select: PLACE_SELECT,
+      select: this.buildPlaceSelect(actor?.id),
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
@@ -153,7 +171,7 @@ export class PlacesService {
   async getPlaceById(id: string, actor?: AuthenticatedUser): Promise<PlaceResponse> {
     const place = await this.prisma.place.findUnique({
       where: { id },
-      select: PLACE_SELECT,
+      select: this.buildPlaceSelect(actor?.id),
     });
 
     if (!place) {
@@ -167,22 +185,62 @@ export class PlacesService {
     return this.serializePlace(place, actor);
   }
 
-  /** Creates a new place pin for the authenticated user. */
+  /** Creates a new place pin for the authenticated user within their plan quota. */
   async createPlace(dto: CreatePlaceDto, actor: AuthenticatedUser): Promise<PlaceResponse> {
     await this.assertValidCategory(dto.categoryId);
 
-    const place = await this.prisma.place.create({
-      data: {
-        name: dto.name.trim(),
-        neighborhood: dto.neighborhood?.trim() ?? '',
-        notes: dto.notes?.trim() ?? '',
-        lat: dto.lat,
-        lng: dto.lng,
-        visibility: dto.visibility ?? 'PUBLIC',
-        categoryId: dto.categoryId,
-        authorId: actor.id,
-      },
-      select: PLACE_SELECT,
+    const place = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT id FROM "User" WHERE id = ${actor.id} FOR UPDATE`;
+
+      const user = await tx.user.findUnique({
+        where: { id: actor.id },
+        select: {
+          customMaxPlaces: true,
+          plan: {
+            select: { slug: true, name: true, maxPlaces: true },
+          },
+        },
+      });
+
+      const plan =
+        user?.plan ??
+        (await tx.plan.findFirst({
+          where: { isDefault: true, isActive: true },
+          select: { slug: true, name: true, maxPlaces: true },
+        }));
+
+      const maxPlaces = user?.customMaxPlaces ?? (plan ? plan.maxPlaces : 10);
+
+      if (maxPlaces !== null) {
+        const usedPlaces = await tx.place.count({
+          where: { authorId: actor.id },
+        });
+        if (usedPlaces >= maxPlaces) {
+          throw new ForbiddenException({
+            code: 'PLACE_LIMIT_REACHED',
+            message: `You have reached your plan limit of ${maxPlaces} places.`,
+            details: {
+              used: usedPlaces,
+              limit: maxPlaces,
+              plan: plan?.slug ?? 'free',
+            },
+          });
+        }
+      }
+
+      return tx.place.create({
+        data: {
+          name: dto.name.trim(),
+          neighborhood: dto.neighborhood?.trim() ?? '',
+          notes: dto.notes?.trim() ?? '',
+          lat: dto.lat,
+          lng: dto.lng,
+          visibility: dto.visibility ?? 'PUBLIC',
+          categoryId: dto.categoryId,
+          authorId: actor.id,
+        },
+        select: this.buildPlaceSelect(actor.id),
+      });
     });
 
     return this.serializePlace(place, actor);
@@ -223,10 +281,44 @@ export class PlacesService {
         ...(dto.visibility !== undefined ? { visibility: dto.visibility } : {}),
         ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId } : {}),
       },
-      select: PLACE_SELECT,
+      select: this.buildPlaceSelect(actor.id),
     });
 
     return this.serializePlace(updated, actor);
+  }
+
+  /** Saves a visible place to the authenticated user's personal list (idempotent). */
+  async savePlace(id: string, actor: AuthenticatedUser): Promise<{ id: string; saved: true }> {
+    const existing = await this.prisma.place.findUnique({
+      where: { id },
+      select: { id: true, authorId: true, visibility: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException({
+        code: 'PLACE_NOT_FOUND',
+        message: 'Place not found',
+      });
+    }
+
+    this.policy.assertCanView(existing, actor);
+
+    await this.prisma.savedPlace.upsert({
+      where: { userId_placeId: { userId: actor.id, placeId: id } },
+      create: { userId: actor.id, placeId: id },
+      update: {},
+    });
+
+    return { id, saved: true };
+  }
+
+  /** Removes a place from the authenticated user's personal saved list (idempotent). */
+  async unsavePlace(id: string, actor: AuthenticatedUser): Promise<{ id: string; saved: false }> {
+    await this.prisma.savedPlace.deleteMany({
+      where: { userId: actor.id, placeId: id },
+    });
+
+    return { id, saved: false };
   }
 
   /** Deletes a place pin after verifying delete permission via PlacePolicy. */
@@ -291,6 +383,22 @@ export class PlacesService {
     return [minLng, minLat, maxLng, maxLat];
   }
 
+  /** Builds the Prisma select clause, including the current user's SavedPlace row when signed in. */
+  private buildPlaceSelect(actorId?: string) {
+    if (!actorId) {
+      return PLACE_SELECT;
+    }
+
+    return {
+      ...PLACE_SELECT,
+      saves: {
+        where: { userId: actorId },
+        select: { placeId: true },
+        take: 1,
+      },
+    } as const;
+  }
+
   /** Serializes a Prisma Place record to the public API response without leaking author email. */
   private serializePlace(place: PlaceRecord, actor?: AuthenticatedUser): PlaceResponse {
     return {
@@ -307,7 +415,7 @@ export class PlacesService {
         name: place.author.name,
         avatarUrl: place.author.avatarUrl,
       },
-      saved: false,
+      saved: Boolean(actor && place.saves && place.saves.length > 0),
       isOwner: Boolean(actor && actor.id === place.authorId),
       canEdit: this.policy.canEdit(place, actor),
       canDelete: this.policy.canDelete(place, actor),

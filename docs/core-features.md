@@ -41,16 +41,16 @@ Build in this exact order so every step works end-to-end before moving to the ne
 - [x] **Done when:** A logged-in user can drop a pin on the map, reload the page, and still see/edit/delete it; private pins return `404` to other users.
 
 #### Step 2 — Personal Saved Spots
-- [ ] **DB:** Add `SavedPlace` join table and run migration.
-- [ ] **API:** Add `POST /places/:id/save` and `DELETE /places/:id/save`, and compute `saved` in `GET /places`.
-- [ ] **Web:** Create `useSavedPlaces.ts` (optimistic toggle with rollback) and wire the Save button & Saved filter.
-- [ ] **Done when:** Clicking Save persists across reloads and updates the Saved filter/count.
+- [x] **DB:** Add `SavedPlace` join table and run migration.
+- [x] **API:** Add `POST /places/:id/save` and `DELETE /places/:id/save`, and compute `saved` in `GET /places`.
+- [x] **Web:** Create `useSavedPlaces.ts` (optimistic toggle with rollback) and wire the Save button & Saved filter.
+- [x] **Done when:** Clicking Save persists across reloads and updates the Saved filter/count.
 
 #### Step 3 — User Quotas & Pricing Plans (`Plan`)
-- [ ] **DB:** Add `Plan` + `User.planId`, `customMaxPlaces`, `customMaxAttachmentsPerPlace`; seed `free` / `pro` / `unlimited` plans and backfill existing users.
-- [ ] **API:** Enforce `maxPlaces` inside a Prisma `$transaction` on `POST /places` (`403 PLACE_LIMIT_REACHED`) and add `GET /users/me/usage`.
-- [ ] **Web:** Create `useUsage.ts`, display `used / max` quota in Profile & Add Place drawer, and show limit-reached notice.
-- [ ] **Done when:** A user on `free` (10/10) is blocked from creating an 11th place (even with parallel requests) and sees the quota message.
+- [x] **DB:** Add `Plan` + `User.planId`, `customMaxPlaces`, `customMaxAttachmentsPerPlace`; seed `free` / `pro` / `unlimited` plans and backfill existing users.
+- [x] **API:** Enforce `maxPlaces` inside a Prisma `$transaction` on `POST /places` (`403 PLACE_LIMIT_REACHED`) and add `GET /users/me/usage`.
+- [x] **Web:** Create `useUsage.ts`, display `used / max` quota in Profile & Add Place drawer, and show limit-reached notice.
+- [x] **Done when:** A user on `free` (10/10) is blocked from creating an 11th place (even with parallel requests) and sees the quota message.
 
 #### Step 4 — Pin Sharing & Deep Links
 - [ ] **DB:** Add `PlaceShare` table and run migration.

@@ -15,6 +15,14 @@ describe('UsersService', () => {
     role: {
       findUnique: vi.fn(),
     },
+    place: {
+      count: vi.fn(),
+    },
+    plan: {
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+      findUnique: vi.fn(),
+    },
   };
 
   let service: UsersService;
@@ -118,5 +126,59 @@ describe('UsersService', () => {
     );
 
     expect(result).toEqual({ id: 'user-1', isActive: false });
+  });
+
+  it('getMyUsage returns current usage with plan and custom overrides', async () => {
+    prismaMock.user.findUnique.mockResolvedValue({
+      customMaxPlaces: 25,
+      customMaxAttachmentsPerPlace: null,
+      plan: {
+        slug: 'free',
+        name: 'Free',
+        maxPlaces: 10,
+        maxAttachmentsPerPlace: 3,
+      },
+    });
+    prismaMock.place.count.mockResolvedValue(7);
+
+    const usage = await service.getMyUsage('user-1');
+
+    expect(usage).toEqual({
+      usedPlaces: 7,
+      maxPlaces: 25,
+      maxAttachmentsPerPlace: 3,
+      plan: { slug: 'free', name: 'Free' },
+    });
+  });
+
+  it('listPlans returns active plans', async () => {
+    prismaMock.plan.findMany.mockResolvedValue([{ id: 'plan-free', slug: 'free', name: 'Free' }]);
+
+    const plans = await service.listPlans();
+    expect(plans).toHaveLength(1);
+    expect(plans[0]?.slug).toBe('free');
+  });
+
+  it('updateUserPlan assigns plan and custom quota overrides', async () => {
+    prismaMock.user.findUnique.mockResolvedValue({ id: 'user-1' });
+    prismaMock.plan.findUnique.mockResolvedValue({ id: 'plan-pro', isActive: true });
+    prismaMock.user.update.mockResolvedValue({
+      id: 'user-1',
+      plan: { id: 'plan-pro', name: 'Pro' },
+      customMaxPlaces: 200,
+    });
+
+    const updated = await service.updateUserPlan('user-1', {
+      planId: 'plan-pro',
+      customMaxPlaces: 200,
+    });
+
+    expect(updated.plan?.name).toBe('Pro');
+    expect(prismaMock.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'user-1' },
+        data: { planId: 'plan-pro', customMaxPlaces: 200 },
+      }),
+    );
   });
 });

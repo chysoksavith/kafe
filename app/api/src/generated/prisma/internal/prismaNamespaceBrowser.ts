@@ -52,11 +52,13 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  Plan: 'Plan',
   Role: 'Role',
   Permission: 'Permission',
   RolePermission: 'RolePermission',
   Category: 'Category',
   Place: 'Place',
+  SavedPlace: 'SavedPlace',
   ErrorLog: 'ErrorLog',
   ActivityLog: 'ActivityLog'
 } as const
@@ -87,10 +89,29 @@ export const UserScalarFieldEnum = {
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  roleId: 'roleId'
+  roleId: 'roleId',
+  planId: 'planId',
+  customMaxPlaces: 'customMaxPlaces',
+  customMaxAttachmentsPerPlace: 'customMaxAttachmentsPerPlace'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const PlanScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  maxPlaces: 'maxPlaces',
+  maxAttachmentsPerPlace: 'maxAttachmentsPerPlace',
+  priceCents: 'priceCents',
+  isDefault: 'isDefault',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlanScalarFieldEnum = (typeof PlanScalarFieldEnum)[keyof typeof PlanScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {
@@ -158,6 +179,15 @@ export const PlaceScalarFieldEnum = {
 } as const
 
 export type PlaceScalarFieldEnum = (typeof PlaceScalarFieldEnum)[keyof typeof PlaceScalarFieldEnum]
+
+
+export const SavedPlaceScalarFieldEnum = {
+  userId: 'userId',
+  placeId: 'placeId',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedPlaceScalarFieldEnum = (typeof SavedPlaceScalarFieldEnum)[keyof typeof SavedPlaceScalarFieldEnum]
 
 
 export const ErrorLogScalarFieldEnum = {

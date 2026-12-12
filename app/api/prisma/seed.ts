@@ -3,6 +3,7 @@ import argon2 from 'argon2';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { PERMISSIONS, seedPermissions } from './seed-permissions.js';
 import { DEFAULT_CATEGORIES, seedCategories } from './seed-categories.js';
+import { seedPlans } from './seed-plans.js';
 
 try {
   process.loadEnvFile();
@@ -59,6 +60,7 @@ async function main() {
 
   await seedPermissions(prisma);
   await seedCategories(prisma);
+  await seedPlans(prisma);
 
   const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? 'admin@kafe.local')
     .trim()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CategoryItem, CreatePlacePayload, LngLatTuple, Place } from '~/types/map';
+import type { CategoryItem, CreatePlacePayload, LngLatTuple, Place, UserUsage } from '~/types/map';
 
 const props = defineProps<{
   isOpen: boolean;
@@ -7,6 +7,7 @@ const props = defineProps<{
   categories: CategoryItem[];
   initialPlace?: Place | null;
   isSubmitting?: boolean;
+  usage?: UserUsage | null;
 }>();
 
 const emit = defineEmits<{
@@ -24,6 +25,15 @@ const notes = ref('');
 const isPrivate = ref(false);
 
 const isEditing = computed(() => Boolean(props.initialPlace));
+const isLimitReached = computed(
+  () =>
+    !isEditing.value &&
+    Boolean(
+      props.usage &&
+        props.usage.maxPlaces !== null &&
+        props.usage.usedPlaces >= props.usage.maxPlaces,
+    ),
+);
 
 const categoryOptions = computed(() =>
   props.categories.map((cat) => ({
@@ -124,6 +134,31 @@ function handleSubmit() {
           </div>
 
           <form class="mt-4 flex flex-col gap-3.5" @submit.prevent="handleSubmit">
+            <div
+              v-if="!isEditing && usage"
+              class="flex items-center justify-between rounded-xl border px-3 py-2 text-xs"
+              :class="
+                isLimitReached
+                  ? 'border-warning/40 bg-warning/10 text-warning-content'
+                  : 'border-base-300/70 bg-base-200/50 text-base-content/75'
+              "
+            >
+              <span class="font-medium">{{ t('place.quota.planLabel', { plan: usage.plan.name }) }}</span>
+              <span class="font-semibold tabular-nums">
+                {{
+                  usage.maxPlaces === null
+                    ? t('place.quota.unlimited', { used: usage.usedPlaces })
+                    : t('place.quota.usedOfMax', { used: usage.usedPlaces, max: usage.maxPlaces })
+                }}
+              </span>
+            </div>
+
+            <p
+              v-if="isLimitReached && usage?.maxPlaces !== null && usage?.maxPlaces !== undefined"
+              class="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning-content"
+            >
+              {{ t('place.quota.limitNotice', { limit: usage.maxPlaces, plan: usage.plan.name }) }}
+            </p>
             <FormInput
               v-model="name"
               :label="t('place.form.name')"
@@ -183,7 +218,7 @@ function handleSubmit() {
                 variant="primary"
                 size="sm"
                 :loading="isSubmitting"
-                :disabled="!name.trim() || !categoryId || !activeCoordinates"
+                :disabled="!name.trim() || !categoryId || !activeCoordinates || isLimitReached"
               >
                 {{ isEditing ? t('place.form.saveChanges') : t('place.form.createSubmit') }}
               </UiButton>

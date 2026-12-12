@@ -30,10 +30,16 @@ export class AuthService {
       throw new ConflictException('Email is already registered');
     }
 
-    const defaultRole = await this.prisma.role.findFirst({
-      where: { isDefault: true },
-      select: { id: true },
-    });
+    const [defaultRole, defaultPlan] = await Promise.all([
+      this.prisma.role.findFirst({
+        where: { isDefault: true },
+        select: { id: true },
+      }),
+      this.prisma.plan.findFirst({
+        where: { isDefault: true, isActive: true },
+        select: { id: true },
+      }),
+    ]);
     if (!defaultRole) {
       throw new InternalServerErrorException('Default role is not configured');
     }
@@ -46,6 +52,7 @@ export class AuthService {
         name: dto.name.trim(),
         passwordHash,
         roleId: defaultRole.id,
+        ...(defaultPlan ? { planId: defaultPlan.id } : {}),
       },
       select: {
         id: true,
