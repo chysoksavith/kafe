@@ -11,6 +11,7 @@ export const PERMISSIONS = [
   { key: 'user:manage', group: 'users', description: 'Ban users or change roles' },
   { key: 'role:read', group: 'roles', description: 'View roles & permissions' },
   { key: 'role:manage', group: 'roles', description: 'Create/edit/delete roles' },
+  { key: 'category:manage', group: 'categories', description: 'Create/edit/delete map categories' },
 ] as const;
 
 export const PUBLIC_USER_PERMISSION_KEYS = ['cafe:read', 'cafe:create'] as const;

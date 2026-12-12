@@ -2,6 +2,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import argon2 from 'argon2';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { PERMISSIONS, seedPermissions } from './seed-permissions.js';
+import { DEFAULT_CATEGORIES, seedCategories } from './seed-categories.js';
 
 try {
   process.loadEnvFile();
@@ -57,6 +58,7 @@ async function main() {
   });
 
   await seedPermissions(prisma);
+  await seedCategories(prisma);
 
   const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? 'admin@kafe.local')
     .trim()
@@ -98,7 +100,7 @@ async function main() {
   });
 
   console.log(
-    `Seeded ${PERMISSIONS.length} permissions, roles (user, admin, super-admin), and admin users (${adminEmail}, ${superAdminEmail}).`,
+    `Seeded ${PERMISSIONS.length} permissions, ${DEFAULT_CATEGORIES.length} categories, roles (user, admin, super-admin), and admin users (${adminEmail}, ${superAdminEmail}).`,
   );
 }
 
