@@ -31,6 +31,8 @@ export const en = {
     selectAll: 'Select All',
     clear: 'Clear',
     language: 'Language',
+    rateLimited: 'Too many requests. Please wait a moment and try again.',
+    rateLimitedWithRetry: 'Too many requests. Please try again in {seconds}s.',
   },
   map: {
     loadingMap: 'Loading map…',

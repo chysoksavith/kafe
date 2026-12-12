@@ -17,10 +17,17 @@ async function handleSubmit() {
     toast.success(t('auth.signedInSuccess'));
     await navigateTo(getDefaultRoute());
   } catch (err: unknown) {
-    const data = (err as { data?: { message?: string } })?.data;
-    const message = data?.message ?? t('auth.invalidCredentials');
+    const error = err as {
+      statusCode?: number;
+      response?: { status?: number };
+      data?: { message?: string };
+    };
+    const status = error?.statusCode ?? error?.response?.status;
+    const message = error?.data?.message ?? t('auth.invalidCredentials');
     errorMessage.value = message;
-    toast.error(message);
+    if (status !== 429) {
+      toast.error(message);
+    }
   } finally {
     loading.value = false;
   }

@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { RateLimit } from '../../common/decorators/rate-limit.decorator.js';
 import { sendResponse } from '../../common/utils/api-response.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
@@ -7,6 +8,7 @@ export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get()
+  @RateLimit({ limit: 30, ttlMs: 60_000 })
   async check() {
     try {
       await this.prisma.$queryRaw`SELECT 1`;

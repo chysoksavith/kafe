@@ -31,6 +31,8 @@ export const km = {
     selectAll: 'ជ្រើសរើសទាំងអស់',
     clear: 'សម្អាត',
     language: 'ភាសា',
+    rateLimited: 'សំណើច្រើនពេក។ សូមរង់ចាំបន្តិច ហើយព្យាយាមម្តងទៀត។',
+    rateLimitedWithRetry: 'សំណើច្រើនពេក។ សូមព្យាយាមម្តងទៀតក្នុងរយៈពេល {seconds} វិនាទី។',
   },
   map: {
     loadingMap: 'កំពុងផ្ទុកផែនទី…',

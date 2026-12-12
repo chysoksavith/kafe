@@ -18,10 +18,18 @@ async function handleSubmit() {
     toast.success(t('auth.accountCreatedSuccess'));
     await navigateTo(getDefaultRoute());
   } catch (err: unknown) {
-    const data = (err as { data?: { message?: string; errors?: string[] } })?.data;
+    const error = err as {
+      statusCode?: number;
+      response?: { status?: number };
+      data?: { message?: string; errors?: string[] };
+    };
+    const status = error?.statusCode ?? error?.response?.status;
+    const data = error?.data;
     const message = data?.errors?.[0] ?? data?.message ?? t('auth.registrationFailed');
     errorMessage.value = message;
-    toast.error(message);
+    if (status !== 429) {
+      toast.error(message);
+    }
   } finally {
     loading.value = false;
   }
