@@ -13,6 +13,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { PermissionsGuard } from '../../common/guards/permissions.guard.js';
 import type { AuthenticatedUser } from '../../common/types/auth.types.js';
 import { sendList, sendSuccess } from '../../common/utils/api-response.js';
+import { ActivityLogsService } from '../activity-logs/activity-logs.service.js';
 import { ListUsersQueryDto } from './dto/list-users-query.dto.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
@@ -21,7 +22,10 @@ import { UsersService } from './users.service.js';
 @Controller('users')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly activityLogsService: ActivityLogsService,
+  ) {}
 
   /** Lists paginated users with optional email or name search. */
   @Get()
@@ -46,6 +50,13 @@ export class UsersController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     const user = await this.usersService.updateUserRole(id, dto, actor.id);
+    void this.activityLogsService.record({
+      userId: actor.id,
+      action: 'USER_ROLE_UPDATED',
+      targetType: 'User',
+      targetId: id,
+      summary: `Updated role for ${user.email} to ${user.role.label}`,
+    });
     return sendSuccess(user, 'User role updated');
   }
 
@@ -58,6 +69,13 @@ export class UsersController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     const user = await this.usersService.updateUserStatus(id, dto, actor.id);
+    void this.activityLogsService.record({
+      userId: actor.id,
+      action: 'USER_STATUS_UPDATED',
+      targetType: 'User',
+      targetId: id,
+      summary: `${user.isActive ? 'Activated' : 'Disabled'} user ${user.email}`,
+    });
     return sendSuccess(user, 'User status updated');
   }
 }
