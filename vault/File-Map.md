@@ -30,6 +30,6 @@ Check this map before globbing `app/api/` or `app/web/`.
 | Spot detail card & form | `app/web/app/components/map/SpotDetailCard.vue`, `app/web/app/components/map/PlaceFormModal.vue` |
 | Reusable UI button | `app/web/app/components/ui/Button.vue` |
 | Reusable form primitives | `app/web/app/components/form/Field.vue`, `app/web/app/components/form/Input.vue`, `app/web/app/components/form/Textarea.vue`, `app/web/app/components/form/Select.vue`, `app/web/app/components/form/Checkbox.vue`, `app/web/app/components/form/Toggle.vue` |
-| State & API composables | `app/web/app/composables/usePlaces.ts`, `app/web/app/composables/useSavedPlaces.ts`, `app/web/app/composables/useUsage.ts`, `app/web/app/composables/useApi.ts` |
+| State & API composables | `app/web/app/composables/usePlaces.ts`, `app/web/app/composables/useSavedPlaces.ts`, `app/web/app/composables/usePlaceShare.ts`, `app/web/app/composables/useUsage.ts`, `app/web/app/composables/useApi.ts` |
 | Tile styles & types | `app/web/app/constants/mapStyles.ts`, `app/web/app/types/map.ts` |
 | Tailwind v4 + DaisyUI v5 CSS | `app/web/app/assets/css/main.css` |

@@ -26,9 +26,11 @@ model User {
   customMaxPlaces              Int?
   customMaxAttachmentsPerPlace Int?
 
-  activityLogs ActivityLog[]
-  places       Place[]
-  savedPlaces  SavedPlace[]
+  activityLogs   ActivityLog[]
+  places         Place[]
+  savedPlaces    SavedPlace[]
+  sharesGiven    PlaceShare[]  @relation("PlaceSharesGiven")
+  sharesReceived PlaceShare[]  @relation("PlaceSharesReceived")
 
   @@index([roleId])
   @@index([planId])
@@ -122,6 +124,7 @@ model Place {
   category Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   author   User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
   saves    SavedPlace[]
+  shares   PlaceShare[]
 
   @@index([authorId])
   @@index([categoryId])
@@ -139,6 +142,21 @@ model SavedPlace {
 
   @@id([userId, placeId])
   @@index([userId, createdAt])
+}
+
+model PlaceShare {
+  id           String   @id @default(cuid())
+  placeId      String
+  sharedById   String
+  sharedWithId String
+  createdAt    DateTime @default(now())
+
+  place      Place @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  sharedBy   User  @relation("PlaceSharesGiven", fields: [sharedById], references: [id], onDelete: Cascade)
+  sharedWith User  @relation("PlaceSharesReceived", fields: [sharedWithId], references: [id], onDelete: Cascade)
+
+  @@unique([placeId, sharedWithId])
+  @@index([sharedWithId, createdAt])
 }
 
 model ErrorLog {

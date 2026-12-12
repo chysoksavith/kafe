@@ -59,6 +59,7 @@ export const ModelName = {
   Category: 'Category',
   Place: 'Place',
   SavedPlace: 'SavedPlace',
+  PlaceShare: 'PlaceShare',
   ErrorLog: 'ErrorLog',
   ActivityLog: 'ActivityLog'
 } as const
@@ -188,6 +189,17 @@ export const SavedPlaceScalarFieldEnum = {
 } as const
 
 export type SavedPlaceScalarFieldEnum = (typeof SavedPlaceScalarFieldEnum)[keyof typeof SavedPlaceScalarFieldEnum]
+
+
+export const PlaceShareScalarFieldEnum = {
+  id: 'id',
+  placeId: 'placeId',
+  sharedById: 'sharedById',
+  sharedWithId: 'sharedWithId',
+  createdAt: 'createdAt'
+} as const
+
+export type PlaceShareScalarFieldEnum = (typeof PlaceShareScalarFieldEnum)[keyof typeof PlaceShareScalarFieldEnum]
 
 
 export const ErrorLogScalarFieldEnum = {

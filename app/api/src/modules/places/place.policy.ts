@@ -5,15 +5,27 @@ import type { PlaceVisibility } from '../../generated/prisma/client.js';
 export interface PlaceAuthTarget {
   authorId: string;
   visibility: PlaceVisibility;
+  shares?: { sharedWithId: string }[];
 }
 
 @Injectable()
 export class PlacePolicy {
-  /** Returns whether the actor can view the given place. */
+  /** Returns whether the actor can view the given place (public, owner, or shared recipient). */
   canView(place: PlaceAuthTarget, actor?: AuthenticatedUser): boolean {
     if (place.visibility === 'PUBLIC') {
       return true;
     }
+    if (!actor) {
+      return false;
+    }
+    if (actor.id === place.authorId) {
+      return true;
+    }
+    return Boolean(place.shares?.some((share) => share.sharedWithId === actor.id));
+  }
+
+  /** Returns whether the actor can share or manage shares for the given place (author-only). */
+  canShare(place: PlaceAuthTarget, actor?: AuthenticatedUser): boolean {
     return Boolean(actor && actor.id === place.authorId);
   }
 
@@ -67,6 +79,17 @@ export class PlacePolicy {
       throw new ForbiddenException({
         code: 'PLACE_FORBIDDEN',
         message: 'You do not have permission to delete this place',
+      });
+    }
+  }
+
+  /** Throws 404 for invisible private places, or 403 when sharing is forbidden (author-only). */
+  assertCanShare(place: PlaceAuthTarget, actor?: AuthenticatedUser): void {
+    this.assertCanView(place, actor);
+    if (!this.canShare(place, actor)) {
+      throw new ForbiddenException({
+        code: 'PLACE_FORBIDDEN',
+        message: 'Only the place author can manage shares for this place',
       });
     }
   }

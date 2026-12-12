@@ -271,6 +271,7 @@ export type PlaceWhereInput = {
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   saves?: Prisma.SavedPlaceListRelationFilter
+  shares?: Prisma.PlaceShareListRelationFilter
 }
 
 export type PlaceOrderByWithRelationInput = {
@@ -288,6 +289,7 @@ export type PlaceOrderByWithRelationInput = {
   category?: Prisma.CategoryOrderByWithRelationInput
   author?: Prisma.UserOrderByWithRelationInput
   saves?: Prisma.SavedPlaceOrderByRelationAggregateInput
+  shares?: Prisma.PlaceShareOrderByRelationAggregateInput
 }
 
 export type PlaceWhereUniqueInput = Prisma.AtLeast<{
@@ -308,6 +310,7 @@ export type PlaceWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   saves?: Prisma.SavedPlaceListRelationFilter
+  shares?: Prisma.PlaceShareListRelationFilter
 }, "id">
 
 export type PlaceOrderByWithAggregationInput = {
@@ -359,6 +362,7 @@ export type PlaceCreateInput = {
   category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
   author: Prisma.UserCreateNestedOneWithoutPlacesInput
   saves?: Prisma.SavedPlaceCreateNestedManyWithoutPlaceInput
+  shares?: Prisma.PlaceShareCreateNestedManyWithoutPlaceInput
 }
 
 export type PlaceUncheckedCreateInput = {
@@ -374,6 +378,7 @@ export type PlaceUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   saves?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutPlaceInput
+  shares?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutPlaceInput
 }
 
 export type PlaceUpdateInput = {
@@ -389,6 +394,7 @@ export type PlaceUpdateInput = {
   category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
   author?: Prisma.UserUpdateOneRequiredWithoutPlacesNestedInput
   saves?: Prisma.SavedPlaceUpdateManyWithoutPlaceNestedInput
+  shares?: Prisma.PlaceShareUpdateManyWithoutPlaceNestedInput
 }
 
 export type PlaceUncheckedUpdateInput = {
@@ -404,6 +410,7 @@ export type PlaceUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   saves?: Prisma.SavedPlaceUncheckedUpdateManyWithoutPlaceNestedInput
+  shares?: Prisma.PlaceShareUncheckedUpdateManyWithoutPlaceNestedInput
 }
 
 export type PlaceCreateManyInput = {
@@ -623,6 +630,20 @@ export type PlaceUpdateOneRequiredWithoutSavesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlaceUpdateToOneWithWhereWithoutSavesInput, Prisma.PlaceUpdateWithoutSavesInput>, Prisma.PlaceUncheckedUpdateWithoutSavesInput>
 }
 
+export type PlaceCreateNestedOneWithoutSharesInput = {
+  create?: Prisma.XOR<Prisma.PlaceCreateWithoutSharesInput, Prisma.PlaceUncheckedCreateWithoutSharesInput>
+  connectOrCreate?: Prisma.PlaceCreateOrConnectWithoutSharesInput
+  connect?: Prisma.PlaceWhereUniqueInput
+}
+
+export type PlaceUpdateOneRequiredWithoutSharesNestedInput = {
+  create?: Prisma.XOR<Prisma.PlaceCreateWithoutSharesInput, Prisma.PlaceUncheckedCreateWithoutSharesInput>
+  connectOrCreate?: Prisma.PlaceCreateOrConnectWithoutSharesInput
+  upsert?: Prisma.PlaceUpsertWithoutSharesInput
+  connect?: Prisma.PlaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlaceUpdateToOneWithWhereWithoutSharesInput, Prisma.PlaceUpdateWithoutSharesInput>, Prisma.PlaceUncheckedUpdateWithoutSharesInput>
+}
+
 export type PlaceCreateWithoutAuthorInput = {
   id?: string
   name: string
@@ -635,6 +656,7 @@ export type PlaceCreateWithoutAuthorInput = {
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
   saves?: Prisma.SavedPlaceCreateNestedManyWithoutPlaceInput
+  shares?: Prisma.PlaceShareCreateNestedManyWithoutPlaceInput
 }
 
 export type PlaceUncheckedCreateWithoutAuthorInput = {
@@ -649,6 +671,7 @@ export type PlaceUncheckedCreateWithoutAuthorInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   saves?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutPlaceInput
+  shares?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutPlaceInput
 }
 
 export type PlaceCreateOrConnectWithoutAuthorInput = {
@@ -706,6 +729,7 @@ export type PlaceCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPlacesInput
   saves?: Prisma.SavedPlaceCreateNestedManyWithoutPlaceInput
+  shares?: Prisma.PlaceShareCreateNestedManyWithoutPlaceInput
 }
 
 export type PlaceUncheckedCreateWithoutCategoryInput = {
@@ -720,6 +744,7 @@ export type PlaceUncheckedCreateWithoutCategoryInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   saves?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutPlaceInput
+  shares?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutPlaceInput
 }
 
 export type PlaceCreateOrConnectWithoutCategoryInput = {
@@ -760,6 +785,7 @@ export type PlaceCreateWithoutSavesInput = {
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
   author: Prisma.UserCreateNestedOneWithoutPlacesInput
+  shares?: Prisma.PlaceShareCreateNestedManyWithoutPlaceInput
 }
 
 export type PlaceUncheckedCreateWithoutSavesInput = {
@@ -774,6 +800,7 @@ export type PlaceUncheckedCreateWithoutSavesInput = {
   authorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  shares?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutPlaceInput
 }
 
 export type PlaceCreateOrConnectWithoutSavesInput = {
@@ -804,6 +831,7 @@ export type PlaceUpdateWithoutSavesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
   author?: Prisma.UserUpdateOneRequiredWithoutPlacesNestedInput
+  shares?: Prisma.PlaceShareUpdateManyWithoutPlaceNestedInput
 }
 
 export type PlaceUncheckedUpdateWithoutSavesInput = {
@@ -818,6 +846,83 @@ export type PlaceUncheckedUpdateWithoutSavesInput = {
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  shares?: Prisma.PlaceShareUncheckedUpdateManyWithoutPlaceNestedInput
+}
+
+export type PlaceCreateWithoutSharesInput = {
+  id?: string
+  name: string
+  neighborhood?: string
+  notes?: string
+  lat: number
+  lng: number
+  visibility?: $Enums.PlaceVisibility
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
+  author: Prisma.UserCreateNestedOneWithoutPlacesInput
+  saves?: Prisma.SavedPlaceCreateNestedManyWithoutPlaceInput
+}
+
+export type PlaceUncheckedCreateWithoutSharesInput = {
+  id?: string
+  name: string
+  neighborhood?: string
+  notes?: string
+  lat: number
+  lng: number
+  visibility?: $Enums.PlaceVisibility
+  categoryId: string
+  authorId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  saves?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutPlaceInput
+}
+
+export type PlaceCreateOrConnectWithoutSharesInput = {
+  where: Prisma.PlaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlaceCreateWithoutSharesInput, Prisma.PlaceUncheckedCreateWithoutSharesInput>
+}
+
+export type PlaceUpsertWithoutSharesInput = {
+  update: Prisma.XOR<Prisma.PlaceUpdateWithoutSharesInput, Prisma.PlaceUncheckedUpdateWithoutSharesInput>
+  create: Prisma.XOR<Prisma.PlaceCreateWithoutSharesInput, Prisma.PlaceUncheckedCreateWithoutSharesInput>
+  where?: Prisma.PlaceWhereInput
+}
+
+export type PlaceUpdateToOneWithWhereWithoutSharesInput = {
+  where?: Prisma.PlaceWhereInput
+  data: Prisma.XOR<Prisma.PlaceUpdateWithoutSharesInput, Prisma.PlaceUncheckedUpdateWithoutSharesInput>
+}
+
+export type PlaceUpdateWithoutSharesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  lat?: Prisma.FloatFieldUpdateOperationsInput | number
+  lng?: Prisma.FloatFieldUpdateOperationsInput | number
+  visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
+  author?: Prisma.UserUpdateOneRequiredWithoutPlacesNestedInput
+  saves?: Prisma.SavedPlaceUpdateManyWithoutPlaceNestedInput
+}
+
+export type PlaceUncheckedUpdateWithoutSharesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  lat?: Prisma.FloatFieldUpdateOperationsInput | number
+  lng?: Prisma.FloatFieldUpdateOperationsInput | number
+  visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  saves?: Prisma.SavedPlaceUncheckedUpdateManyWithoutPlaceNestedInput
 }
 
 export type PlaceCreateManyAuthorInput = {
@@ -845,6 +950,7 @@ export type PlaceUpdateWithoutAuthorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
   saves?: Prisma.SavedPlaceUpdateManyWithoutPlaceNestedInput
+  shares?: Prisma.PlaceShareUpdateManyWithoutPlaceNestedInput
 }
 
 export type PlaceUncheckedUpdateWithoutAuthorInput = {
@@ -859,6 +965,7 @@ export type PlaceUncheckedUpdateWithoutAuthorInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   saves?: Prisma.SavedPlaceUncheckedUpdateManyWithoutPlaceNestedInput
+  shares?: Prisma.PlaceShareUncheckedUpdateManyWithoutPlaceNestedInput
 }
 
 export type PlaceUncheckedUpdateManyWithoutAuthorInput = {
@@ -899,6 +1006,7 @@ export type PlaceUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPlacesNestedInput
   saves?: Prisma.SavedPlaceUpdateManyWithoutPlaceNestedInput
+  shares?: Prisma.PlaceShareUpdateManyWithoutPlaceNestedInput
 }
 
 export type PlaceUncheckedUpdateWithoutCategoryInput = {
@@ -913,6 +1021,7 @@ export type PlaceUncheckedUpdateWithoutCategoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   saves?: Prisma.SavedPlaceUncheckedUpdateManyWithoutPlaceNestedInput
+  shares?: Prisma.PlaceShareUncheckedUpdateManyWithoutPlaceNestedInput
 }
 
 export type PlaceUncheckedUpdateManyWithoutCategoryInput = {
@@ -935,10 +1044,12 @@ export type PlaceUncheckedUpdateManyWithoutCategoryInput = {
 
 export type PlaceCountOutputType = {
   saves: number
+  shares: number
 }
 
 export type PlaceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   saves?: boolean | PlaceCountOutputTypeCountSavesArgs
+  shares?: boolean | PlaceCountOutputTypeCountSharesArgs
 }
 
 /**
@@ -958,6 +1069,13 @@ export type PlaceCountOutputTypeCountSavesArgs<ExtArgs extends runtime.Types.Ext
   where?: Prisma.SavedPlaceWhereInput
 }
 
+/**
+ * PlaceCountOutputType without action
+ */
+export type PlaceCountOutputTypeCountSharesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlaceShareWhereInput
+}
+
 
 export type PlaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -974,6 +1092,7 @@ export type PlaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   saves?: boolean | Prisma.Place$savesArgs<ExtArgs>
+  shares?: boolean | Prisma.Place$sharesArgs<ExtArgs>
   _count?: boolean | Prisma.PlaceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["place"]>
 
@@ -1028,6 +1147,7 @@ export type PlaceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   saves?: boolean | Prisma.Place$savesArgs<ExtArgs>
+  shares?: boolean | Prisma.Place$sharesArgs<ExtArgs>
   _count?: boolean | Prisma.PlaceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlaceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1045,6 +1165,7 @@ export type $PlacePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     category: Prisma.$CategoryPayload<ExtArgs>
     author: Prisma.$UserPayload<ExtArgs>
     saves: Prisma.$SavedPlacePayload<ExtArgs>[]
+    shares: Prisma.$PlaceSharePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1455,6 +1576,7 @@ export interface Prisma__PlaceClient<T, Null = never, ExtArgs extends runtime.Ty
   category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   author<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   saves<T extends Prisma.Place$savesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Place$savesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedPlacePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  shares<T extends Prisma.Place$sharesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Place$sharesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlaceSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1917,6 +2039,30 @@ export type Place$savesArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.SavedPlaceScalarFieldEnum | Prisma.SavedPlaceScalarFieldEnum[]
+}
+
+/**
+ * Place.shares
+ */
+export type Place$sharesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlaceShare
+   */
+  select?: Prisma.PlaceShareSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlaceShare
+   */
+  omit?: Prisma.PlaceShareOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlaceShareInclude<ExtArgs> | null
+  where?: Prisma.PlaceShareWhereInput
+  orderBy?: Prisma.PlaceShareOrderByWithRelationInput | Prisma.PlaceShareOrderByWithRelationInput[]
+  cursor?: Prisma.PlaceShareWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlaceShareScalarFieldEnum | Prisma.PlaceShareScalarFieldEnum[]
 }
 
 /**

@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Patch,
   Post,
@@ -17,6 +19,7 @@ import { sendSuccess } from '../../common/utils/api-response.js';
 import { ActivityLogsService } from '../activity-logs/activity-logs.service.js';
 import { CreatePlaceDto } from './dto/create-place.dto.js';
 import { ListPlacesQueryDto } from './dto/list-places-query.dto.js';
+import { SharePlaceDto } from './dto/share-place.dto.js';
 import { UpdatePlaceDto } from './dto/update-place.dto.js';
 import { PlacesService } from './places.service.js';
 
@@ -108,6 +111,53 @@ export class PlacesController {
       summary: `Unsaved place ${id}`,
     });
     return sendSuccess(result, 'Place unsaved');
+  }
+
+  /** Shares a place with another user by email (author-only). */
+  @Post(':id/share')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async share(
+    @Param('id') id: string,
+    @Body() dto: SharePlaceDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    const result = await this.placesService.sharePlace(id, dto, actor);
+    void this.activityLogsService.record({
+      userId: actor.id,
+      action: 'PLACE_SHARED',
+      targetType: 'Place',
+      targetId: id,
+      summary: `Shared place ${id}`,
+    });
+    return sendSuccess(result, 'Share invitation processed');
+  }
+
+  /** Lists users with whom a place has been shared (author-only). */
+  @Get(':id/shares')
+  @UseGuards(JwtAuthGuard)
+  async listShares(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
+    const shares = await this.placesService.listShares(id, actor);
+    return sendSuccess(shares, 'Place shares fetched');
+  }
+
+  /** Revokes a place share for a specific recipient user (author-only). */
+  @Delete(':id/share/:userId')
+  @UseGuards(JwtAuthGuard)
+  async revokeShare(
+    @Param('id') id: string,
+    @Param('userId') userId: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    const result = await this.placesService.revokeShare(id, userId, actor);
+    void this.activityLogsService.record({
+      userId: actor.id,
+      action: 'PLACE_SHARE_REVOKED',
+      targetType: 'Place',
+      targetId: id,
+      summary: `Revoked place share ${id} for user ${userId}`,
+    });
+    return sendSuccess(result, 'Place share revoked');
   }
 
   /** Deletes an existing place pin. */

@@ -405,6 +405,7 @@ export const ModelName = {
   Category: 'Category',
   Place: 'Place',
   SavedPlace: 'SavedPlace',
+  PlaceShare: 'PlaceShare',
   ErrorLog: 'ErrorLog',
   ActivityLog: 'ActivityLog'
 } as const
@@ -422,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "plan" | "role" | "permission" | "rolePermission" | "category" | "place" | "savedPlace" | "errorLog" | "activityLog"
+    modelProps: "user" | "plan" | "role" | "permission" | "rolePermission" | "category" | "place" | "savedPlace" | "placeShare" | "errorLog" | "activityLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1018,6 +1019,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PlaceShare: {
+      payload: Prisma.$PlaceSharePayload<ExtArgs>
+      fields: Prisma.PlaceShareFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlaceShareFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlaceShareFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload>
+        }
+        findFirst: {
+          args: Prisma.PlaceShareFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlaceShareFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload>
+        }
+        findMany: {
+          args: Prisma.PlaceShareFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload>[]
+        }
+        create: {
+          args: Prisma.PlaceShareCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload>
+        }
+        createMany: {
+          args: Prisma.PlaceShareCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlaceShareCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload>[]
+        }
+        delete: {
+          args: Prisma.PlaceShareDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload>
+        }
+        update: {
+          args: Prisma.PlaceShareUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload>
+        }
+        deleteMany: {
+          args: Prisma.PlaceShareDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlaceShareUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlaceShareUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload>[]
+        }
+        upsert: {
+          args: Prisma.PlaceShareUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceSharePayload>
+        }
+        aggregate: {
+          args: Prisma.PlaceShareAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlaceShare>
+        }
+        groupBy: {
+          args: Prisma.PlaceShareGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlaceShareGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlaceShareCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlaceShareCountAggregateOutputType> | number
+        }
+      }
+    }
     ErrorLog: {
       payload: Prisma.$ErrorLogPayload<ExtArgs>
       fields: Prisma.ErrorLogFieldRefs
@@ -1314,6 +1389,17 @@ export const SavedPlaceScalarFieldEnum = {
 } as const
 
 export type SavedPlaceScalarFieldEnum = (typeof SavedPlaceScalarFieldEnum)[keyof typeof SavedPlaceScalarFieldEnum]
+
+
+export const PlaceShareScalarFieldEnum = {
+  id: 'id',
+  placeId: 'placeId',
+  sharedById: 'sharedById',
+  sharedWithId: 'sharedWithId',
+  createdAt: 'createdAt'
+} as const
+
+export type PlaceShareScalarFieldEnum = (typeof PlaceShareScalarFieldEnum)[keyof typeof PlaceShareScalarFieldEnum]
 
 
 export const ErrorLogScalarFieldEnum = {
@@ -1645,6 +1731,7 @@ export type GlobalOmitConfig = {
   category?: Prisma.CategoryOmit
   place?: Prisma.PlaceOmit
   savedPlace?: Prisma.SavedPlaceOmit
+  placeShare?: Prisma.PlaceShareOmit
   errorLog?: Prisma.ErrorLogOmit
   activityLog?: Prisma.ActivityLogOmit
 }

@@ -1,13 +1,30 @@
 <script setup lang="ts">
-import type { CategoryItem, Place } from '~/types/map';
+import type { CategoryItem, Place, PlaceShareItem } from '~/types/map';
 
 const { t } = useI18n();
+const toast = useToast();
 const { getCategoryIconClass } = useCategories();
+const { copyPlaceLink, sharePlaceByEmail, listShares, revokeShare } = usePlaceShare();
 
 const props = defineProps<{
   spot: Place;
   category?: CategoryItem | null;
 }>();
+
+const isShareOpen = ref(false);
+const shareEmail = ref('');
+const isSharing = ref(false);
+const isLoadingShares = ref(false);
+const shares = ref<PlaceShareItem[]>([]);
+
+watch(
+  () => props.spot.id,
+  () => {
+    isShareOpen.value = false;
+    shareEmail.value = '';
+    shares.value = [];
+  },
+);
 
 const iconClass = computed(
   () => getCategoryIconClass(props.category?.icon) ?? 'fa-solid fa-location-dot',
@@ -24,6 +41,81 @@ const emit = defineEmits<{
   editSpot: [spot: Place];
   removeSpot: [spotId: string];
 }>();
+
+/** Copies the deep link for the current place to the clipboard. */
+async function handleCopyLink() {
+  try {
+    const copied = await copyPlaceLink(props.spot.id);
+    if (copied) {
+      toast.success(t('place.share.linkCopied'));
+    } else {
+      toast.error(t('place.share.copyFailed'));
+    }
+  } catch {
+    toast.error(t('place.share.copyFailed'));
+  }
+}
+
+/** Toggles the author share panel and loads current recipients on open. */
+async function handleToggleSharePanel() {
+  if (!props.spot.canShare) {
+    await handleCopyLink();
+    return;
+  }
+
+  isShareOpen.value = !isShareOpen.value;
+  if (isShareOpen.value) {
+    await fetchShares();
+  }
+}
+
+/** Fetches the list of users this place is shared with. */
+async function fetchShares() {
+  isLoadingShares.value = true;
+  try {
+    shares.value = await listShares(props.spot.id);
+  } catch {
+    shares.value = [];
+  } finally {
+    isLoadingShares.value = false;
+  }
+}
+
+/** Submits a share invitation by email and refreshes the share list. */
+async function handleShareByEmail() {
+  const email = shareEmail.value.trim();
+  if (!email) {
+    return;
+  }
+
+  isSharing.value = true;
+  try {
+    await sharePlaceByEmail(props.spot.id, email);
+    shareEmail.value = '';
+    toast.success(t('place.share.sharedToast'));
+    await fetchShares();
+  } catch (err) {
+    const code = (err as { data?: { code?: string } })?.data?.code;
+    if (code === 'SHARE_SELF_FORBIDDEN') {
+      toast.warning(t('place.share.shareSelfForbidden'));
+    } else {
+      toast.error(t('place.share.shareFailed'));
+    }
+  } finally {
+    isSharing.value = false;
+  }
+}
+
+/** Revokes share access for a specific recipient user. */
+async function handleRevokeShare(userId: string) {
+  try {
+    await revokeShare(props.spot.id, userId);
+    shares.value = shares.value.filter((item) => item.sharedWith.id !== userId);
+    toast.success(t('place.share.revokedToast'));
+  } catch {
+    toast.error(t('place.share.revokeFailed'));
+  }
+}
 </script>
 
 <template>
@@ -80,15 +172,27 @@ const emit = defineEmits<{
     </div>
 
     <div class="mt-3 flex items-center justify-between gap-2 border-t border-base-300/60 pt-2.5">
-      <UiButton
-        variant="ghost"
-        size="xs"
-        :icon="spot.saved ? 'fa-solid fa-bookmark text-[11px]' : 'fa-regular fa-bookmark text-[11px]'"
-        :class="spot.saved ? 'bg-primary/10 text-primary' : 'text-base-content/70'"
-        @click="emit('toggleSave', spot.id)"
-      >
-        {{ spot.saved ? t('common.saved') : t('common.save') }}
-      </UiButton>
+      <div class="flex items-center gap-1">
+        <UiButton
+          variant="ghost"
+          size="xs"
+          :icon="spot.saved ? 'fa-solid fa-bookmark text-[11px]' : 'fa-regular fa-bookmark text-[11px]'"
+          :class="spot.saved ? 'bg-primary/10 text-primary' : 'text-base-content/70'"
+          @click="emit('toggleSave', spot.id)"
+        >
+          {{ spot.saved ? t('common.saved') : t('common.save') }}
+        </UiButton>
+
+        <UiButton
+          variant="ghost"
+          size="xs"
+          :icon="spot.canShare ? 'fa-solid fa-share-nodes text-[11px]' : 'fa-regular fa-copy text-[11px]'"
+          :class="isShareOpen ? 'bg-primary/10 text-primary' : 'text-base-content/70'"
+          @click="handleToggleSharePanel"
+        >
+          {{ spot.canShare ? t('place.share.title') : t('place.share.copyLink') }}
+        </UiButton>
+      </div>
 
       <div v-if="spot.canEdit || spot.canDelete" class="flex items-center gap-1">
         <UiButton
@@ -110,6 +214,72 @@ const emit = defineEmits<{
           :aria-label="t('common.delete')"
           @click="emit('removeSpot', spot.id)"
         />
+      </div>
+    </div>
+
+    <div v-if="isShareOpen && spot.canShare" class="mt-2.5 space-y-2 border-t border-base-300/60 pt-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold text-base-content/70">
+          {{ t('place.share.title') }}
+        </span>
+        <UiButton
+          variant="ghost"
+          size="xs"
+          icon="fa-regular fa-copy text-[11px]"
+          class="text-primary"
+          @click="handleCopyLink"
+        >
+          {{ t('place.share.copyLink') }}
+        </UiButton>
+      </div>
+
+      <form class="flex items-center gap-1.5" @submit.prevent="handleShareByEmail">
+        <FormInput
+          v-model="shareEmail"
+          type="email"
+          size="xs"
+          class="flex-1"
+          :placeholder="t('place.share.emailPlaceholder')"
+          required
+        />
+        <UiButton
+          type="submit"
+          variant="primary"
+          size="xs"
+          :loading="isSharing"
+        >
+          {{ t('place.share.send') }}
+        </UiButton>
+      </form>
+
+      <div v-if="isLoadingShares" class="flex justify-center py-1">
+        <span class="loading loading-spinner loading-xs text-primary" />
+      </div>
+
+      <div v-else-if="shares.length > 0" class="space-y-1">
+        <p class="text-[10px] font-semibold uppercase tracking-wide text-base-content/50">
+          {{ t('place.share.sharedWithTitle') }}
+        </p>
+        <ul class="max-h-24 space-y-1 overflow-y-auto">
+          <li
+            v-for="item in shares"
+            :key="item.id"
+            class="flex items-center justify-between gap-2 rounded-lg bg-base-200/60 px-2 py-1 text-[11px]"
+          >
+            <span class="truncate text-base-content/80">
+              {{ item.sharedWith.email }}
+            </span>
+            <UiButton
+              variant="ghost"
+              size="xs"
+              circle
+              icon="fa-solid fa-xmark text-[10px]"
+              class="h-5 min-h-5 w-5 text-base-content/50 hover:text-error"
+              :aria-label="t('place.share.revoke')"
+              @click="handleRevokeShare(item.sharedWith.id)"
+            />
+          </li>
+        </ul>
       </div>
     </div>
   </div>

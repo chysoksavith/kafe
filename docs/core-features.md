@@ -53,10 +53,10 @@ Build in this exact order so every step works end-to-end before moving to the ne
 - [x] **Done when:** A user on `free` (10/10) is blocked from creating an 11th place (even with parallel requests) and sees the quota message.
 
 #### Step 4 — Pin Sharing & Deep Links
-- [ ] **DB:** Add `PlaceShare` table and run migration.
-- [ ] **API:** Add `POST /places/:id/share` (author-only, uniform `200`, blocks self-share), `GET /places/:id/shares`, `DELETE /places/:id/share/:userId`, and include shared pins in `GET /places` + `PlacePolicy.canView`.
-- [ ] **Web:** Create `usePlaceShare.ts`, add Copy Link (`/?spot=<id>`) + Share-by-email UI on `SpotDetailCard.vue`, and handle `404` on `/?spot=<id>`.
-- [ ] **Done when:** User A can share a `PRIVATE` pin with User B (who can then view it), and opening `/?spot=<id>` flies to the pin or shows a clean `404` message.
+- [x] **DB:** Add `PlaceShare` table and run migration.
+- [x] **API:** Add `POST /places/:id/share` (author-only, uniform `200`, blocks self-share), `GET /places/:id/shares`, `DELETE /places/:id/share/:userId`, and include shared pins in `GET /places` + `PlacePolicy.canView`.
+- [x] **Web:** Create `usePlaceShare.ts`, add Copy Link (`/?spot=<id>`) + Share-by-email UI on `SpotDetailCard.vue`, and handle `404` on `/?spot=<id>`.
+- [x] **Done when:** User A can share a `PRIVATE` pin with User B (who can then view it), and opening `/?spot=<id>` flies to the pin or shows a clean `404` message.
 
 #### Step 5 — Spot Image Attachments (`Attachment` + `PlaceImage`)
 - [ ] **Deps:** Approve & install `sharp` (and `@types/multer` if needed).

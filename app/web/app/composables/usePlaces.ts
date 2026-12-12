@@ -81,6 +81,16 @@ export function usePlaces() {
     }, delayMs);
   }
 
+  /** Fetches a single place by ID and ensures it is present in local places state. */
+  async function getPlaceById(id: string): Promise<Place> {
+    const res = await api<ApiResponse<Place>>(`/places/${id}`);
+    const exists = places.value.some((item) => item.id === res.data.id);
+    places.value = exists
+      ? places.value.map((item) => (item.id === res.data.id ? res.data : item))
+      : [res.data, ...places.value];
+    return res.data;
+  }
+
   /** Creates a new place pin via the API and selects it on the map. */
   async function createPlace(payload: CreatePlacePayload): Promise<Place> {
     isSubmitting.value = true;
@@ -158,6 +168,7 @@ export function usePlaces() {
     isLoading,
     isSubmitting,
     loadPlaces,
+    getPlaceById,
     scheduleReload,
     createPlace,
     updatePlace,

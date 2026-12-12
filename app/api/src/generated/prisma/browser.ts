@@ -58,6 +58,11 @@ export type Place = Prisma.PlaceModel
  */
 export type SavedPlace = Prisma.SavedPlaceModel
 /**
+ * Model PlaceShare
+ * 
+ */
+export type PlaceShare = Prisma.PlaceShareModel
+/**
  * Model ErrorLog
  * 
  */

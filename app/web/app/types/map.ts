@@ -50,8 +50,20 @@ export interface Place {
   isOwner: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  canShare: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PlaceShareItem {
+  id: string;
+  sharedWith: {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl: string | null;
+  };
+  createdAt: string;
 }
 
 export interface CreatePlacePayload {

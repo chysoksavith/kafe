@@ -58,6 +58,11 @@ describe('PlacesService', () => {
       upsert: vi.fn(),
       deleteMany: vi.fn(),
     },
+    placeShare: {
+      upsert: vi.fn(),
+      findMany: vi.fn(),
+      deleteMany: vi.fn(),
+    },
     $executeRaw: vi.fn(),
     $transaction: vi.fn(),
   };
@@ -275,5 +280,99 @@ describe('PlacesService', () => {
 
     expect(created.id).toBe('place-unlimited');
     expect(prisma.place.count).not.toHaveBeenCalled();
+  });
+
+  it('allows a recipient user to view a PRIVATE place shared with them', async () => {
+    prisma.place.findUnique.mockResolvedValue(
+      makePlaceRecord({
+        id: 'place-private',
+        authorId: 'other-user',
+        visibility: 'PRIVATE',
+        shares: [{ sharedWithId: 'user-1' }],
+      }),
+    );
+
+    const place = await service.getPlaceById('place-private', mockActor);
+    expect(place.id).toBe('place-private');
+    expect(place.canShare).toBe(false);
+  });
+
+  it('returns uniform { shared: true } whether target email exists or not', async () => {
+    prisma.place.findUnique.mockResolvedValue({
+      id: 'place-1',
+      authorId: 'user-1',
+      visibility: 'PRIVATE',
+    });
+    prisma.user.findUnique.mockResolvedValueOnce({ id: 'user-2', isActive: true });
+    prisma.placeShare.upsert.mockResolvedValue({ id: 'share-1' });
+
+    const foundRes = await service.sharePlace('place-1', { email: 'friend@example.com' }, mockActor);
+    expect(foundRes).toEqual({ shared: true });
+    expect(prisma.placeShare.upsert).toHaveBeenCalledTimes(1);
+
+    prisma.user.findUnique.mockResolvedValueOnce(null);
+    const missingRes = await service.sharePlace('place-1', { email: 'nobody@example.com' }, mockActor);
+    expect(missingRes).toEqual({ shared: true });
+    expect(prisma.placeShare.upsert).toHaveBeenCalledTimes(1);
+  });
+
+  it('blocks sharing a place with yourself', async () => {
+    prisma.place.findUnique.mockResolvedValue({
+      id: 'place-1',
+      authorId: 'user-1',
+      visibility: 'PUBLIC',
+    });
+
+    await expect(
+      service.sharePlace('place-1', { email: 'USER1@example.com' }, mockActor),
+    ).rejects.toThrow(BadRequestException);
+    expect(prisma.placeShare.upsert).not.toHaveBeenCalled();
+  });
+
+  it('blocks non-authors from sharing, listing shares, or revoking shares', async () => {
+    prisma.place.findUnique.mockResolvedValue({
+      id: 'place-1',
+      authorId: 'other-user',
+      visibility: 'PUBLIC',
+    });
+
+    await expect(
+      service.sharePlace('place-1', { email: 'friend@example.com' }, mockActor),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(service.listShares('place-1', mockActor)).rejects.toThrow(ForbiddenException);
+    await expect(service.revokeShare('place-1', 'user-2', mockActor)).rejects.toThrow(
+      ForbiddenException,
+    );
+  });
+
+  it('lists and revokes shares for the place author', async () => {
+    prisma.place.findUnique.mockResolvedValue({
+      id: 'place-1',
+      authorId: 'user-1',
+      visibility: 'PRIVATE',
+    });
+    prisma.placeShare.findMany.mockResolvedValue([
+      {
+        id: 'share-1',
+        createdAt: new Date('2026-12-12T12:00:00.000Z'),
+        sharedWith: {
+          id: 'user-2',
+          name: 'User Two',
+          email: 'user2@example.com',
+          avatarUrl: null,
+        },
+      },
+    ]);
+
+    const shares = await service.listShares('place-1', mockActor);
+    expect(shares).toHaveLength(1);
+    expect(shares[0]?.sharedWith.email).toBe('user2@example.com');
+
+    prisma.placeShare.deleteMany.mockResolvedValue({ count: 1 });
+    const revoked = await service.revokeShare('place-1', 'user-2', mockActor);
+    expect(revoked).toEqual({ placeId: 'place-1', userId: 'user-2', revoked: true });
+    expect(prisma.placeShare.deleteMany).toHaveBeenCalledWith({
+      where: { placeId: 'place-1', sharedWithId: 'user-2' },
+    });
   });
 });

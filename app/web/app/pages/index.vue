@@ -10,6 +10,8 @@ import type {
 } from '~/types/map';
 
 const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
 const { user } = useAuth();
 const toast = useToast();
 
@@ -25,6 +27,7 @@ const {
   viewportBbox,
   isSubmitting,
   loadPlaces,
+  getPlaceById,
   scheduleReload,
   createPlace,
   updatePlace,
@@ -83,6 +86,43 @@ const mapRef = ref<{
   resetNorth: () => void;
   flyTo: (center?: LngLatTuple, zoom?: number) => void;
 } | null>(null);
+
+const pendingFlyToCoords = ref<LngLatTuple | null>(null);
+
+watch(mapRef, (instance) => {
+  if (instance && pendingFlyToCoords.value) {
+    instance.flyTo(pendingFlyToCoords.value, Math.max(mapZoom.value, 15));
+    pendingFlyToCoords.value = null;
+  }
+});
+
+/** Opens a deep-linked place from /?spot=<id> or shows a 404 notice if private/removed. */
+async function openDeepLinkSpot(spotId: string) {
+  try {
+    const place = await getPlaceById(spotId);
+    selectedPlaceId.value = place.id;
+    if (mapRef.value) {
+      mapRef.value.flyTo(place.coordinates, Math.max(mapZoom.value, 15));
+    } else {
+      pendingFlyToCoords.value = place.coordinates;
+    }
+  } catch {
+    toast.warning(t('place.share.spotNotFound'));
+    const nextQuery = { ...route.query };
+    delete nextQuery.spot;
+    void router.replace({ query: nextQuery });
+  }
+}
+
+watch(
+  () => route.query.spot,
+  (spotParam) => {
+    if (typeof spotParam === 'string' && spotParam.trim()) {
+      void openDeepLinkSpot(spotParam.trim());
+    }
+  },
+  { immediate: true },
+);
 
 watch(searchQuery, () => {
   scheduleReload(300);

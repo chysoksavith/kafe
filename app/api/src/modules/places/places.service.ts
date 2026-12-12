@@ -10,6 +10,7 @@ import type { PlaceVisibility, Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreatePlaceDto } from './dto/create-place.dto.js';
 import type { ListPlacesQueryDto } from './dto/list-places-query.dto.js';
+import type { SharePlaceDto } from './dto/share-place.dto.js';
 import type { UpdatePlaceDto } from './dto/update-place.dto.js';
 import { PlacePolicy } from './place.policy.js';
 
@@ -42,6 +43,7 @@ const PLACE_SELECT = {
 
 type PlaceRecord = Prisma.PlaceGetPayload<{ select: typeof PLACE_SELECT }> & {
   saves?: { placeId: string }[];
+  shares?: { sharedWithId: string }[];
 };
 
 export interface PlaceResponse {
@@ -62,8 +64,20 @@ export interface PlaceResponse {
   isOwner: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  canShare: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PlaceShareItem {
+  id: string;
+  sharedWith: {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl: string | null;
+  };
+  createdAt: string;
 }
 
 export interface ListPlacesResult {
@@ -90,7 +104,11 @@ export class PlacesService {
 
     if (actor) {
       andFilters.push({
-        OR: [{ visibility: 'PUBLIC' }, { authorId: actor.id }],
+        OR: [
+          { visibility: 'PUBLIC' },
+          { authorId: actor.id },
+          { shares: { some: { sharedWithId: actor.id } } },
+        ],
       });
     } else {
       andFilters.push({ visibility: 'PUBLIC' });
@@ -291,7 +309,16 @@ export class PlacesService {
   async savePlace(id: string, actor: AuthenticatedUser): Promise<{ id: string; saved: true }> {
     const existing = await this.prisma.place.findUnique({
       where: { id },
-      select: { id: true, authorId: true, visibility: true },
+      select: {
+        id: true,
+        authorId: true,
+        visibility: true,
+        shares: {
+          where: { sharedWithId: actor.id },
+          select: { sharedWithId: true },
+          take: 1,
+        },
+      },
     });
 
     if (!existing) {
@@ -319,6 +346,121 @@ export class PlacesService {
     });
 
     return { id, saved: false };
+  }
+
+  /** Shares a place with another user by email (author-only, uniform response to avoid enumeration). */
+  async sharePlace(
+    id: string,
+    dto: SharePlaceDto,
+    actor: AuthenticatedUser,
+  ): Promise<{ shared: true }> {
+    const existing = await this.prisma.place.findUnique({
+      where: { id },
+      select: { id: true, authorId: true, visibility: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException({
+        code: 'PLACE_NOT_FOUND',
+        message: 'Place not found',
+      });
+    }
+
+    this.policy.assertCanShare(existing, actor);
+
+    const normalizedEmail = dto.email.trim().toLowerCase();
+    if (normalizedEmail === actor.email.toLowerCase()) {
+      throw new BadRequestException({
+        code: 'SHARE_SELF_FORBIDDEN',
+        message: 'You cannot share a place with yourself',
+      });
+    }
+
+    const targetUser = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true, isActive: true },
+    });
+
+    if (targetUser && targetUser.isActive && targetUser.id !== actor.id) {
+      await this.prisma.placeShare.upsert({
+        where: { placeId_sharedWithId: { placeId: id, sharedWithId: targetUser.id } },
+        create: {
+          placeId: id,
+          sharedById: actor.id,
+          sharedWithId: targetUser.id,
+        },
+        update: {},
+      });
+    }
+
+    return { shared: true };
+  }
+
+  /** Lists users with whom a place has been shared (author-only). */
+  async listShares(id: string, actor: AuthenticatedUser): Promise<PlaceShareItem[]> {
+    const existing = await this.prisma.place.findUnique({
+      where: { id },
+      select: { id: true, authorId: true, visibility: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException({
+        code: 'PLACE_NOT_FOUND',
+        message: 'Place not found',
+      });
+    }
+
+    this.policy.assertCanShare(existing, actor);
+
+    const shares = await this.prisma.placeShare.findMany({
+      where: { placeId: id },
+      select: {
+        id: true,
+        createdAt: true,
+        sharedWith: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            avatarUrl: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return shares.map((share) => ({
+      id: share.id,
+      sharedWith: share.sharedWith,
+      createdAt: share.createdAt.toISOString(),
+    }));
+  }
+
+  /** Revokes a place share for a specific recipient user (author-only). */
+  async revokeShare(
+    id: string,
+    targetUserId: string,
+    actor: AuthenticatedUser,
+  ): Promise<{ placeId: string; userId: string; revoked: true }> {
+    const existing = await this.prisma.place.findUnique({
+      where: { id },
+      select: { id: true, authorId: true, visibility: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException({
+        code: 'PLACE_NOT_FOUND',
+        message: 'Place not found',
+      });
+    }
+
+    this.policy.assertCanShare(existing, actor);
+
+    await this.prisma.placeShare.deleteMany({
+      where: { placeId: id, sharedWithId: targetUserId },
+    });
+
+    return { placeId: id, userId: targetUserId, revoked: true };
   }
 
   /** Deletes a place pin after verifying delete permission via PlacePolicy. */
@@ -383,7 +525,7 @@ export class PlacesService {
     return [minLng, minLat, maxLng, maxLat];
   }
 
-  /** Builds the Prisma select clause, including the current user's SavedPlace row when signed in. */
+  /** Builds the Prisma select clause, including the current user's SavedPlace and PlaceShare rows when signed in. */
   private buildPlaceSelect(actorId?: string) {
     if (!actorId) {
       return PLACE_SELECT;
@@ -394,6 +536,11 @@ export class PlacesService {
       saves: {
         where: { userId: actorId },
         select: { placeId: true },
+        take: 1,
+      },
+      shares: {
+        where: { sharedWithId: actorId },
+        select: { sharedWithId: true },
         take: 1,
       },
     } as const;
@@ -419,6 +566,7 @@ export class PlacesService {
       isOwner: Boolean(actor && actor.id === place.authorId),
       canEdit: this.policy.canEdit(place, actor),
       canDelete: this.policy.canDelete(place, actor),
+      canShare: this.policy.canShare(place, actor),
       createdAt: place.createdAt.toISOString(),
       updatedAt: place.updatedAt.toISOString(),
     };

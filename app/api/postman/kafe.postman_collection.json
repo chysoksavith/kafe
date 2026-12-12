@@ -963,6 +963,53 @@
           }
         },
         {
+          "name": "Share Place",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"friend@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/places/{{placeId}}/share",
+              "host": ["{{baseUrl}}"],
+              "path": ["places", "{{placeId}}", "share"]
+            }
+          }
+        },
+        {
+          "name": "List Place Shares",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/places/{{placeId}}/shares",
+              "host": ["{{baseUrl}}"],
+              "path": ["places", "{{placeId}}", "shares"]
+            }
+          }
+        },
+        {
+          "name": "Revoke Place Share",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/places/{{placeId}}/share/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["places", "{{placeId}}", "share", "{{userId}}"]
+            }
+          }
+        },
+        {
           "name": "Delete Place",
           "request": {
             "method": "DELETE",

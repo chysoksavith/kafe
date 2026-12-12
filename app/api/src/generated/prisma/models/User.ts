@@ -289,6 +289,8 @@ export type UserWhereInput = {
   activityLogs?: Prisma.ActivityLogListRelationFilter
   places?: Prisma.PlaceListRelationFilter
   savedPlaces?: Prisma.SavedPlaceListRelationFilter
+  sharesGiven?: Prisma.PlaceShareListRelationFilter
+  sharesReceived?: Prisma.PlaceShareListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -310,6 +312,8 @@ export type UserOrderByWithRelationInput = {
   activityLogs?: Prisma.ActivityLogOrderByRelationAggregateInput
   places?: Prisma.PlaceOrderByRelationAggregateInput
   savedPlaces?: Prisma.SavedPlaceOrderByRelationAggregateInput
+  sharesGiven?: Prisma.PlaceShareOrderByRelationAggregateInput
+  sharesReceived?: Prisma.PlaceShareOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -334,6 +338,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   activityLogs?: Prisma.ActivityLogListRelationFilter
   places?: Prisma.PlaceListRelationFilter
   savedPlaces?: Prisma.SavedPlaceListRelationFilter
+  sharesGiven?: Prisma.PlaceShareListRelationFilter
+  sharesReceived?: Prisma.PlaceShareListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -393,6 +399,8 @@ export type UserCreateInput = {
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutUserInput
   places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
   savedPlaces?: Prisma.SavedPlaceCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -412,6 +420,8 @@ export type UserUncheckedCreateInput = {
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
   places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
   savedPlaces?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserUpdateInput = {
@@ -431,6 +441,8 @@ export type UserUpdateInput = {
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutUserNestedInput
   places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
   savedPlaces?: Prisma.SavedPlaceUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -450,6 +462,8 @@ export type UserUncheckedUpdateInput = {
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
   places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
   savedPlaces?: Prisma.SavedPlaceUncheckedUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -716,6 +730,34 @@ export type UserUpdateOneRequiredWithoutSavedPlacesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSavedPlacesInput, Prisma.UserUpdateWithoutSavedPlacesInput>, Prisma.UserUncheckedUpdateWithoutSavedPlacesInput>
 }
 
+export type UserCreateNestedOneWithoutSharesGivenInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSharesGivenInput, Prisma.UserUncheckedCreateWithoutSharesGivenInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSharesGivenInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutSharesReceivedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSharesReceivedInput, Prisma.UserUncheckedCreateWithoutSharesReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSharesReceivedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSharesGivenNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSharesGivenInput, Prisma.UserUncheckedCreateWithoutSharesGivenInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSharesGivenInput
+  upsert?: Prisma.UserUpsertWithoutSharesGivenInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSharesGivenInput, Prisma.UserUpdateWithoutSharesGivenInput>, Prisma.UserUncheckedUpdateWithoutSharesGivenInput>
+}
+
+export type UserUpdateOneRequiredWithoutSharesReceivedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSharesReceivedInput, Prisma.UserUncheckedCreateWithoutSharesReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSharesReceivedInput
+  upsert?: Prisma.UserUpsertWithoutSharesReceivedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSharesReceivedInput, Prisma.UserUpdateWithoutSharesReceivedInput>, Prisma.UserUncheckedUpdateWithoutSharesReceivedInput>
+}
+
 export type UserCreateNestedOneWithoutActivityLogsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutActivityLogsInput, Prisma.UserUncheckedCreateWithoutActivityLogsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutActivityLogsInput
@@ -748,6 +790,8 @@ export type UserCreateWithoutPlanInput = {
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutUserInput
   places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
   savedPlaces?: Prisma.SavedPlaceCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserUncheckedCreateWithoutPlanInput = {
@@ -766,6 +810,8 @@ export type UserUncheckedCreateWithoutPlanInput = {
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
   places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
   savedPlaces?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserCreateOrConnectWithoutPlanInput = {
@@ -829,6 +875,8 @@ export type UserCreateWithoutRoleInput = {
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutUserInput
   places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
   savedPlaces?: Prisma.SavedPlaceCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserUncheckedCreateWithoutRoleInput = {
@@ -847,6 +895,8 @@ export type UserUncheckedCreateWithoutRoleInput = {
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
   places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
   savedPlaces?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserCreateOrConnectWithoutRoleInput = {
@@ -891,6 +941,8 @@ export type UserCreateWithoutPlacesInput = {
   plan?: Prisma.PlanCreateNestedOneWithoutUsersInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutUserInput
   savedPlaces?: Prisma.SavedPlaceCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserUncheckedCreateWithoutPlacesInput = {
@@ -909,6 +961,8 @@ export type UserUncheckedCreateWithoutPlacesInput = {
   customMaxAttachmentsPerPlace?: number | null
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
   savedPlaces?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserCreateOrConnectWithoutPlacesInput = {
@@ -943,6 +997,8 @@ export type UserUpdateWithoutPlacesInput = {
   plan?: Prisma.PlanUpdateOneWithoutUsersNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutUserNestedInput
   savedPlaces?: Prisma.SavedPlaceUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlacesInput = {
@@ -961,6 +1017,8 @@ export type UserUncheckedUpdateWithoutPlacesInput = {
   customMaxAttachmentsPerPlace?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
   savedPlaces?: Prisma.SavedPlaceUncheckedUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserCreateWithoutSavedPlacesInput = {
@@ -979,6 +1037,8 @@ export type UserCreateWithoutSavedPlacesInput = {
   plan?: Prisma.PlanCreateNestedOneWithoutUsersInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutUserInput
   places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
+  sharesGiven?: Prisma.PlaceShareCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserUncheckedCreateWithoutSavedPlacesInput = {
@@ -997,6 +1057,8 @@ export type UserUncheckedCreateWithoutSavedPlacesInput = {
   customMaxAttachmentsPerPlace?: number | null
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
   places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
+  sharesGiven?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserCreateOrConnectWithoutSavedPlacesInput = {
@@ -1031,6 +1093,8 @@ export type UserUpdateWithoutSavedPlacesInput = {
   plan?: Prisma.PlanUpdateOneWithoutUsersNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutUserNestedInput
   places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
+  sharesGiven?: Prisma.PlaceShareUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedPlacesInput = {
@@ -1049,6 +1113,200 @@ export type UserUncheckedUpdateWithoutSavedPlacesInput = {
   customMaxAttachmentsPerPlace?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
   places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
+  sharesGiven?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedWithNestedInput
+}
+
+export type UserCreateWithoutSharesGivenInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  isActive?: boolean
+  avatarUrl?: string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customMaxPlaces?: number | null
+  customMaxAttachmentsPerPlace?: number | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  plan?: Prisma.PlanCreateNestedOneWithoutUsersInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutUserInput
+  places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
+  savedPlaces?: Prisma.SavedPlaceCreateNestedManyWithoutUserInput
+  sharesReceived?: Prisma.PlaceShareCreateNestedManyWithoutSharedWithInput
+}
+
+export type UserUncheckedCreateWithoutSharesGivenInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  isActive?: boolean
+  avatarUrl?: string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roleId: string
+  planId?: string | null
+  customMaxPlaces?: number | null
+  customMaxAttachmentsPerPlace?: number | null
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
+  places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
+  savedPlaces?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutUserInput
+  sharesReceived?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedWithInput
+}
+
+export type UserCreateOrConnectWithoutSharesGivenInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSharesGivenInput, Prisma.UserUncheckedCreateWithoutSharesGivenInput>
+}
+
+export type UserCreateWithoutSharesReceivedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  isActive?: boolean
+  avatarUrl?: string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customMaxPlaces?: number | null
+  customMaxAttachmentsPerPlace?: number | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  plan?: Prisma.PlanCreateNestedOneWithoutUsersInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutUserInput
+  places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
+  savedPlaces?: Prisma.SavedPlaceCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareCreateNestedManyWithoutSharedByInput
+}
+
+export type UserUncheckedCreateWithoutSharesReceivedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  isActive?: boolean
+  avatarUrl?: string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roleId: string
+  planId?: string | null
+  customMaxPlaces?: number | null
+  customMaxAttachmentsPerPlace?: number | null
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
+  places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
+  savedPlaces?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedByInput
+}
+
+export type UserCreateOrConnectWithoutSharesReceivedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSharesReceivedInput, Prisma.UserUncheckedCreateWithoutSharesReceivedInput>
+}
+
+export type UserUpsertWithoutSharesGivenInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSharesGivenInput, Prisma.UserUncheckedUpdateWithoutSharesGivenInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSharesGivenInput, Prisma.UserUncheckedCreateWithoutSharesGivenInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSharesGivenInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSharesGivenInput, Prisma.UserUncheckedUpdateWithoutSharesGivenInput>
+}
+
+export type UserUpdateWithoutSharesGivenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customMaxPlaces?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customMaxAttachmentsPerPlace?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  plan?: Prisma.PlanUpdateOneWithoutUsersNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutUserNestedInput
+  places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
+  savedPlaces?: Prisma.SavedPlaceUpdateManyWithoutUserNestedInput
+  sharesReceived?: Prisma.PlaceShareUpdateManyWithoutSharedWithNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSharesGivenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customMaxPlaces?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customMaxAttachmentsPerPlace?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
+  places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
+  savedPlaces?: Prisma.SavedPlaceUncheckedUpdateManyWithoutUserNestedInput
+  sharesReceived?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedWithNestedInput
+}
+
+export type UserUpsertWithoutSharesReceivedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSharesReceivedInput, Prisma.UserUncheckedUpdateWithoutSharesReceivedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSharesReceivedInput, Prisma.UserUncheckedCreateWithoutSharesReceivedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSharesReceivedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSharesReceivedInput, Prisma.UserUncheckedUpdateWithoutSharesReceivedInput>
+}
+
+export type UserUpdateWithoutSharesReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customMaxPlaces?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customMaxAttachmentsPerPlace?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  plan?: Prisma.PlanUpdateOneWithoutUsersNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutUserNestedInput
+  places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
+  savedPlaces?: Prisma.SavedPlaceUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUpdateManyWithoutSharedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSharesReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customMaxPlaces?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customMaxAttachmentsPerPlace?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
+  places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
+  savedPlaces?: Prisma.SavedPlaceUncheckedUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedByNestedInput
 }
 
 export type UserCreateWithoutActivityLogsInput = {
@@ -1067,6 +1325,8 @@ export type UserCreateWithoutActivityLogsInput = {
   plan?: Prisma.PlanCreateNestedOneWithoutUsersInput
   places?: Prisma.PlaceCreateNestedManyWithoutAuthorInput
   savedPlaces?: Prisma.SavedPlaceCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserUncheckedCreateWithoutActivityLogsInput = {
@@ -1085,6 +1345,8 @@ export type UserUncheckedCreateWithoutActivityLogsInput = {
   customMaxAttachmentsPerPlace?: number | null
   places?: Prisma.PlaceUncheckedCreateNestedManyWithoutAuthorInput
   savedPlaces?: Prisma.SavedPlaceUncheckedCreateNestedManyWithoutUserInput
+  sharesGiven?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedByInput
+  sharesReceived?: Prisma.PlaceShareUncheckedCreateNestedManyWithoutSharedWithInput
 }
 
 export type UserCreateOrConnectWithoutActivityLogsInput = {
@@ -1119,6 +1381,8 @@ export type UserUpdateWithoutActivityLogsInput = {
   plan?: Prisma.PlanUpdateOneWithoutUsersNestedInput
   places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
   savedPlaces?: Prisma.SavedPlaceUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivityLogsInput = {
@@ -1137,6 +1401,8 @@ export type UserUncheckedUpdateWithoutActivityLogsInput = {
   customMaxAttachmentsPerPlace?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
   savedPlaces?: Prisma.SavedPlaceUncheckedUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserCreateManyPlanInput = {
@@ -1170,6 +1436,8 @@ export type UserUpdateWithoutPlanInput = {
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutUserNestedInput
   places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
   savedPlaces?: Prisma.SavedPlaceUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlanInput = {
@@ -1188,6 +1456,8 @@ export type UserUncheckedUpdateWithoutPlanInput = {
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
   places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
   savedPlaces?: Prisma.SavedPlaceUncheckedUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutPlanInput = {
@@ -1236,6 +1506,8 @@ export type UserUpdateWithoutRoleInput = {
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutUserNestedInput
   places?: Prisma.PlaceUpdateManyWithoutAuthorNestedInput
   savedPlaces?: Prisma.SavedPlaceUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoleInput = {
@@ -1254,6 +1526,8 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
   places?: Prisma.PlaceUncheckedUpdateManyWithoutAuthorNestedInput
   savedPlaces?: Prisma.SavedPlaceUncheckedUpdateManyWithoutUserNestedInput
+  sharesGiven?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedByNestedInput
+  sharesReceived?: Prisma.PlaceShareUncheckedUpdateManyWithoutSharedWithNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutRoleInput = {
@@ -1280,12 +1554,16 @@ export type UserCountOutputType = {
   activityLogs: number
   places: number
   savedPlaces: number
+  sharesGiven: number
+  sharesReceived: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activityLogs?: boolean | UserCountOutputTypeCountActivityLogsArgs
   places?: boolean | UserCountOutputTypeCountPlacesArgs
   savedPlaces?: boolean | UserCountOutputTypeCountSavedPlacesArgs
+  sharesGiven?: boolean | UserCountOutputTypeCountSharesGivenArgs
+  sharesReceived?: boolean | UserCountOutputTypeCountSharesReceivedArgs
 }
 
 /**
@@ -1319,6 +1597,20 @@ export type UserCountOutputTypeCountSavedPlacesArgs<ExtArgs extends runtime.Type
   where?: Prisma.SavedPlaceWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSharesGivenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlaceShareWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSharesReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlaceShareWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1339,6 +1631,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   activityLogs?: boolean | Prisma.User$activityLogsArgs<ExtArgs>
   places?: boolean | Prisma.User$placesArgs<ExtArgs>
   savedPlaces?: boolean | Prisma.User$savedPlacesArgs<ExtArgs>
+  sharesGiven?: boolean | Prisma.User$sharesGivenArgs<ExtArgs>
+  sharesReceived?: boolean | Prisma.User$sharesReceivedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1401,6 +1695,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   activityLogs?: boolean | Prisma.User$activityLogsArgs<ExtArgs>
   places?: boolean | Prisma.User$placesArgs<ExtArgs>
   savedPlaces?: boolean | Prisma.User$savedPlacesArgs<ExtArgs>
+  sharesGiven?: boolean | Prisma.User$sharesGivenArgs<ExtArgs>
+  sharesReceived?: boolean | Prisma.User$sharesReceivedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1420,6 +1716,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     activityLogs: Prisma.$ActivityLogPayload<ExtArgs>[]
     places: Prisma.$PlacePayload<ExtArgs>[]
     savedPlaces: Prisma.$SavedPlacePayload<ExtArgs>[]
+    sharesGiven: Prisma.$PlaceSharePayload<ExtArgs>[]
+    sharesReceived: Prisma.$PlaceSharePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1834,6 +2132,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   activityLogs<T extends Prisma.User$activityLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activityLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   places<T extends Prisma.User$placesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$placesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlacePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savedPlaces<T extends Prisma.User$savedPlacesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$savedPlacesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedPlacePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sharesGiven<T extends Prisma.User$sharesGivenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sharesGivenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlaceSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sharesReceived<T extends Prisma.User$sharesReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sharesReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlaceSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2365,6 +2665,54 @@ export type User$savedPlacesArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.SavedPlaceScalarFieldEnum | Prisma.SavedPlaceScalarFieldEnum[]
+}
+
+/**
+ * User.sharesGiven
+ */
+export type User$sharesGivenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlaceShare
+   */
+  select?: Prisma.PlaceShareSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlaceShare
+   */
+  omit?: Prisma.PlaceShareOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlaceShareInclude<ExtArgs> | null
+  where?: Prisma.PlaceShareWhereInput
+  orderBy?: Prisma.PlaceShareOrderByWithRelationInput | Prisma.PlaceShareOrderByWithRelationInput[]
+  cursor?: Prisma.PlaceShareWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlaceShareScalarFieldEnum | Prisma.PlaceShareScalarFieldEnum[]
+}
+
+/**
+ * User.sharesReceived
+ */
+export type User$sharesReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlaceShare
+   */
+  select?: Prisma.PlaceShareSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlaceShare
+   */
+  omit?: Prisma.PlaceShareOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlaceShareInclude<ExtArgs> | null
+  where?: Prisma.PlaceShareWhereInput
+  orderBy?: Prisma.PlaceShareOrderByWithRelationInput | Prisma.PlaceShareOrderByWithRelationInput[]
+  cursor?: Prisma.PlaceShareWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlaceShareScalarFieldEnum | Prisma.PlaceShareScalarFieldEnum[]
 }
 
 /**
