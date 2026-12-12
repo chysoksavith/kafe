@@ -66,3 +66,13 @@ export type RolePermission = Prisma.RolePermissionModel
  * 
  */
 export type Category = Prisma.CategoryModel
+/**
+ * Model ErrorLog
+ * 
+ */
+export type ErrorLog = Prisma.ErrorLogModel
+/**
+ * Model ActivityLog
+ * 
+ */
+export type ActivityLog = Prisma.ActivityLogModel

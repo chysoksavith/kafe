@@ -1,12 +1,15 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { RateLimitGuard } from './common/guards/rate-limit.guard.js';
+import { ActivityLogsModule } from './modules/activity-logs/activity-logs.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
+import { ErrorLogsModule } from './modules/error-logs/error-logs.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { RolesModule } from './modules/roles/roles.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -21,8 +24,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     PrismaModule,
     HealthModule,
+    ActivityLogsModule,
     AuthModule,
     CategoriesModule,
+    ErrorLogsModule,
     RolesModule,
     UsersModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error
@@ -37,6 +42,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   controllers: [AppController],
   providers: [
     AppService,
+    {
+      provide: APP_FILTER,
+      useClass: HttpExceptionFilter,
+    },
     {
       provide: APP_GUARD,
       useClass: RateLimitGuard,

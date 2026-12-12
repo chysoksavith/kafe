@@ -21,6 +21,8 @@ model User {
   roleId String
   role   Role   @relation(fields: [roleId], references: [id])
 
+  activityLogs ActivityLog[]
+
   @@index([roleId])
 }
 
@@ -72,4 +74,40 @@ model Category {
   updatedAt DateTime @updatedAt
 
   @@index([isActive, sortOrder])
+}
+
+model ErrorLog {
+  id           String   @id @default(cuid())
+  source       String   // "API" | "WEB"
+  level        String   @default("ERROR") // "ERROR" | "WARN"
+  statusCode   Int?
+  method       String?
+  path         String?
+  message      String
+  stack        String?
+  context      Json?
+  userId       String?
+  telegramSent Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([source, createdAt])
+  @@index([createdAt])
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  targetType String?
+  targetId   String?
+  summary    String
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+  @@index([createdAt])
 }

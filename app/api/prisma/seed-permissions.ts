@@ -12,6 +12,10 @@ export const PERMISSIONS = [
   { key: 'role:read', group: 'roles', description: 'View roles & permissions' },
   { key: 'role:manage', group: 'roles', description: 'Create/edit/delete roles' },
   { key: 'category:manage', group: 'categories', description: 'Create/edit/delete map categories' },
+  { key: 'error-log:read', group: 'error-logs', description: 'View system error logs' },
+  { key: 'error-log:manage', group: 'error-logs', description: 'Clean up or delete error logs' },
+  { key: 'activity-log:read', group: 'activity-logs', description: 'View user and admin activity logs' },
+  { key: 'activity-log:manage', group: 'activity-logs', description: 'Clean up or delete activity logs' },
 ] as const;
 
 export const PUBLIC_USER_PERMISSION_KEYS = ['cafe:read', 'cafe:create'] as const;
