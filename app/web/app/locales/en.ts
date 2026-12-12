@@ -83,6 +83,7 @@ export const en = {
     password: 'Password',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
+    rememberMe: 'Remember me for 7 days',
     noAccount: "Don't have an account?",
     createOne: 'Create one',
     createAccount: 'Create account',

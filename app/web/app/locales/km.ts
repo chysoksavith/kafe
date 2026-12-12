@@ -83,6 +83,7 @@ export const km = {
     password: 'ពាក្យសម្ងាត់',
     showPassword: 'បង្ហាញពាក្យសម្ងាត់',
     hidePassword: 'លាក់ពាក្យសម្ងាត់',
+    rememberMe: 'ចងចាំខ្ញុំរយៈពេល 7 ថ្ងៃ',
     noAccount: 'មិនទាន់មានគណនីមែនទេ?',
     createOne: 'បង្កើតគណនី',
     createAccount: 'បង្កើតគណនី',

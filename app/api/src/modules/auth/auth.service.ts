@@ -101,10 +101,12 @@ export class AuthService {
       data: { lastLoginAt: new Date() },
     });
 
-    const accessToken = await this.jwtService.signAsync({
-      sub: user.id,
-      email: user.email,
-    });
+    const payload = { sub: user.id, email: user.email };
+    // Default JWT_EXPIRES_IN is 7d; shorten to 1d when rememberMe is explicitly false.
+    const accessToken =
+      dto.rememberMe === false
+        ? await this.jwtService.signAsync(payload, { expiresIn: '1d' })
+        : await this.jwtService.signAsync(payload);
 
     return {
       accessToken,

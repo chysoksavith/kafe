@@ -5,22 +5,33 @@ interface AuthPayload {
   user: AuthUser;
 }
 
+const REMEMBER_ME_MAX_AGE = 60 * 60 * 24 * 7;
+
 /** Manages authentication state, cookie token, and permission checks. */
 export const useAuth = () => {
   const api = useApi();
   const token = useCookie<string | null>('kafe_token', {
     default: () => null,
     sameSite: 'lax',
+    maxAge: REMEMBER_ME_MAX_AGE,
   });
   const user = useState<AuthUser | null>('auth_user', () => null);
 
-  /** Signs in with email and password and stores the session token. */
-  async function login(email: string, password: string) {
+  /** Signs in with email and password and stores the session or 7-day cookie token. */
+  async function login(email: string, password: string, rememberMe = true) {
     const res = await api<ApiResponse<AuthPayload>>('/auth/login', {
       method: 'POST',
-      body: { email, password },
+      body: { email, password, rememberMe },
     });
-    token.value = res.data.accessToken;
+    if (rememberMe) {
+      token.value = res.data.accessToken;
+    } else {
+      const sessionToken = useCookie<string | null>('kafe_token', {
+        default: () => null,
+        sameSite: 'lax',
+      });
+      sessionToken.value = res.data.accessToken;
+    }
     user.value = res.data.user;
     return res.data.user;
   }

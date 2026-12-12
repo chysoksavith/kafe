@@ -176,6 +176,36 @@ describe('AuthService', () => {
       });
     });
 
+    it('signs a 1d token when rememberMe is false', async () => {
+      const passwordHash = await argon2.hash('password123');
+      prismaMock.user.findUnique.mockResolvedValue({
+        id: 'user-1',
+        email: 'alice@example.com',
+        name: 'Alice',
+        isActive: true,
+        passwordHash,
+        role: {
+          id: 'role-user',
+          name: 'user',
+          label: 'Public User',
+          permissions: [],
+        },
+      });
+      prismaMock.user.update.mockResolvedValue({});
+      jwtServiceMock.signAsync.mockResolvedValue('short-jwt-token');
+
+      await authService.login({
+        email: 'alice@example.com',
+        password: 'password123',
+        rememberMe: false,
+      });
+
+      expect(jwtServiceMock.signAsync).toHaveBeenCalledWith(
+        { sub: 'user-1', email: 'alice@example.com' },
+        { expiresIn: '1d' },
+      );
+    });
+
     it('throws UnauthorizedException when user is not found', async () => {
       prismaMock.user.findUnique.mockResolvedValue(null);
 

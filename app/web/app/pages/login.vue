@@ -5,6 +5,7 @@ const { t } = useI18n();
 
 const email = ref('');
 const password = ref('');
+const rememberMe = ref(true);
 const errorMessage = ref('');
 const loading = ref(false);
 
@@ -13,7 +14,7 @@ async function handleSubmit() {
   errorMessage.value = '';
   loading.value = true;
   try {
-    await login(email.value, password.value);
+    await login(email.value, password.value, rememberMe.value);
     toast.success(t('auth.signedInSuccess'));
     await navigateTo(getDefaultRoute());
   } catch (err: unknown) {
@@ -56,6 +57,8 @@ async function handleSubmit() {
         password-toggle
         required
       />
+
+      <FormCheckbox v-model="rememberMe" :label="t('auth.rememberMe')" size="sm" />
 
       <UiButton type="submit" block :loading="loading" class="mt-2 rounded-xl">
         {{ t('auth.signIn') }}
