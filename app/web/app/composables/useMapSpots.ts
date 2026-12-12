@@ -5,6 +5,7 @@ export function useMapSpots() {
   const spots = ref<CafeSpot[]>([]);
   const searchQuery = ref('');
   const activeFilter = ref<SpotFilter>('all');
+  const selectedCategorySlug = ref<string | null>(null);
   const selectedSpotId = ref<string | null>(null);
   const userLocation = ref<LngLatTuple | null>(null);
 
@@ -13,6 +14,10 @@ export function useMapSpots() {
 
     return spots.value.filter((spot) => {
       if (activeFilter.value === 'saved' && !spot.saved) {
+        return false;
+      }
+
+      if (selectedCategorySlug.value && spot.categorySlug !== selectedCategorySlug.value) {
         return false;
       }
 
@@ -46,6 +51,7 @@ export function useMapSpots() {
     filteredSpots,
     searchQuery,
     activeFilter,
+    selectedCategorySlug,
     selectedSpotId,
     selectedSpot,
     userLocation,

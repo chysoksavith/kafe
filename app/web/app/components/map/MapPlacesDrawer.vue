@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import type { CafeSpot, SpotFilter } from '~/types/map';
+import type { CafeSpot, CategoryItem, SpotFilter } from '~/types/map';
 
 defineProps<{
   isOpen: boolean;
   spots: CafeSpot[];
+  categories: CategoryItem[];
   searchQuery: string;
   activeFilter: SpotFilter;
+  selectedCategorySlug: string | null;
   selectedSpotId: string | null;
 }>();
 
@@ -13,10 +15,12 @@ const emit = defineEmits<{
   close: [];
   'update:searchQuery': [value: string];
   selectFilter: [filter: SpotFilter];
+  selectCategory: [slug: string | null];
   selectSpot: [spotId: string];
 }>();
 
 const { t } = useI18n();
+const { getCategoryLabel, getCategoryIconClass } = useCategories();
 </script>
 
 <template>
@@ -127,6 +131,47 @@ const { t } = useI18n();
           >
             <i class="fa-regular fa-bookmark text-[11px]" />
             <span>{{ t('common.saved') }}</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Category Filter Pills -->
+        <div v-if="categories.length > 0" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button
+            type="button"
+            class="shrink-0 rounded-full border px-2.5 py-1 text-xs transition cursor-pointer"
+            :class="
+              selectedCategorySlug === null
+                ? 'border-primary bg-primary/10 font-semibold text-primary'
+                : 'border-base-300 bg-base-100 font-medium text-base-content/70 hover:bg-base-200/70'
+            "
+            @click="emit('selectCategory', null)"
+          >
+            {{ t('map.allCategories') }}
+          </button>
+          <button
+            v-for="cat in categories"
+            :key="cat.id"
+            type="button"
+            class="flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition cursor-pointer"
+            :class="
+              selectedCategorySlug === cat.slug
+                ? 'border-primary bg-primary/10 font-semibold text-primary'
+                : 'border-base-300 bg-base-100 font-medium text-base-content/70 hover:bg-base-200/70'
+            "
+            @click="emit('selectCategory', selectedCategorySlug === cat.slug ? null : cat.slug)"
+          >
+            <i
+              v-if="getCategoryIconClass(cat.icon)"
+              :class="getCategoryIconClass(cat.icon)"
+              class="text-[11px]"
+              :style="cat.color ? { color: cat.color } : undefined"
+            />
+            <span
+              v-else-if="cat.color"
+              class="h-2 w-2 rounded-full"
+              :style="{ backgroundColor: cat.color }"
+            />
+            <span>{{ getCategoryLabel(cat) }}</span>
           </button>
         </div>
 

@@ -14,6 +14,18 @@ export interface MapStyleOption {
 
 export type SpotFilter = 'all' | 'nearby' | 'saved'
 
+export interface CategoryItem {
+  id: string
+  slug: string
+  nameEn: string
+  nameKm: string
+  icon: string | null
+  color: string | null
+  sortOrder: number
+  isDefault: boolean
+  isActive: boolean
+}
+
 export interface CafeSpot {
   id: string
   name: string
@@ -21,5 +33,7 @@ export interface CafeSpot {
   notes: string
   coordinates: LngLatTuple
   saved: boolean
+  categoryId?: string
+  categorySlug?: string
   isCustom?: boolean
 }

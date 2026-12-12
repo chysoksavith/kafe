@@ -9,10 +9,17 @@ const {
   filteredSpots,
   searchQuery,
   activeFilter,
+  selectedCategorySlug,
   selectedSpotId,
   selectedSpot,
   userLocation,
 } = useMapSpots();
+
+const { categories, loadCategories } = useCategories();
+
+onMounted(() => {
+  loadCategories();
+});
 
 const activeStyleId = ref<MapStyleId>('positron');
 const mapZoom = ref(DEFAULT_MAP_ZOOM);
@@ -121,12 +128,15 @@ function handleResetView() {
       <MapPlacesDrawer
         :is-open="isPanelOpen"
         :spots="filteredSpots"
+        :categories="categories"
         :search-query="searchQuery"
         :active-filter="activeFilter"
+        :selected-category-slug="selectedCategorySlug"
         :selected-spot-id="selectedSpotId"
         @close="isPanelOpen = false"
         @update:search-query="searchQuery = $event"
         @select-filter="selectFilter"
+        @select-category="selectedCategorySlug = $event"
         @select-spot="handleSelectSpot"
       />
 

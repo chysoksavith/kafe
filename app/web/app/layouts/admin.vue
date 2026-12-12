@@ -13,6 +13,9 @@ const canReadUsers = computed(
 const canReadRoles = computed(
   () => user.value?.role?.name === 'super-admin' || hasPermission('role:read'),
 );
+const canManageCategories = computed(
+  () => user.value?.role?.name === 'super-admin' || hasPermission('category:manage'),
+);
 
 const visibleNavItems = computed<AdminNavItem[]>(() => {
   const items: AdminNavItem[] = [
@@ -23,6 +26,9 @@ const visibleNavItems = computed<AdminNavItem[]>(() => {
   }
   if (canReadRoles.value) {
     items.push({ label: t('admin.rolesAndPermissions'), to: '/admin/roles', icon: 'fa-solid fa-shield-halved' });
+  }
+  if (canManageCategories.value) {
+    items.push({ label: t('admin.categories'), to: '/admin/categories', icon: 'fa-solid fa-tags' });
   }
   return items;
 });
