@@ -1010,6 +1010,25 @@
           }
         },
         {
+          "name": "Reorder Place Images",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attachmentIds\": [\"{{attachmentId}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/places/{{placeId}}/attachments/order",
+              "host": ["{{baseUrl}}"],
+              "path": ["places", "{{placeId}}", "attachments", "order"]
+            }
+          }
+        },
+        {
           "name": "Delete Place",
           "request": {
             "method": "DELETE",
@@ -1020,6 +1039,49 @@
               "raw": "{{baseUrl}}/places/{{placeId}}",
               "host": ["{{baseUrl}}"],
               "path": ["places", "{{placeId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attachments",
+      "item": [
+        {
+          "name": "Upload Image",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/attachments",
+              "host": ["{{baseUrl}}"],
+              "path": ["attachments"]
+            }
+          }
+        },
+        {
+          "name": "Delete Attachment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attachments/{{attachmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["attachments", "{{attachmentId}}"]
             }
           }
         }

@@ -60,6 +60,8 @@ export const ModelName = {
   Place: 'Place',
   SavedPlace: 'SavedPlace',
   PlaceShare: 'PlaceShare',
+  Attachment: 'Attachment',
+  PlaceImage: 'PlaceImage',
   ErrorLog: 'ErrorLog',
   ActivityLog: 'ActivityLog'
 } as const
@@ -200,6 +202,30 @@ export const PlaceShareScalarFieldEnum = {
 } as const
 
 export type PlaceShareScalarFieldEnum = (typeof PlaceShareScalarFieldEnum)[keyof typeof PlaceShareScalarFieldEnum]
+
+
+export const AttachmentScalarFieldEnum = {
+  id: 'id',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  width: 'width',
+  height: 'height',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt'
+} as const
+
+export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
+
+
+export const PlaceImageScalarFieldEnum = {
+  placeId: 'placeId',
+  attachmentId: 'attachmentId',
+  sortOrder: 'sortOrder',
+  altText: 'altText'
+} as const
+
+export type PlaceImageScalarFieldEnum = (typeof PlaceImageScalarFieldEnum)[keyof typeof PlaceImageScalarFieldEnum]
 
 
 export const ErrorLogScalarFieldEnum = {

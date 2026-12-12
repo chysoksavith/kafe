@@ -406,6 +406,8 @@ export const ModelName = {
   Place: 'Place',
   SavedPlace: 'SavedPlace',
   PlaceShare: 'PlaceShare',
+  Attachment: 'Attachment',
+  PlaceImage: 'PlaceImage',
   ErrorLog: 'ErrorLog',
   ActivityLog: 'ActivityLog'
 } as const
@@ -423,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "plan" | "role" | "permission" | "rolePermission" | "category" | "place" | "savedPlace" | "placeShare" | "errorLog" | "activityLog"
+    modelProps: "user" | "plan" | "role" | "permission" | "rolePermission" | "category" | "place" | "savedPlace" | "placeShare" | "attachment" | "placeImage" | "errorLog" | "activityLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1093,6 +1095,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Attachment: {
+      payload: Prisma.$AttachmentPayload<ExtArgs>
+      fields: Prisma.AttachmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AttachmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AttachmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>
+        }
+        findFirst: {
+          args: Prisma.AttachmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AttachmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>
+        }
+        findMany: {
+          args: Prisma.AttachmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>[]
+        }
+        create: {
+          args: Prisma.AttachmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>
+        }
+        createMany: {
+          args: Prisma.AttachmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AttachmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>[]
+        }
+        delete: {
+          args: Prisma.AttachmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>
+        }
+        update: {
+          args: Prisma.AttachmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.AttachmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AttachmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AttachmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.AttachmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttachmentPayload>
+        }
+        aggregate: {
+          args: Prisma.AttachmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAttachment>
+        }
+        groupBy: {
+          args: Prisma.AttachmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AttachmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AttachmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AttachmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlaceImage: {
+      payload: Prisma.$PlaceImagePayload<ExtArgs>
+      fields: Prisma.PlaceImageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlaceImageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlaceImageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload>
+        }
+        findFirst: {
+          args: Prisma.PlaceImageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlaceImageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload>
+        }
+        findMany: {
+          args: Prisma.PlaceImageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload>[]
+        }
+        create: {
+          args: Prisma.PlaceImageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload>
+        }
+        createMany: {
+          args: Prisma.PlaceImageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlaceImageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload>[]
+        }
+        delete: {
+          args: Prisma.PlaceImageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload>
+        }
+        update: {
+          args: Prisma.PlaceImageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload>
+        }
+        deleteMany: {
+          args: Prisma.PlaceImageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlaceImageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlaceImageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload>[]
+        }
+        upsert: {
+          args: Prisma.PlaceImageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlaceImagePayload>
+        }
+        aggregate: {
+          args: Prisma.PlaceImageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlaceImage>
+        }
+        groupBy: {
+          args: Prisma.PlaceImageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlaceImageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlaceImageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlaceImageCountAggregateOutputType> | number
+        }
+      }
+    }
     ErrorLog: {
       payload: Prisma.$ErrorLogPayload<ExtArgs>
       fields: Prisma.ErrorLogFieldRefs
@@ -1400,6 +1550,30 @@ export const PlaceShareScalarFieldEnum = {
 } as const
 
 export type PlaceShareScalarFieldEnum = (typeof PlaceShareScalarFieldEnum)[keyof typeof PlaceShareScalarFieldEnum]
+
+
+export const AttachmentScalarFieldEnum = {
+  id: 'id',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  width: 'width',
+  height: 'height',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt'
+} as const
+
+export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
+
+
+export const PlaceImageScalarFieldEnum = {
+  placeId: 'placeId',
+  attachmentId: 'attachmentId',
+  sortOrder: 'sortOrder',
+  altText: 'altText'
+} as const
+
+export type PlaceImageScalarFieldEnum = (typeof PlaceImageScalarFieldEnum)[keyof typeof PlaceImageScalarFieldEnum]
 
 
 export const ErrorLogScalarFieldEnum = {
@@ -1732,6 +1906,8 @@ export type GlobalOmitConfig = {
   place?: Prisma.PlaceOmit
   savedPlace?: Prisma.SavedPlaceOmit
   placeShare?: Prisma.PlaceShareOmit
+  attachment?: Prisma.AttachmentOmit
+  placeImage?: Prisma.PlaceImageOmit
   errorLog?: Prisma.ErrorLogOmit
   activityLog?: Prisma.ActivityLogOmit
 }

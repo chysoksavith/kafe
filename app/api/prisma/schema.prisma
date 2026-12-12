@@ -28,6 +28,7 @@ model User {
 
   activityLogs   ActivityLog[]
   places         Place[]
+  attachments    Attachment[]
   savedPlaces    SavedPlace[]
   sharesGiven    PlaceShare[]  @relation("PlaceSharesGiven")
   sharesReceived PlaceShare[]  @relation("PlaceSharesReceived")
@@ -125,6 +126,7 @@ model Place {
   author   User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
   saves    SavedPlace[]
   shares   PlaceShare[]
+  images   PlaceImage[]
 
   @@index([authorId])
   @@index([categoryId])
@@ -157,6 +159,35 @@ model PlaceShare {
 
   @@unique([placeId, sharedWithId])
   @@index([sharedWithId, createdAt])
+}
+
+model Attachment {
+  id           String   @id @default(cuid())
+  storageKey   String   @unique
+  mimeType     String
+  sizeBytes    Int
+  width        Int
+  height       Int
+  uploadedById String
+  createdAt    DateTime @default(now())
+
+  uploadedBy  User         @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  placeImages PlaceImage[]
+
+  @@index([uploadedById, createdAt])
+}
+
+model PlaceImage {
+  placeId      String
+  attachmentId String
+  sortOrder    Int     @default(0)
+  altText      String?
+
+  place      Place      @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+
+  @@id([placeId, attachmentId])
+  @@index([placeId, sortOrder])
 }
 
 model ErrorLog {

@@ -16,6 +16,7 @@ const shareEmail = ref('');
 const isSharing = ref(false);
 const isLoadingShares = ref(false);
 const shares = ref<PlaceShareItem[]>([]);
+const activeImageIndex = ref(0);
 
 watch(
   () => props.spot.id,
@@ -23,8 +24,21 @@ watch(
     isShareOpen.value = false;
     shareEmail.value = '';
     shares.value = [];
+    activeImageIndex.value = 0;
   },
 );
+
+const spotImages = computed(() => props.spot.images ?? []);
+const currentImage = computed(() => spotImages.value[activeImageIndex.value] ?? spotImages.value[0] ?? null);
+
+/** Advances or rewinds the active photo in the spot gallery. */
+function stepImage(delta: number) {
+  const total = spotImages.value.length;
+  if (total <= 1) {
+    return;
+  }
+  activeImageIndex.value = (activeImageIndex.value + delta + total) % total;
+}
 
 const iconClass = computed(
   () => getCategoryIconClass(props.category?.icon) ?? 'fa-solid fa-location-dot',
@@ -155,6 +169,42 @@ async function handleRevokeShare(userId: string) {
         :aria-label="t('map.closeSpotDetails')"
         @click="emit('close')"
       />
+    </div>
+
+    <div
+      v-if="currentImage"
+      class="relative mt-2.5 h-36 w-full overflow-hidden rounded-xl border border-base-300/70 bg-base-200"
+    >
+      <img
+        :src="currentImage.url"
+        :alt="currentImage.altText ?? spot.name"
+        class="h-full w-full object-cover"
+      />
+      <template v-if="spotImages.length > 1">
+        <UiButton
+          variant="ghost"
+          size="xs"
+          circle
+          icon="fa-solid fa-chevron-left text-[10px]"
+          class="absolute top-1/2 left-1.5 h-6 min-h-6 w-6 -translate-y-1/2 bg-base-100/85 text-base-content shadow"
+          :aria-label="t('place.images.previousPhoto')"
+          @click="stepImage(-1)"
+        />
+        <UiButton
+          variant="ghost"
+          size="xs"
+          circle
+          icon="fa-solid fa-chevron-right text-[10px]"
+          class="absolute top-1/2 right-1.5 h-6 min-h-6 w-6 -translate-y-1/2 bg-base-100/85 text-base-content shadow"
+          :aria-label="t('place.images.nextPhoto')"
+          @click="stepImage(1)"
+        />
+        <span
+          class="absolute right-1.5 bottom-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white"
+        >
+          {{ activeImageIndex + 1 }} / {{ spotImages.length }}
+        </span>
+      </template>
     </div>
 
     <p v-if="spot.notes" class="mt-3 text-xs leading-relaxed text-base-content/80">

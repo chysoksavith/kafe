@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -8,8 +9,10 @@ import {
 import type { AuthenticatedUser } from '../../common/types/auth.types.js';
 import type { PlaceVisibility, Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { STORAGE_SERVICE, type StorageService } from '../storage/storage.interface.js';
 import type { CreatePlaceDto } from './dto/create-place.dto.js';
 import type { ListPlacesQueryDto } from './dto/list-places-query.dto.js';
+import type { ReorderPlaceAttachmentsDto } from './dto/reorder-place-attachments.dto.js';
 import type { SharePlaceDto } from './dto/share-place.dto.js';
 import type { UpdatePlaceDto } from './dto/update-place.dto.js';
 import { PlacePolicy } from './place.policy.js';
@@ -39,12 +42,36 @@ const PLACE_SELECT = {
       avatarUrl: true,
     },
   },
+  images: {
+    orderBy: { sortOrder: 'asc' },
+    select: {
+      sortOrder: true,
+      altText: true,
+      attachment: {
+        select: {
+          id: true,
+          storageKey: true,
+          width: true,
+          height: true,
+        },
+      },
+    },
+  },
 } as const;
 
 type PlaceRecord = Prisma.PlaceGetPayload<{ select: typeof PLACE_SELECT }> & {
   saves?: { placeId: string }[];
   shares?: { sharedWithId: string }[];
 };
+
+export interface PlaceImageItem {
+  attachmentId: string;
+  url: string;
+  width: number;
+  height: number;
+  sortOrder: number;
+  altText: string | null;
+}
 
 export interface PlaceResponse {
   id: string;
@@ -60,6 +87,7 @@ export interface PlaceResponse {
     name: string;
     avatarUrl: string | null;
   };
+  images: PlaceImageItem[];
   saved: boolean;
   isOwner: boolean;
   canEdit: boolean;
@@ -92,6 +120,7 @@ export class PlacesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly policy: PlacePolicy,
+    @Inject(STORAGE_SERVICE) private readonly storage: StorageService,
   ) {}
 
   /** Lists visible places filtered by viewport bbox, search, category, or nearby radius. */
@@ -214,8 +243,9 @@ export class PlacesService {
         where: { id: actor.id },
         select: {
           customMaxPlaces: true,
+          customMaxAttachmentsPerPlace: true,
           plan: {
-            select: { slug: true, name: true, maxPlaces: true },
+            select: { slug: true, name: true, maxPlaces: true, maxAttachmentsPerPlace: true },
           },
         },
       });
@@ -224,10 +254,12 @@ export class PlacesService {
         user?.plan ??
         (await tx.plan.findFirst({
           where: { isDefault: true, isActive: true },
-          select: { slug: true, name: true, maxPlaces: true },
+          select: { slug: true, name: true, maxPlaces: true, maxAttachmentsPerPlace: true },
         }));
 
       const maxPlaces = user?.customMaxPlaces ?? (plan ? plan.maxPlaces : 10);
+      const maxAttachments =
+        user?.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 3);
 
       if (maxPlaces !== null) {
         const usedPlaces = await tx.place.count({
@@ -246,6 +278,35 @@ export class PlacesService {
         }
       }
 
+      const attachmentIds = [...new Set(dto.attachmentIds ?? [])];
+      if (attachmentIds.length > maxAttachments) {
+        throw new ForbiddenException({
+          code: 'ATTACHMENT_LIMIT_REACHED',
+          message: `You can attach up to ${maxAttachments} images per place on your plan.`,
+          details: {
+            used: attachmentIds.length,
+            limit: maxAttachments,
+            plan: plan?.slug ?? 'free',
+          },
+        });
+      }
+
+      if (attachmentIds.length > 0) {
+        const validCount = await tx.attachment.count({
+          where: {
+            id: { in: attachmentIds },
+            uploadedById: actor.id,
+            placeImages: { none: {} },
+          },
+        });
+        if (validCount !== attachmentIds.length) {
+          throw new BadRequestException({
+            code: 'INVALID_ATTACHMENT',
+            message: 'One or more attachments are invalid, already attached, or not owned by you',
+          });
+        }
+      }
+
       return tx.place.create({
         data: {
           name: dto.name.trim(),
@@ -256,6 +317,16 @@ export class PlacesService {
           visibility: dto.visibility ?? 'PUBLIC',
           categoryId: dto.categoryId,
           authorId: actor.id,
+          ...(attachmentIds.length > 0
+            ? {
+                images: {
+                  create: attachmentIds.map((attachmentId, index) => ({
+                    attachmentId,
+                    sortOrder: index,
+                  })),
+                },
+              }
+            : {}),
         },
         select: this.buildPlaceSelect(actor.id),
       });
@@ -288,18 +359,184 @@ export class PlacesService {
       await this.assertValidCategory(dto.categoryId);
     }
 
-    const updated = await this.prisma.place.update({
+    const addIds = [...new Set(dto.addAttachmentIds ?? [])];
+    const removeIds = [...new Set(dto.removeAttachmentIds ?? [])];
+    const hasImageChanges = addIds.length > 0 || removeIds.length > 0;
+
+    if (!hasImageChanges) {
+      const updated = await this.prisma.place.update({
+        where: { id },
+        data: {
+          ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+          ...(dto.neighborhood !== undefined ? { neighborhood: dto.neighborhood.trim() } : {}),
+          ...(dto.notes !== undefined ? { notes: dto.notes.trim() } : {}),
+          ...(dto.lat !== undefined ? { lat: dto.lat } : {}),
+          ...(dto.lng !== undefined ? { lng: dto.lng } : {}),
+          ...(dto.visibility !== undefined ? { visibility: dto.visibility } : {}),
+          ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId } : {}),
+        },
+        select: this.buildPlaceSelect(actor.id),
+      });
+
+      return this.serializePlace(updated, actor);
+    }
+
+    const { updated, orphanKeys } = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT id FROM "Place" WHERE id = ${id} FOR UPDATE`;
+
+      const keysToDelete: string[] = [];
+
+      if (removeIds.length > 0) {
+        await tx.placeImage.deleteMany({
+          where: { placeId: id, attachmentId: { in: removeIds } },
+        });
+
+        const orphaned = await tx.attachment.findMany({
+          where: { id: { in: removeIds }, placeImages: { none: {} } },
+          select: { id: true, storageKey: true },
+        });
+        if (orphaned.length > 0) {
+          await tx.attachment.deleteMany({
+            where: { id: { in: orphaned.map((item) => item.id) } },
+          });
+          keysToDelete.push(...orphaned.map((item) => item.storageKey));
+        }
+      }
+
+      if (addIds.length > 0) {
+        const owner = await tx.user.findUnique({
+          where: { id: existing.authorId },
+          select: {
+            customMaxAttachmentsPerPlace: true,
+            plan: {
+              select: { slug: true, maxAttachmentsPerPlace: true },
+            },
+          },
+        });
+        const plan =
+          owner?.plan ??
+          (await tx.plan.findFirst({
+            where: { isDefault: true, isActive: true },
+            select: { slug: true, maxAttachmentsPerPlace: true },
+          }));
+        const maxAttachments =
+          owner?.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 3);
+
+        const currentCount = await tx.placeImage.count({ where: { placeId: id } });
+        if (currentCount + addIds.length > maxAttachments) {
+          throw new ForbiddenException({
+            code: 'ATTACHMENT_LIMIT_REACHED',
+            message: `You can attach up to ${maxAttachments} images per place on your plan.`,
+            details: {
+              used: currentCount + addIds.length,
+              limit: maxAttachments,
+              plan: plan?.slug ?? 'free',
+            },
+          });
+        }
+
+        const validCount = await tx.attachment.count({
+          where: {
+            id: { in: addIds },
+            uploadedById: actor.id,
+            placeImages: { none: {} },
+          },
+        });
+        if (validCount !== addIds.length) {
+          throw new BadRequestException({
+            code: 'INVALID_ATTACHMENT',
+            message: 'One or more attachments are invalid, already attached, or not owned by you',
+          });
+        }
+
+        const maxSort = await tx.placeImage.aggregate({
+          where: { placeId: id },
+          _max: { sortOrder: true },
+        });
+        const startOrder = (maxSort._max.sortOrder ?? -1) + 1;
+
+        await tx.placeImage.createMany({
+          data: addIds.map((attachmentId, index) => ({
+            placeId: id,
+            attachmentId,
+            sortOrder: startOrder + index,
+          })),
+        });
+      }
+
+      const placeRow = await tx.place.update({
+        where: { id },
+        data: {
+          ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+          ...(dto.neighborhood !== undefined ? { neighborhood: dto.neighborhood.trim() } : {}),
+          ...(dto.notes !== undefined ? { notes: dto.notes.trim() } : {}),
+          ...(dto.lat !== undefined ? { lat: dto.lat } : {}),
+          ...(dto.lng !== undefined ? { lng: dto.lng } : {}),
+          ...(dto.visibility !== undefined ? { visibility: dto.visibility } : {}),
+          ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId } : {}),
+        },
+        select: this.buildPlaceSelect(actor.id),
+      });
+
+      return { updated: placeRow, orphanKeys: keysToDelete };
+    });
+
+    if (orphanKeys.length > 0) {
+      await Promise.allSettled(orphanKeys.map((key) => this.storage.delete(key)));
+    }
+
+    return this.serializePlace(updated, actor);
+  }
+
+  /** Reorders all attached images for a place (index 0 becomes cover). */
+  async reorderAttachments(
+    id: string,
+    dto: ReorderPlaceAttachmentsDto,
+    actor: AuthenticatedUser,
+  ): Promise<PlaceResponse> {
+    const existing = await this.prisma.place.findUnique({
       where: { id },
-      data: {
-        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.neighborhood !== undefined ? { neighborhood: dto.neighborhood.trim() } : {}),
-        ...(dto.notes !== undefined ? { notes: dto.notes.trim() } : {}),
-        ...(dto.lat !== undefined ? { lat: dto.lat } : {}),
-        ...(dto.lng !== undefined ? { lng: dto.lng } : {}),
-        ...(dto.visibility !== undefined ? { visibility: dto.visibility } : {}),
-        ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId } : {}),
-      },
-      select: this.buildPlaceSelect(actor.id),
+      select: { id: true, authorId: true, visibility: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException({
+        code: 'PLACE_NOT_FOUND',
+        message: 'Place not found',
+      });
+    }
+
+    this.policy.assertCanEdit(existing, actor);
+
+    const orderedIds = [...new Set(dto.attachmentIds)];
+    const currentImages = await this.prisma.placeImage.findMany({
+      where: { placeId: id },
+      select: { attachmentId: true },
+    });
+
+    const currentSet = new Set(currentImages.map((img) => img.attachmentId));
+    if (
+      orderedIds.length !== currentSet.size ||
+      orderedIds.some((attachmentId) => !currentSet.has(attachmentId))
+    ) {
+      throw new BadRequestException({
+        code: 'INVALID_ATTACHMENT',
+        message: 'Attachment order must include every image attached to this place',
+      });
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      for (const [index, attachmentId] of orderedIds.entries()) {
+        await tx.placeImage.update({
+          where: { placeId_attachmentId: { placeId: id, attachmentId } },
+          data: { sortOrder: index },
+        });
+      }
+
+      return tx.place.findUniqueOrThrow({
+        where: { id },
+        select: this.buildPlaceSelect(actor.id),
+      });
     });
 
     return this.serializePlace(updated, actor);
@@ -463,11 +700,20 @@ export class PlacesService {
     return { placeId: id, userId: targetUserId, revoked: true };
   }
 
-  /** Deletes a place pin after verifying delete permission via PlacePolicy. */
+  /** Deletes a place pin and cleans up any unreferenced attachment files from storage. */
   async deletePlace(id: string, actor: AuthenticatedUser): Promise<{ id: string }> {
     const existing = await this.prisma.place.findUnique({
       where: { id },
-      select: { id: true, authorId: true, visibility: true },
+      select: {
+        id: true,
+        authorId: true,
+        visibility: true,
+        images: {
+          select: {
+            attachmentId: true,
+          },
+        },
+      },
     });
 
     if (!existing) {
@@ -478,7 +724,32 @@ export class PlacesService {
     }
 
     this.policy.assertCanDelete(existing, actor);
-    await this.prisma.place.delete({ where: { id } });
+
+    const candidateIds = (existing.images ?? []).map((img) => img.attachmentId);
+    const orphanKeys = await this.prisma.$transaction(async (tx) => {
+      await tx.place.delete({ where: { id } });
+
+      if (candidateIds.length === 0) {
+        return [] as string[];
+      }
+
+      const orphaned = await tx.attachment.findMany({
+        where: { id: { in: candidateIds }, placeImages: { none: {} } },
+        select: { id: true, storageKey: true },
+      });
+
+      if (orphaned.length > 0) {
+        await tx.attachment.deleteMany({
+          where: { id: { in: orphaned.map((item) => item.id) } },
+        });
+      }
+
+      return orphaned.map((item) => item.storageKey);
+    });
+
+    if (orphanKeys.length > 0) {
+      await Promise.allSettled(orphanKeys.map((key) => this.storage.delete(key)));
+    }
 
     return { id };
   }
@@ -562,6 +833,14 @@ export class PlacesService {
         name: place.author.name,
         avatarUrl: place.author.avatarUrl,
       },
+      images: (place.images ?? []).map((img) => ({
+        attachmentId: img.attachment.id,
+        url: this.storage.getUrl(img.attachment.storageKey),
+        width: img.attachment.width,
+        height: img.attachment.height,
+        sortOrder: img.sortOrder,
+        altText: img.altText,
+      })),
       saved: Boolean(actor && place.saves && place.saves.length > 0),
       isOwner: Boolean(actor && actor.id === place.authorId),
       canEdit: this.policy.canEdit(place, actor),

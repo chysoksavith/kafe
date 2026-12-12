@@ -63,6 +63,16 @@ export type SavedPlace = Prisma.SavedPlaceModel
  */
 export type PlaceShare = Prisma.PlaceShareModel
 /**
+ * Model Attachment
+ * 
+ */
+export type Attachment = Prisma.AttachmentModel
+/**
+ * Model PlaceImage
+ * 
+ */
+export type PlaceImage = Prisma.PlaceImageModel
+/**
  * Model ErrorLog
  * 
  */

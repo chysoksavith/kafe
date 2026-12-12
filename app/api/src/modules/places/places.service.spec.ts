@@ -40,6 +40,7 @@ describe('PlacesService', () => {
     place: {
       findMany: vi.fn(),
       findUnique: vi.fn(),
+      findUniqueOrThrow: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
@@ -63,8 +64,27 @@ describe('PlacesService', () => {
       findMany: vi.fn(),
       deleteMany: vi.fn(),
     },
+    attachment: {
+      count: vi.fn(),
+      findMany: vi.fn(),
+      deleteMany: vi.fn(),
+    },
+    placeImage: {
+      count: vi.fn(),
+      findMany: vi.fn(),
+      createMany: vi.fn(),
+      deleteMany: vi.fn(),
+      update: vi.fn(),
+      aggregate: vi.fn(),
+    },
     $executeRaw: vi.fn(),
     $transaction: vi.fn(),
+  };
+
+  const storage = {
+    save: vi.fn(),
+    delete: vi.fn(),
+    getUrl: vi.fn((key: string) => `http://localhost:3001/uploads/${key}`),
   };
 
   const policy = new PlacePolicy();
@@ -77,10 +97,11 @@ describe('PlacesService', () => {
     );
     prisma.user.findUnique.mockResolvedValue({
       customMaxPlaces: null,
-      plan: { slug: 'free', name: 'Free', maxPlaces: 10 },
+      customMaxAttachmentsPerPlace: null,
+      plan: { slug: 'free', name: 'Free', maxPlaces: 10, maxAttachmentsPerPlace: 3 },
     });
     prisma.place.count.mockResolvedValue(0);
-    service = new PlacesService(prisma as never, policy);
+    service = new PlacesService(prisma as never, policy, storage);
   });
 
   it('lists places with bbox filtering and cursor pagination', async () => {
@@ -374,5 +395,65 @@ describe('PlacesService', () => {
     expect(prisma.placeShare.deleteMany).toHaveBeenCalledWith({
       where: { placeId: 'place-1', sharedWithId: 'user-2' },
     });
+  });
+
+  it('blocks attaching more images than maxAttachmentsPerPlace on create', async () => {
+    prisma.category.findFirst.mockResolvedValue({ id: 'cat-1' });
+
+    await expect(
+      service.createPlace(
+        {
+          name: 'Photo Spot',
+          categoryId: 'cat-1',
+          lat: 11.5,
+          lng: 104.9,
+          attachmentIds: ['a1', 'a2', 'a3', 'a4'],
+        },
+        mockActor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    expect(prisma.place.create).not.toHaveBeenCalled();
+  });
+
+  it('reorders place images and deletes orphaned attachment files on place delete', async () => {
+    prisma.place.findUnique.mockResolvedValue({
+      id: 'place-1',
+      authorId: 'user-1',
+      visibility: 'PUBLIC',
+      images: [{ attachmentId: 'a1' }],
+    });
+    prisma.placeImage.findMany.mockResolvedValue([
+      { attachmentId: 'a1' },
+      { attachmentId: 'a2' },
+    ]);
+    prisma.place.findUniqueOrThrow.mockResolvedValue(
+      makePlaceRecord({
+        id: 'place-1',
+        images: [
+          {
+            sortOrder: 0,
+            altText: null,
+            attachment: { id: 'a2', storageKey: 'places/a2.webp', width: 100, height: 100 },
+          },
+          {
+            sortOrder: 1,
+            altText: null,
+            attachment: { id: 'a1', storageKey: 'places/a1.webp', width: 100, height: 100 },
+          },
+        ],
+      }),
+    );
+
+    const reordered = await service.reorderAttachments(
+      'place-1',
+      { attachmentIds: ['a2', 'a1'] },
+      mockActor,
+    );
+    expect(reordered.images.map((i) => i.attachmentId)).toEqual(['a2', 'a1']);
+
+    prisma.attachment.findMany.mockResolvedValue([{ id: 'a1', storageKey: 'places/a1.webp' }]);
+    prisma.attachment.deleteMany.mockResolvedValue({ count: 1 });
+    await service.deletePlace('place-1', mockActor);
+    expect(storage.delete).toHaveBeenCalledWith('places/a1.webp');
   });
 });

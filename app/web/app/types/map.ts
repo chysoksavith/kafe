@@ -36,6 +36,15 @@ export interface PlaceAuthor {
   avatarUrl: string | null;
 }
 
+export interface PlaceImageItem {
+  attachmentId: string;
+  url: string;
+  width: number;
+  height: number;
+  sortOrder: number;
+  altText: string | null;
+}
+
 export interface Place {
   id: string;
   name: string;
@@ -46,6 +55,7 @@ export interface Place {
   categoryId: string;
   categorySlug: string;
   author: PlaceAuthor;
+  images: PlaceImageItem[];
   saved: boolean;
   isOwner: boolean;
   canEdit: boolean;
@@ -74,9 +84,14 @@ export interface CreatePlacePayload {
   lat: number;
   lng: number;
   visibility?: PlaceVisibility;
+  attachmentIds?: string[];
 }
 
-export type UpdatePlacePayload = Partial<CreatePlacePayload>;
+export interface UpdatePlacePayload extends Partial<Omit<CreatePlacePayload, 'attachmentIds'>> {
+  addAttachmentIds?: string[];
+  removeAttachmentIds?: string[];
+  orderedAttachmentIds?: string[];
+}
 
 export interface UserUsage {
   usedPlaces: number;

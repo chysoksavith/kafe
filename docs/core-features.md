@@ -59,11 +59,11 @@ Build in this exact order so every step works end-to-end before moving to the ne
 - [x] **Done when:** User A can share a `PRIVATE` pin with User B (who can then view it), and opening `/?spot=<id>` flies to the pin or shows a clean `404` message.
 
 #### Step 5 — Spot Image Attachments (`Attachment` + `PlaceImage`)
-- [ ] **Deps:** Approve & install `sharp` (and `@types/multer` if needed).
-- [ ] **DB:** Add `Attachment` + `PlaceImage` tables and run migration.
-- [ ] **API:** Create `StorageService` (local disk first), `AttachmentsModule` (`POST /attachments` with magic-byte check + `sharp` WebP/EXIF strip, `DELETE /attachments/:id`), `PATCH /places/:id/attachments/order`, `maxAttachmentsPerPlace` check, and 24h orphan cleanup.
-- [ ] **Web:** Add multi-image upload with progress, reorder (index `0` = cover), and photo gallery in `SpotDetailCard.vue`.
-- [ ] **Done when:** Uploaded photos are stripped of EXIF GPS, rendered on spot cards, reordered cleanly, and deleted from disk when removed or when the place is deleted.
+- [x] **Deps:** Approve & install `sharp` (and `@types/multer` if needed).
+- [x] **DB:** Add `Attachment` + `PlaceImage` tables and run migration.
+- [x] **API:** Create `StorageService` (local disk first), `AttachmentsModule` (`POST /attachments` with magic-byte check + `sharp` WebP/EXIF strip, `DELETE /attachments/:id`), `PATCH /places/:id/attachments/order`, `maxAttachmentsPerPlace` check, and 24h orphan cleanup.
+- [x] **Web:** Add multi-image upload with progress, reorder (index `0` = cover), and photo gallery in `SpotDetailCard.vue`.
+- [x] **Done when:** Uploaded photos are stripped of EXIF GPS, rendered on spot cards, reordered cleanly, and deleted from disk when removed or when the place is deleted.
 
 ---
 

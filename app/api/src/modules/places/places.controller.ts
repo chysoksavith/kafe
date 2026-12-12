@@ -19,6 +19,7 @@ import { sendSuccess } from '../../common/utils/api-response.js';
 import { ActivityLogsService } from '../activity-logs/activity-logs.service.js';
 import { CreatePlaceDto } from './dto/create-place.dto.js';
 import { ListPlacesQueryDto } from './dto/list-places-query.dto.js';
+import { ReorderPlaceAttachmentsDto } from './dto/reorder-place-attachments.dto.js';
 import { SharePlaceDto } from './dto/share-place.dto.js';
 import { UpdatePlaceDto } from './dto/update-place.dto.js';
 import { PlacesService } from './places.service.js';
@@ -81,6 +82,25 @@ export class PlacesController {
       summary: `Updated place ${place.name}`,
     });
     return sendSuccess(place, 'Place updated');
+  }
+
+  /** Reorders attached images for an existing place (index 0 becomes cover). */
+  @Patch(':id/attachments/order')
+  @UseGuards(JwtAuthGuard)
+  async reorderAttachments(
+    @Param('id') id: string,
+    @Body() dto: ReorderPlaceAttachmentsDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    const place = await this.placesService.reorderAttachments(id, dto, actor);
+    void this.activityLogsService.record({
+      userId: actor.id,
+      action: 'PLACE_ATTACHMENTS_REORDERED',
+      targetType: 'Place',
+      targetId: id,
+      summary: `Reordered images for place ${place.name}`,
+    });
+    return sendSuccess(place, 'Place images reordered');
   }
 
   /** Saves a place to the authenticated user's personal list. */

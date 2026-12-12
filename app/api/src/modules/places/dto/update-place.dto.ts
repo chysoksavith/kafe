@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsArray,
   IsEnum,
   IsNotEmpty,
   IsNumber,
@@ -50,4 +51,14 @@ export class UpdatePlaceDto {
   @IsOptional()
   @IsEnum(PlaceVisibility)
   visibility?: PlaceVisibility;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  addAttachmentIds?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  removeAttachmentIds?: string[];
 }

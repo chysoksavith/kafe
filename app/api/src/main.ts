@@ -1,6 +1,8 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
+import path from 'node:path';
 import { AppModule, ObserveInstrument } from './app.module.js';
 
 /** Sets standard HTTP security headers on every response. */
@@ -14,7 +16,7 @@ function securityHeaders(_req: Request, res: Response, next: NextFunction) {
 }
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     instrument: ObserveInstrument,
   });
   app.getHttpAdapter().getInstance().disable('x-powered-by');
@@ -35,6 +37,8 @@ async function bootstrap() {
       'X-RateLimit-Reset',
     ],
   });
+  const uploadDir = path.resolve(process.cwd(), process.env.UPLOAD_DIR ?? 'uploads');
+  app.useStaticAssets(uploadDir, { prefix: '/uploads' });
   await app.listen(process.env.PORT ?? 3001);
 }
 await bootstrap();

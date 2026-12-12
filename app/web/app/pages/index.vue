@@ -7,6 +7,7 @@ import type {
   MapStyleId,
   Place,
   SpotFilter,
+  UpdatePlacePayload,
 } from '~/types/map';
 
 const { t } = useI18n();
@@ -35,6 +36,7 @@ const {
 } = usePlaces();
 
 const { toggleSave } = useSavedPlaces(places);
+const { reorderPlaceImages } = useAttachments();
 const { usage, isPlaceLimitReached, fetchUsage, clearUsage } = useUsage();
 
 const { categories, loadCategories } = useCategories();
@@ -183,14 +185,26 @@ function handleClosePlaceModal() {
   pendingPinCoords.value = null;
 }
 
-/** Submits a new or edited place to the API. */
-async function handleSubmitPlace(payload: CreatePlacePayload) {
+/** Submits a new or edited place to the API, including image ordering. */
+async function handleSubmitPlace(payload: CreatePlacePayload | UpdatePlacePayload) {
   try {
     if (editingPlace.value) {
-      await updatePlace(editingPlace.value.id, payload);
+      const { orderedAttachmentIds, ...updateBody } = payload as UpdatePlacePayload;
+      let updated = await updatePlace(editingPlace.value.id, updateBody);
+
+      const currentOrder = updated.images.map((img) => img.attachmentId);
+      if (
+        orderedAttachmentIds &&
+        orderedAttachmentIds.length === currentOrder.length &&
+        orderedAttachmentIds.some((id, idx) => id !== currentOrder[idx])
+      ) {
+        updated = await reorderPlaceImages(updated.id, orderedAttachmentIds);
+        places.value = places.value.map((item) => (item.id === updated.id ? updated : item));
+      }
+
       toast.success(t('place.toast.updated'));
     } else {
-      const created = await createPlace(payload);
+      const created = await createPlace(payload as CreatePlacePayload);
       mapRef.value?.flyTo(created.coordinates, Math.max(mapZoom.value, 15));
       toast.success(t('place.toast.created'));
       void fetchUsage();
@@ -203,6 +217,14 @@ async function handleSubmitPlace(payload: CreatePlacePayload) {
       toast.warning(
         t('place.toast.limitReached', {
           limit: errorData.details?.limit ?? usage.value?.maxPlaces ?? 10,
+        }),
+      );
+      return;
+    }
+    if (errorData?.code === 'ATTACHMENT_LIMIT_REACHED') {
+      toast.warning(
+        t('place.images.limitReached', {
+          limit: errorData.details?.limit ?? usage.value?.maxAttachmentsPerPlace ?? 3,
         }),
       );
       return;
