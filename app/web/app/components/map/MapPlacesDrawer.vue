@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type { CafeSpot, CategoryItem, SpotFilter } from '~/types/map';
+import type { CategoryItem, Place } from '~/types/map';
 
 defineProps<{
   isOpen: boolean;
-  spots: CafeSpot[];
+  spots: Place[];
   categories: CategoryItem[];
   searchQuery: string;
-  activeFilter: SpotFilter;
   selectedCategorySlug: string | null;
   selectedSpotId: string | null;
 }>();
@@ -14,7 +13,6 @@ defineProps<{
 const emit = defineEmits<{
   close: [];
   'update:searchQuery': [value: string];
-  selectFilter: [filter: SpotFilter];
   selectCategory: [slug: string | null];
   selectSpot: [spotId: string];
 }>();
@@ -91,51 +89,11 @@ const { getCategoryLabel, getCategoryIconClass } = useCategories();
           />
         </div>
 
-        <!-- Filter Segmented Tabs -->
-        <div class="grid grid-cols-3 gap-1 rounded-xl bg-base-200/80 p-1">
-          <button
-            type="button"
-            class="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs transition cursor-pointer"
-            :class="
-              activeFilter === 'all'
-                ? 'bg-primary font-semibold text-primary-content shadow-xs'
-                : 'font-medium text-base-content/65 hover:bg-base-100/60 hover:text-base-content'
-            "
-            @click="emit('selectFilter', 'all')"
-          >
-            <i class="fa-regular fa-compass text-[11px]" />
-            <span>{{ t('map.allPlaces') }}</span>
-          </button>
-          <button
-            type="button"
-            class="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs transition cursor-pointer"
-            :class="
-              activeFilter === 'nearby'
-                ? 'bg-primary font-semibold text-primary-content shadow-xs'
-                : 'font-medium text-base-content/65 hover:bg-base-100/60 hover:text-base-content'
-            "
-            @click="emit('selectFilter', 'nearby')"
-          >
-            <i class="fa-solid fa-location-dot text-[11px]" />
-            <span>{{ t('map.nearby') }}</span>
-          </button>
-          <button
-            type="button"
-            class="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs transition cursor-pointer"
-            :class="
-              activeFilter === 'saved'
-                ? 'bg-primary font-semibold text-primary-content shadow-xs'
-                : 'font-medium text-base-content/65 hover:bg-base-100/60 hover:text-base-content'
-            "
-            @click="emit('selectFilter', 'saved')"
-          >
-            <i class="fa-regular fa-bookmark text-[11px]" />
-            <span>{{ t('common.saved') }}</span>
-          </button>
-        </div>
-
         <!-- Dynamic Category Filter Pills -->
-        <div v-if="categories.length > 0" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div
+          v-if="categories.length > 0"
+          class="scrollbar-thin flex items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-1.5"
+        >
           <button
             type="button"
             class="shrink-0 rounded-full border px-2.5 py-1 text-xs transition cursor-pointer"
@@ -181,7 +139,7 @@ const { getCategoryLabel, getCategoryIconClass } = useCategories();
       </div>
 
       <!-- Places List -->
-      <div class="flex-1 overflow-y-auto p-3">
+      <div class="scrollbar-thin flex-1 overflow-y-auto overscroll-y-contain p-3">
         <div
           v-if="spots.length === 0"
           class="flex h-full flex-col items-center justify-center gap-2 text-center text-base-content/50"

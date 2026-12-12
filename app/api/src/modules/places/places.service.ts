@@ -1,0 +1,319 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import type { AuthenticatedUser } from '../../common/types/auth.types.js';
+import type { PlaceVisibility, Prisma } from '../../generated/prisma/client.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import type { CreatePlaceDto } from './dto/create-place.dto.js';
+import type { ListPlacesQueryDto } from './dto/list-places-query.dto.js';
+import type { UpdatePlaceDto } from './dto/update-place.dto.js';
+import { PlacePolicy } from './place.policy.js';
+
+const PLACE_SELECT = {
+  id: true,
+  name: true,
+  neighborhood: true,
+  notes: true,
+  lat: true,
+  lng: true,
+  visibility: true,
+  categoryId: true,
+  authorId: true,
+  createdAt: true,
+  updatedAt: true,
+  category: {
+    select: {
+      id: true,
+      slug: true,
+    },
+  },
+  author: {
+    select: {
+      id: true,
+      name: true,
+      avatarUrl: true,
+    },
+  },
+} as const;
+
+type PlaceRecord = Prisma.PlaceGetPayload<{ select: typeof PLACE_SELECT }>;
+
+export interface PlaceResponse {
+  id: string;
+  name: string;
+  neighborhood: string;
+  notes: string;
+  coordinates: [number, number];
+  visibility: PlaceVisibility;
+  categoryId: string;
+  categorySlug: string;
+  author: {
+    id: string;
+    name: string;
+    avatarUrl: string | null;
+  };
+  saved: boolean;
+  isOwner: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ListPlacesResult {
+  items: PlaceResponse[];
+  nextCursor: string | null;
+}
+
+const DEFAULT_LIMIT = 50;
+
+@Injectable()
+export class PlacesService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly policy: PlacePolicy,
+  ) {}
+
+  /** Lists visible places filtered by viewport bbox, search, category, or nearby radius. */
+  async listPlaces(
+    query: ListPlacesQueryDto,
+    actor?: AuthenticatedUser,
+  ): Promise<ListPlacesResult> {
+    const limit = query.limit ?? DEFAULT_LIMIT;
+    const andFilters: Prisma.PlaceWhereInput[] = [];
+
+    if (actor) {
+      andFilters.push({
+        OR: [{ visibility: 'PUBLIC' }, { authorId: actor.id }],
+      });
+    } else {
+      andFilters.push({ visibility: 'PUBLIC' });
+    }
+
+    if (query.categorySlug) {
+      andFilters.push({ category: { slug: query.categorySlug } });
+    }
+
+    const search = query.search?.trim();
+    if (search) {
+      andFilters.push({
+        OR: [
+          { name: { contains: search, mode: 'insensitive' } },
+          { neighborhood: { contains: search, mode: 'insensitive' } },
+          { notes: { contains: search, mode: 'insensitive' } },
+        ],
+      });
+    }
+
+    if (query.bbox) {
+      const [minLng, minLat, maxLng, maxLat] = this.parseBbox(query.bbox);
+      andFilters.push({
+        lat: { gte: minLat, lte: maxLat },
+        lng: { gte: minLng, lte: maxLng },
+      });
+    }
+
+    if (query.filter === 'nearby') {
+      if (query.lat === undefined || query.lng === undefined || query.radiusKm === undefined) {
+        throw new BadRequestException({
+          code: 'INVALID_FILTER_COMBINATION',
+          message: 'Nearby filter requires lat, lng, and radiusKm',
+        });
+      }
+
+      const latDelta = query.radiusKm / 111;
+      const cosLat = Math.max(Math.cos((query.lat * Math.PI) / 180), 0.01);
+      const lngDelta = query.radiusKm / (111 * cosLat);
+      andFilters.push({
+        lat: { gte: Math.max(-90, query.lat - latDelta), lte: Math.min(90, query.lat + latDelta) },
+        lng: {
+          gte: Math.max(-180, query.lng - lngDelta),
+          lte: Math.min(180, query.lng + lngDelta),
+        },
+      });
+    }
+
+    const rows = await this.prisma.place.findMany({
+      where: { AND: andFilters },
+      select: PLACE_SELECT,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
+    });
+
+    const hasMore = rows.length > limit;
+    const sliced = hasMore ? rows.slice(0, limit) : rows;
+    const nextCursor = hasMore ? (sliced[sliced.length - 1]?.id ?? null) : null;
+
+    return {
+      items: sliced.map((place) => this.serializePlace(place, actor)),
+      nextCursor,
+    };
+  }
+
+  /** Fetches a single place by ID after verifying visibility via PlacePolicy. */
+  async getPlaceById(id: string, actor?: AuthenticatedUser): Promise<PlaceResponse> {
+    const place = await this.prisma.place.findUnique({
+      where: { id },
+      select: PLACE_SELECT,
+    });
+
+    if (!place) {
+      throw new NotFoundException({
+        code: 'PLACE_NOT_FOUND',
+        message: 'Place not found',
+      });
+    }
+
+    this.policy.assertCanView(place, actor);
+    return this.serializePlace(place, actor);
+  }
+
+  /** Creates a new place pin for the authenticated user. */
+  async createPlace(dto: CreatePlaceDto, actor: AuthenticatedUser): Promise<PlaceResponse> {
+    await this.assertValidCategory(dto.categoryId);
+
+    const place = await this.prisma.place.create({
+      data: {
+        name: dto.name.trim(),
+        neighborhood: dto.neighborhood?.trim() ?? '',
+        notes: dto.notes?.trim() ?? '',
+        lat: dto.lat,
+        lng: dto.lng,
+        visibility: dto.visibility ?? 'PUBLIC',
+        categoryId: dto.categoryId,
+        authorId: actor.id,
+      },
+      select: PLACE_SELECT,
+    });
+
+    return this.serializePlace(place, actor);
+  }
+
+  /** Updates an existing place pin after verifying edit permission via PlacePolicy. */
+  async updatePlace(
+    id: string,
+    dto: UpdatePlaceDto,
+    actor: AuthenticatedUser,
+  ): Promise<PlaceResponse> {
+    const existing = await this.prisma.place.findUnique({
+      where: { id },
+      select: { id: true, authorId: true, visibility: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException({
+        code: 'PLACE_NOT_FOUND',
+        message: 'Place not found',
+      });
+    }
+
+    this.policy.assertCanEdit(existing, actor);
+
+    if (dto.categoryId !== undefined) {
+      await this.assertValidCategory(dto.categoryId);
+    }
+
+    const updated = await this.prisma.place.update({
+      where: { id },
+      data: {
+        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.neighborhood !== undefined ? { neighborhood: dto.neighborhood.trim() } : {}),
+        ...(dto.notes !== undefined ? { notes: dto.notes.trim() } : {}),
+        ...(dto.lat !== undefined ? { lat: dto.lat } : {}),
+        ...(dto.lng !== undefined ? { lng: dto.lng } : {}),
+        ...(dto.visibility !== undefined ? { visibility: dto.visibility } : {}),
+        ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId } : {}),
+      },
+      select: PLACE_SELECT,
+    });
+
+    return this.serializePlace(updated, actor);
+  }
+
+  /** Deletes a place pin after verifying delete permission via PlacePolicy. */
+  async deletePlace(id: string, actor: AuthenticatedUser): Promise<{ id: string }> {
+    const existing = await this.prisma.place.findUnique({
+      where: { id },
+      select: { id: true, authorId: true, visibility: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException({
+        code: 'PLACE_NOT_FOUND',
+        message: 'Place not found',
+      });
+    }
+
+    this.policy.assertCanDelete(existing, actor);
+    await this.prisma.place.delete({ where: { id } });
+
+    return { id };
+  }
+
+  /** Validates that the referenced category exists and is active. */
+  private async assertValidCategory(categoryId: string): Promise<void> {
+    const category = await this.prisma.category.findFirst({
+      where: { id: categoryId, isActive: true },
+      select: { id: true },
+    });
+
+    if (!category) {
+      throw new BadRequestException({
+        code: 'INVALID_CATEGORY',
+        message: 'Selected category does not exist or is inactive',
+      });
+    }
+  }
+
+  /** Parses and validates a minLng,minLat,maxLng,maxLat bounding box string. */
+  private parseBbox(bbox: string): [number, number, number, number] {
+    const parts = bbox.split(',').map((part) => Number(part.trim()));
+    if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
+      throw new BadRequestException({
+        code: 'INVALID_BBOX',
+        message: 'bbox must be four comma-separated numbers: minLng,minLat,maxLng,maxLat',
+      });
+    }
+
+    const [minLng, minLat, maxLng, maxLat] = parts as [number, number, number, number];
+    if (
+      minLng < -180 ||
+      maxLng > 180 ||
+      minLat < -90 ||
+      maxLat > 90 ||
+      minLng > maxLng ||
+      minLat > maxLat
+    ) {
+      throw new BadRequestException({
+        code: 'INVALID_BBOX',
+        message: 'bbox coordinates are out of range',
+      });
+    }
+
+    return [minLng, minLat, maxLng, maxLat];
+  }
+
+  /** Serializes a Prisma Place record to the public API response without leaking author email. */
+  private serializePlace(place: PlaceRecord, actor?: AuthenticatedUser): PlaceResponse {
+    return {
+      id: place.id,
+      name: place.name,
+      neighborhood: place.neighborhood,
+      notes: place.notes,
+      coordinates: [place.lng, place.lat],
+      visibility: place.visibility,
+      categoryId: place.categoryId,
+      categorySlug: place.category.slug,
+      author: {
+        id: place.author.id,
+        name: place.author.name,
+        avatarUrl: place.author.avatarUrl,
+      },
+      saved: false,
+      isOwner: Boolean(actor && actor.id === place.authorId),
+      canEdit: this.policy.canEdit(place, actor),
+      canDelete: this.policy.canDelete(place, actor),
+      createdAt: place.createdAt.toISOString(),
+      updatedAt: place.updatedAt.toISOString(),
+    };
+  }
+}

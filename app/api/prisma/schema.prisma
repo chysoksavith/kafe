@@ -22,6 +22,7 @@ model User {
   role   Role   @relation(fields: [roleId], references: [id])
 
   activityLogs ActivityLog[]
+  places       Place[]
 
   @@index([roleId])
 }
@@ -73,7 +74,36 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  places Place[]
+
   @@index([isActive, sortOrder])
+}
+
+enum PlaceVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+model Place {
+  id           String          @id @default(cuid())
+  name         String
+  neighborhood String          @default("")
+  notes        String          @default("")
+  lat          Float
+  lng          Float
+  visibility   PlaceVisibility @default(PUBLIC)
+  categoryId   String
+  authorId     String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  author   User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([categoryId])
+  @@index([visibility, createdAt])
+  @@index([lat, lng])
 }
 
 model ErrorLog {

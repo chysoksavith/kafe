@@ -43,6 +43,11 @@ export type RolePermission = Prisma.RolePermissionModel
  */
 export type Category = Prisma.CategoryModel
 /**
+ * Model Place
+ * 
+ */
+export type Place = Prisma.PlaceModel
+/**
  * Model ErrorLog
  * 
  */

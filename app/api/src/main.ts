@@ -18,6 +18,7 @@ async function bootstrap() {
     instrument: ObserveInstrument,
   });
   app.getHttpAdapter().getInstance().disable('x-powered-by');
+  app.setGlobalPrefix('api/v1');
   app.use(securityHeaders);
   app.useGlobalPipes(
     new ValidationPipe({

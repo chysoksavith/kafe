@@ -7,7 +7,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3001",
+      "value": "http://localhost:3001/api/v1",
       "type": "string"
     },
     {
@@ -778,6 +778,106 @@
               "raw": "{{baseUrl}}/activity-logs",
               "host": ["{{baseUrl}}"],
               "path": ["activity-logs"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Places",
+      "description": "Map place pins CRUD with viewport bbox filtering and PlacePolicy authorization.",
+      "item": [
+        {
+          "name": "List Places",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/places?limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["places"],
+              "query": [
+                { "key": "limit", "value": "50" },
+                { "key": "bbox", "value": "104.8,11.5,105.0,11.6", "disabled": true },
+                { "key": "search", "value": "coffee", "disabled": true },
+                { "key": "categorySlug", "value": "cafe", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Place by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/places/{{placeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["places", "{{placeId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Place",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Brown Coffee BKK1\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"neighborhood\": \"BKK1\",\n  \"notes\": \"Quiet workspace with good espresso\",\n  \"lat\": 11.5564,\n  \"lng\": 104.9282,\n  \"visibility\": \"PUBLIC\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/places",
+              "host": ["{{baseUrl}}"],
+              "path": ["places"]
+            }
+          }
+        },
+        {
+          "name": "Update Place",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Brown Coffee Roastery\",\n  \"visibility\": \"PRIVATE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/places/{{placeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["places", "{{placeId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Place",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/places/{{placeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["places", "{{placeId}}"]
             }
           }
         }

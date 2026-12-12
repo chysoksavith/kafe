@@ -4,15 +4,18 @@ import type { SpotFilter } from '~/types/map';
 defineProps<{
   activeFilter: SpotFilter;
   isPanelOpen: boolean;
+  isDropPinMode: boolean;
   savedCount: number;
 }>();
 
 const emit = defineEmits<{
   togglePanel: [];
+  toggleDropPin: [];
   selectFilter: [filter: SpotFilter];
 }>();
 
 const { t, locale, toggleLocale } = useI18n();
+const { activeTooltip, showTooltip, hideTooltip } = useSidebarTooltip();
 </script>
 
 <template>
@@ -23,8 +26,11 @@ const { t, locale, toggleLocale } = useI18n();
     <NuxtLink
       to="/"
       class="flex h-10 w-10 items-center justify-center rounded-xl bg-base-200/70 p-1.5 transition hover:bg-base-200"
-      :title="t('brand.name')"
       :aria-label="t('brand.name')"
+      @mouseenter="showTooltip($event, t('brand.name'))"
+      @mouseleave="hideTooltip"
+      @focus="showTooltip($event, t('brand.name'))"
+      @blur="hideTooltip"
     >
       <img src="/images/favicon.ico" :alt="t('brand.name')" class="h-full w-full rounded-lg object-contain" />
     </NuxtLink>
@@ -33,9 +39,12 @@ const { t, locale, toggleLocale } = useI18n();
     <button
       type="button"
       class="mt-2 flex h-8 w-8 items-center justify-center rounded-lg text-base-content/60 transition hover:bg-base-200 hover:text-base-content cursor-pointer"
-      :title="isPanelOpen ? t('map.collapsePanel') : t('map.openPanel')"
       :aria-label="isPanelOpen ? t('map.collapsePanel') : t('map.openPanel')"
-      @click="emit('togglePanel')"
+      @click="emit('togglePanel'); hideTooltip()"
+      @mouseenter="showTooltip($event, isPanelOpen ? t('map.collapsePanel') : t('map.openPanel'))"
+      @mouseleave="hideTooltip"
+      @focus="showTooltip($event, isPanelOpen ? t('map.collapsePanel') : t('map.openPanel'))"
+      @blur="hideTooltip"
     >
       <i
         class="fa-solid text-xs transition-transform duration-200"
@@ -55,9 +64,12 @@ const { t, locale, toggleLocale } = useI18n();
             ? 'bg-primary text-primary-content shadow-xs'
             : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
         "
-        :title="t('map.explore')"
         :aria-label="t('map.explore')"
         @click="emit('selectFilter', 'all')"
+        @mouseenter="showTooltip($event, t('map.explore'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('map.explore'))"
+        @blur="hideTooltip"
       >
         <i class="fa-regular fa-compass text-base" />
       </button>
@@ -70,9 +82,12 @@ const { t, locale, toggleLocale } = useI18n();
             ? 'bg-primary text-primary-content shadow-xs'
             : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
         "
-        :title="t('map.searchAria')"
         :aria-label="t('map.searchAria')"
         @click="emit('togglePanel')"
+        @mouseenter="showTooltip($event, t('map.searchAria'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('map.searchAria'))"
+        @blur="hideTooltip"
       >
         <i class="fa-solid fa-magnifying-glass text-sm" />
       </button>
@@ -85,9 +100,12 @@ const { t, locale, toggleLocale } = useI18n();
             ? 'bg-primary text-primary-content shadow-xs'
             : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
         "
-        :title="t('map.nearby')"
         :aria-label="t('map.nearby')"
         @click="emit('selectFilter', 'nearby')"
+        @mouseenter="showTooltip($event, t('map.nearby'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('map.nearby'))"
+        @blur="hideTooltip"
       >
         <i class="fa-solid fa-location-dot text-sm" />
       </button>
@@ -100,9 +118,12 @@ const { t, locale, toggleLocale } = useI18n();
             ? 'bg-primary text-primary-content shadow-xs'
             : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
         "
-        :title="t('common.saved')"
         :aria-label="t('common.saved')"
         @click="emit('selectFilter', 'saved')"
+        @mouseenter="showTooltip($event, t('common.saved'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('common.saved'))"
+        @blur="hideTooltip"
       >
         <i class="fa-regular fa-bookmark text-sm" />
         <span
@@ -112,6 +133,26 @@ const { t, locale, toggleLocale } = useI18n();
           {{ savedCount }}
         </span>
       </button>
+
+      <div class="my-1 h-px w-6 bg-base-300/70" />
+
+      <button
+        type="button"
+        class="flex h-10 w-10 items-center justify-center rounded-xl transition cursor-pointer"
+        :class="
+          isDropPinMode
+            ? 'bg-primary text-primary-content shadow-xs ring-2 ring-primary/30'
+            : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
+        "
+        :aria-label="t('place.add')"
+        @click="emit('toggleDropPin'); hideTooltip()"
+        @mouseenter="showTooltip($event, t('place.add'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('place.add'))"
+        @blur="hideTooltip"
+      >
+        <i class="fa-solid fa-plus text-sm" />
+      </button>
     </nav>
 
     <!-- Bottom Utilities: Language + Account -->
@@ -119,14 +160,19 @@ const { t, locale, toggleLocale } = useI18n();
       <button
         type="button"
         class="flex h-9 w-10 items-center justify-center rounded-xl border border-base-300/80 bg-base-200/60 text-[11px] font-bold text-base-content/80 transition hover:border-primary/40 hover:text-primary cursor-pointer"
-        :title="t('common.language')"
         :aria-label="t('common.language')"
         @click="toggleLocale"
+        @mouseenter="showTooltip($event, t('common.language'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('common.language'))"
+        @blur="hideTooltip"
       >
         {{ locale === 'en' ? 'EN' : 'ខ្មែរ' }}
       </button>
 
-      <AuthUserMenu placement="sidebar" />
+      <AuthUserMenu placement="sidebar" :show-tooltip="showTooltip" :hide-tooltip="hideTooltip" />
     </div>
+
+    <UiSidebarTooltip :tooltip="activeTooltip" />
   </aside>
 </template>

@@ -22,6 +22,7 @@ Coordination layer and single source of truth for all AI agents working across `
    - **ESM (`nodenext`)**: Relative TS imports in `app/api/src/` MUST end in `.js`.
    - **Prisma 7**: Generated client lives in `app/api/src/generated/prisma/` via `@prisma/adapter-pg`; inject `PrismaService` from `app/api/src/prisma/`.
    - **Thin Controllers**: `Controller` (DTO validation) → `Service` (business logic + Prisma).
+   - **Public User Auth vs Admin RBAC**: Public user-facing endpoints (e.g. creating/managing their own places, saves, shares, attachments, profile) require **JWT authentication (`JwtAuthGuard`) + ownership/policy checks only**—do NOT require RBAC `@RequirePermissions(...)` or role checks. Reserve `PermissionsGuard` / `@RequirePermissions(...)` strictly for **admin/moderator** endpoints.
 2. **Web (`app/web/`)**:
    - **MapLibre v6 Worker**: Always keep `setWorkerUrl(workerUrl)` with `?worker&url` in `app/web/app/components/map/MapView.vue`.
    - **Light Mode UI**: Keep `data-theme="light"` in `app/web/nuxt.config.ts` and `themes: light --default;` in `app/web/app/assets/css/main.css`.

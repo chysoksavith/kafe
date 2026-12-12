@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import type { CafeSpot } from '~/types/map'
+import type { Place } from '~/types/map';
 
-const { t } = useI18n()
+const { t } = useI18n();
 
 defineProps<{
-  spot: CafeSpot
-}>()
+  spot: Place;
+}>();
 
 const emit = defineEmits<{
-  close: []
-  toggleSave: [spotId: string]
-  focusSpot: [spot: CafeSpot]
-  removeSpot: [spotId: string]
-}>()
+  close: [];
+  toggleSave: [spotId: string];
+  focusSpot: [spot: Place];
+  editSpot: [spot: Place];
+  removeSpot: [spotId: string];
+}>();
 </script>
 
 <template>
@@ -21,65 +22,96 @@ const emit = defineEmits<{
   >
     <div class="flex items-start justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <i :class="spot.isCustom ? 'fa-solid fa-location-dot' : 'fa-solid fa-mug-hot'" class="text-sm" />
+        <span
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+        >
+          <i
+            :class="spot.visibility === 'PRIVATE' ? 'fa-solid fa-lock' : 'fa-solid fa-location-dot'"
+            class="text-sm"
+          />
         </span>
         <div>
-          <h2 class="text-sm font-bold leading-snug text-base-content">{{ spot.name }}</h2>
-          <p class="text-xs text-base-content/60">{{ spot.neighborhood }}</p>
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-sm font-bold leading-snug text-base-content">{{ spot.name }}</h2>
+            <span
+              v-if="spot.visibility === 'PRIVATE'"
+              class="badge badge-xs border-base-300 bg-base-200 text-[10px] font-semibold text-base-content/70"
+            >
+              {{ t('place.privateBadge') }}
+            </span>
+          </div>
+          <p v-if="spot.neighborhood" class="text-xs text-base-content/60">
+            {{ spot.neighborhood }}
+          </p>
         </div>
       </div>
 
-      <button
-        type="button"
-        class="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-base-content"
+      <UiButton
+        variant="ghost"
+        size="xs"
+        circle
+        icon="fa-solid fa-xmark text-xs"
+        class="text-base-content/50 hover:text-base-content"
         :aria-label="t('map.closeSpotDetails')"
         @click="emit('close')"
-      >
-        <i class="fa-solid fa-xmark text-xs" />
-      </button>
+      />
     </div>
 
-    <p class="mt-3 text-xs leading-relaxed text-base-content/80">
+    <p v-if="spot.notes" class="mt-3 text-xs leading-relaxed text-base-content/80">
       {{ spot.notes }}
     </p>
 
-    <div class="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium tabular-nums text-base-content/50">
-      <i class="fa-solid fa-map-pin text-[10px]" />
-      <span>{{ spot.coordinates[1].toFixed(5) }}, {{ spot.coordinates[0].toFixed(5) }}</span>
+    <div
+      class="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-medium text-base-content/50"
+    >
+      <span class="flex items-center gap-1.5 tabular-nums">
+        <i class="fa-solid fa-map-pin text-[10px]" />
+        {{ spot.coordinates[1].toFixed(5) }}, {{ spot.coordinates[0].toFixed(5) }}
+      </span>
+      <span class="truncate">{{ spot.author.name }}</span>
     </div>
 
     <div class="mt-3.5 flex items-center justify-between gap-2 border-t border-base-300/60 pt-3">
-      <div class="flex items-center gap-1.5">
-        <button
-          type="button"
-          class="btn btn-xs gap-1.5 rounded-lg"
-          :class="spot.saved ? 'bg-primary/10 text-primary border-primary/20' : 'btn-ghost text-base-content/70'"
+      <div class="flex items-center gap-1">
+        <UiButton
+          variant="ghost"
+          size="xs"
+          :icon="spot.saved ? 'fa-solid fa-bookmark text-[11px]' : 'fa-regular fa-bookmark text-[11px]'"
+          :class="spot.saved ? 'bg-primary/10 text-primary' : 'text-base-content/70'"
           @click="emit('toggleSave', spot.id)"
         >
-          <i :class="spot.saved ? 'fa-solid fa-bookmark' : 'fa-regular fa-bookmark'" class="text-[11px]" />
           {{ spot.saved ? t('common.saved') : t('common.save') }}
-        </button>
+        </UiButton>
 
-        <button
-          v-if="spot.isCustom"
-          type="button"
-          class="btn btn-ghost btn-xs gap-1 rounded-lg text-error/80 hover:bg-error/10 hover:text-error"
+        <UiButton
+          v-if="spot.canEdit"
+          variant="ghost"
+          size="xs"
+          icon="fa-regular fa-pen-to-square text-[11px]"
+          class="text-base-content/70"
+          :aria-label="t('common.edit')"
+          @click="emit('editSpot', spot)"
+        />
+
+        <UiButton
+          v-if="spot.canDelete"
+          variant="ghost"
+          size="xs"
+          icon="fa-regular fa-trash-can text-[11px]"
+          class="text-error/80 hover:bg-error/10 hover:text-error"
+          :aria-label="t('common.delete')"
           @click="emit('removeSpot', spot.id)"
-        >
-          <i class="fa-regular fa-trash-can text-[11px]" />
-          {{ t('common.remove') }}
-        </button>
+        />
       </div>
 
-      <button
-        type="button"
-        class="btn btn-primary btn-xs gap-1.5 rounded-lg"
+      <UiButton
+        variant="primary"
+        size="xs"
+        icon="fa-solid fa-location-arrow text-[10px]"
         @click="emit('focusSpot', spot)"
       >
-        <i class="fa-solid fa-location-arrow text-[10px]" />
         {{ t('map.center') }}
-      </button>
+      </UiButton>
     </div>
   </div>
 </template>

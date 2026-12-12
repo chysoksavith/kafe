@@ -2,6 +2,8 @@
 const props = withDefaults(
   defineProps<{
     placement?: 'header' | 'sidebar';
+    showTooltip?: (event: Event, label: string) => void;
+    hideTooltip?: () => void;
   }>(),
   {
     placement: 'header',
@@ -50,6 +52,11 @@ async function handleLogout() {
       tabindex="0"
       :aria-label="t('auth.accountMenu')"
       class="btn btn-ghost btn-circle avatar placeholder h-9 w-9 min-h-0 border border-base-300/80"
+      @click="props.hideTooltip?.()"
+      @mouseenter="props.placement === 'sidebar' && props.showTooltip?.($event, t('auth.accountMenu'))"
+      @mouseleave="props.hideTooltip?.()"
+      @focus="props.placement === 'sidebar' && props.showTooltip?.($event, t('auth.accountMenu'))"
+      @blur="props.hideTooltip?.()"
     >
       <div v-if="user.avatarUrl" class="w-8 rounded-full">
         <img :src="user.avatarUrl" :alt="user.name" />
@@ -119,8 +126,11 @@ async function handleLogout() {
     circle
     icon="fa-solid fa-right-to-bracket text-sm"
     class="h-10 w-10 text-base-content/75 hover:bg-base-200 hover:text-primary"
-    :title="t('auth.signIn')"
     :aria-label="t('auth.signIn')"
+    @mouseenter="props.showTooltip?.($event, t('auth.signIn'))"
+    @mouseleave="props.hideTooltip?.()"
+    @focus="props.showTooltip?.($event, t('auth.signIn'))"
+    @blur="props.hideTooltip?.()"
   />
   <UiButton v-else to="/login" variant="ghost" size="sm" class="h-9 rounded-xl">
     {{ t('auth.signIn') }}

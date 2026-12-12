@@ -1,24 +1,40 @@
 <script setup lang="ts">
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, MAP_STYLE_OPTIONS } from '~/constants/mapStyles';
-import type { CafeSpot, LngLatTuple, MapStyleId, SpotFilter } from '~/types/map';
+import type {
+  CreatePlacePayload,
+  LngLatTuple,
+  MapBbox,
+  MapStyleId,
+  Place,
+  SpotFilter,
+} from '~/types/map';
 
 const { t } = useI18n();
+const { user } = useAuth();
+const toast = useToast();
 
 const {
-  spots,
-  filteredSpots,
+  places,
+  filteredPlaces,
   searchQuery,
   activeFilter,
   selectedCategorySlug,
-  selectedSpotId,
-  selectedSpot,
+  selectedPlaceId,
+  selectedPlace,
   userLocation,
-} = useMapSpots();
+  viewportBbox,
+  isSubmitting,
+  loadPlaces,
+  scheduleReload,
+  createPlace,
+  updatePlace,
+  deletePlace,
+} = usePlaces();
 
 const { categories, loadCategories } = useCategories();
 
 onMounted(() => {
-  loadCategories();
+  void loadCategories();
 });
 
 const activeStyleId = ref<MapStyleId>('positron');
@@ -27,8 +43,12 @@ const mapBearing = ref(0);
 const isLocating = ref(false);
 const locationError = ref<string | null>(null);
 const isPanelOpen = ref(false);
+const isDropPinMode = ref(false);
+const isPlaceModalOpen = ref(false);
+const pendingPinCoords = ref<LngLatTuple | null>(null);
+const editingPlace = ref<Place | null>(null);
 
-const savedCount = computed(() => spots.value.filter((spot) => spot.saved).length);
+const savedCount = computed(() => places.value.filter((spot) => spot.saved).length);
 
 const mapRef = ref<{
   zoomIn: () => void;
@@ -37,10 +57,83 @@ const mapRef = ref<{
   flyTo: (center?: LngLatTuple, zoom?: number) => void;
 } | null>(null);
 
-/** Centers the map on the selected spot and closes the drawer on small screens. */
+watch(searchQuery, () => {
+  scheduleReload(300);
+});
+
+watch(selectedCategorySlug, () => {
+  void loadPlaces();
+});
+
+watch(activeFilter, () => {
+  if (activeFilter.value !== 'saved') {
+    void loadPlaces();
+  }
+});
+
+/** Updates the viewport bounding box and triggers a debounced places fetch. */
+function handleBoundsChange(bbox: MapBbox) {
+  viewportBbox.value = bbox;
+  scheduleReload(250);
+}
+
+/** Toggles drop-pin mode for authenticated users. */
+function handleToggleDropPin() {
+  if (!user.value) {
+    toast.warning(t('place.signInToPin'));
+    void navigateTo('/login');
+    return;
+  }
+
+  isDropPinMode.value = !isDropPinMode.value;
+  if (isDropPinMode.value) {
+    selectedPlaceId.value = null;
+  }
+}
+
+/** Opens the Add Place modal with the coordinates clicked on the map. */
+function handleDropPin(coords: LngLatTuple) {
+  isDropPinMode.value = false;
+  editingPlace.value = null;
+  pendingPinCoords.value = coords;
+  isPlaceModalOpen.value = true;
+}
+
+/** Opens the Edit Place modal pre-filled with the selected place. */
+function handleOpenEdit(place: Place) {
+  editingPlace.value = place;
+  pendingPinCoords.value = place.coordinates;
+  isPlaceModalOpen.value = true;
+}
+
+/** Closes the Add/Edit Place modal and clears draft state. */
+function handleClosePlaceModal() {
+  isPlaceModalOpen.value = false;
+  editingPlace.value = null;
+  pendingPinCoords.value = null;
+}
+
+/** Submits a new or edited place to the API. */
+async function handleSubmitPlace(payload: CreatePlacePayload) {
+  try {
+    if (editingPlace.value) {
+      await updatePlace(editingPlace.value.id, payload);
+      toast.success(t('place.toast.updated'));
+    } else {
+      const created = await createPlace(payload);
+      mapRef.value?.flyTo(created.coordinates, Math.max(mapZoom.value, 15));
+      toast.success(t('place.toast.created'));
+    }
+    handleClosePlaceModal();
+  } catch {
+    toast.error(t('place.toast.saveFailed'));
+  }
+}
+
+/** Centers the map on the selected place and closes the drawer on small screens. */
 function handleSelectSpot(spotId: string) {
-  selectedSpotId.value = spotId;
-  const target = filteredSpots.value.find((s) => s.id === spotId);
+  selectedPlaceId.value = spotId;
+  const target = filteredPlaces.value.find((s) => s.id === spotId);
   if (target) {
     mapRef.value?.flyTo(target.coordinates, Math.max(mapZoom.value, 15));
   }
@@ -49,24 +142,26 @@ function handleSelectSpot(spotId: string) {
   }
 }
 
-/** Flies the map to a specific spot from the detail card. */
-function handleFocusSpot(spot: CafeSpot) {
+/** Flies the map to a specific place from the detail card. */
+function handleFocusSpot(spot: Place) {
   mapRef.value?.flyTo(spot.coordinates, Math.max(mapZoom.value, 16));
 }
 
-/** Toggles the saved state of a spot. */
+/** Toggles the local saved state of a spot (persisted in Step 2). */
 function handleToggleSave(spotId: string) {
-  const target = spots.value.find((s) => s.id === spotId);
+  const target = places.value.find((s) => s.id === spotId);
   if (target) {
     target.saved = !target.saved;
   }
 }
 
-/** Removes a custom spot from the list. */
-function handleRemoveSpot(spotId: string) {
-  spots.value = spots.value.filter((s) => s.id !== spotId);
-  if (selectedSpotId.value === spotId) {
-    selectedSpotId.value = null;
+/** Deletes a place via the API. */
+async function handleRemoveSpot(spotId: string) {
+  try {
+    await deletePlace(spotId);
+    toast.success(t('place.toast.deleted'));
+  } catch {
+    toast.error(t('place.toast.deleteFailed'));
   }
 }
 
@@ -95,6 +190,9 @@ function handleLocateMe() {
       userLocation.value = coords;
       mapRef.value?.flyTo(coords, 15);
       isLocating.value = false;
+      if (activeFilter.value === 'nearby') {
+        void loadPlaces();
+      }
     },
     () => {
       locationError.value = t('map.geolocationError');
@@ -106,7 +204,7 @@ function handleLocateMe() {
 
 /** Resets the map camera back to the default center and zoom. */
 function handleResetView() {
-  selectedSpotId.value = null;
+  selectedPlaceId.value = null;
   mapRef.value?.flyTo(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
 }
 </script>
@@ -117,8 +215,10 @@ function handleResetView() {
     <MapSidebarRail
       :active-filter="activeFilter"
       :is-panel-open="isPanelOpen"
+      :is-drop-pin-mode="isDropPinMode"
       :saved-count="savedCount"
       @toggle-panel="isPanelOpen = !isPanelOpen"
+      @toggle-drop-pin="handleToggleDropPin"
       @select-filter="selectFilter"
     />
 
@@ -127,15 +227,13 @@ function handleResetView() {
       <!-- Collapsible Places & Search Drawer (overlay inside main so MapLibre never resizes) -->
       <MapPlacesDrawer
         :is-open="isPanelOpen"
-        :spots="filteredSpots"
+        :spots="filteredPlaces"
         :categories="categories"
         :search-query="searchQuery"
-        :active-filter="activeFilter"
         :selected-category-slug="selectedCategorySlug"
-        :selected-spot-id="selectedSpotId"
+        :selected-spot-id="selectedPlaceId"
         @close="isPanelOpen = false"
         @update:search-query="searchQuery = $event"
-        @select-filter="selectFilter"
         @select-category="selectedCategorySlug = $event"
         @select-spot="handleSelectSpot"
       />
@@ -143,14 +241,16 @@ function handleResetView() {
       <ClientOnly>
         <MapView
           ref="mapRef"
-          :spots="filteredSpots"
-          :selected-spot-id="selectedSpotId"
+          :spots="filteredPlaces"
+          :selected-spot-id="selectedPlaceId"
           :style-id="activeStyleId"
-          :is-drop-pin-mode="false"
+          :is-drop-pin-mode="isDropPinMode"
           :user-location="userLocation"
           @select-spot="handleSelectSpot"
+          @drop-pin="handleDropPin"
           @update:zoom="mapZoom = $event"
           @update:bearing="mapBearing = $event"
+          @update:bounds="handleBoundsChange"
         />
         <template #fallback>
           <div class="flex h-full w-full items-center justify-center bg-base-100">
@@ -162,9 +262,21 @@ function handleResetView() {
         </template>
       </ClientOnly>
 
+      <!-- Drop Pin Mode Banner -->
+      <div
+        v-if="isDropPinMode"
+        class="pointer-events-auto absolute top-4 left-1/2 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-primary/30 bg-base-100/95 px-4 py-1.5 text-xs font-semibold text-primary shadow-md backdrop-blur-md"
+      >
+        <i class="fa-solid fa-location-dot shrink-0" />
+        <span class="truncate">{{ t('place.dropPinPrompt') }}</span>
+        <UiButton variant="ghost" size="xs" @click="isDropPinMode = false">
+          {{ t('common.cancel') }}
+        </UiButton>
+      </div>
+
       <!-- Location Error Notice -->
       <div
-        v-if="locationError"
+        v-else-if="locationError"
         class="pointer-events-auto absolute top-4 left-1/2 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-error/30 bg-base-100/95 px-4 py-1.5 text-xs font-medium text-error shadow-md"
       >
         <i class="fa-solid fa-circle-exclamation shrink-0" />
@@ -190,15 +302,16 @@ function handleResetView() {
         leave-to-class="translate-y-2 opacity-0 scale-95"
       >
         <div
-          v-if="selectedSpot"
+          v-if="selectedPlace"
           class="pointer-events-none absolute top-4 left-4 right-4 z-10 flex justify-center transition-transform duration-250 ease-out sm:right-auto sm:justify-start"
           :class="isPanelOpen ? 'sm:translate-x-80 md:translate-x-92' : 'translate-x-0'"
         >
           <MapSpotDetailCard
-            :spot="selectedSpot"
-            @close="selectedSpotId = null"
+            :spot="selectedPlace"
+            @close="selectedPlaceId = null"
             @toggle-save="handleToggleSave"
             @focus-spot="handleFocusSpot"
+            @edit-spot="handleOpenEdit"
             @remove-spot="handleRemoveSpot"
           />
         </div>
@@ -229,6 +342,17 @@ function handleResetView() {
           @reset-view="handleResetView"
         />
       </div>
+
+      <!-- Add / Edit Place Modal -->
+      <MapPlaceFormModal
+        :is-open="isPlaceModalOpen"
+        :coordinates="pendingPinCoords"
+        :categories="categories"
+        :initial-place="editingPlace"
+        :is-submitting="isSubmitting"
+        @close="handleClosePlaceModal"
+        @submit="handleSubmitPlace"
+      />
     </main>
   </div>
 </template>

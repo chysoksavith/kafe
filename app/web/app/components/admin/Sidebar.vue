@@ -30,41 +30,19 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const activeTooltip = ref<{ label: string; top: number; left: number } | null>(null);
+const { activeTooltip, showTooltip, hideTooltip } = useSidebarTooltip(() => props.collapsed);
 
 /** Toggles the desktop sidebar collapsed state. */
 function toggleCollapse() {
-  activeTooltip.value = null;
+  hideTooltip();
   emit('update:collapsed', !props.collapsed);
-}
-
-/** Positions a fixed tooltip next to a hovered item when collapsed. */
-function showTooltip(event: Event, label: string) {
-  if (!props.collapsed) {
-    return;
-  }
-  const target = event.currentTarget as HTMLElement | null;
-  if (!target) {
-    return;
-  }
-  const rect = target.getBoundingClientRect();
-  activeTooltip.value = {
-    label,
-    top: rect.top + rect.height / 2,
-    left: rect.right + 10,
-  };
-}
-
-/** Clears the active collapsed-mode tooltip. */
-function hideTooltip() {
-  activeTooltip.value = null;
 }
 
 watch(
   () => props.collapsed,
   (isCollapsed) => {
     if (!isCollapsed) {
-      activeTooltip.value = null;
+      hideTooltip();
     }
   },
 );
@@ -149,16 +127,6 @@ watch(
       />
     </div>
 
-    <!-- Fixed Tooltip Portal (never clipped by drawer/scroll containers) -->
-    <Teleport to="body">
-      <div
-        v-if="collapsed && activeTooltip"
-        role="tooltip"
-        class="fixed z-50 -translate-y-1/2 pointer-events-none px-2.5 py-1.5 rounded-lg bg-neutral text-neutral-content text-xs font-medium shadow-md whitespace-nowrap"
-        :style="{ top: `${activeTooltip.top}px`, left: `${activeTooltip.left}px` }"
-      >
-        {{ activeTooltip.label }}
-      </div>
-    </Teleport>
+    <UiSidebarTooltip :tooltip="collapsed ? activeTooltip : null" />
   </aside>
 </template>

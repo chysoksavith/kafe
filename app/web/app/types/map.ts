@@ -1,39 +1,67 @@
-import type { StyleSpecification } from 'maplibre-gl'
+import type { StyleSpecification } from 'maplibre-gl';
 
-export type LngLatTuple = [number, number]
+export type LngLatTuple = [number, number];
 
-export type MapStyleId = 'positron' | 'liberty' | 'satellite'
+export type MapBbox = [number, number, number, number];
+
+export type MapStyleId = 'positron' | 'liberty' | 'satellite';
 
 export interface MapStyleOption {
-  id: MapStyleId
-  label: string
-  description: string
-  previewImage: string
-  style: string | StyleSpecification
+  id: MapStyleId;
+  label: string;
+  description: string;
+  previewImage: string;
+  style: string | StyleSpecification;
 }
 
-export type SpotFilter = 'all' | 'nearby' | 'saved'
+export type SpotFilter = 'all' | 'nearby' | 'saved';
+
+export type PlaceVisibility = 'PUBLIC' | 'PRIVATE';
 
 export interface CategoryItem {
-  id: string
-  slug: string
-  nameEn: string
-  nameKm: string
-  icon: string | null
-  color: string | null
-  sortOrder: number
-  isDefault: boolean
-  isActive: boolean
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameKm: string;
+  icon: string | null;
+  color: string | null;
+  sortOrder: number;
+  isDefault: boolean;
+  isActive: boolean;
 }
 
-export interface CafeSpot {
-  id: string
-  name: string
-  neighborhood: string
-  notes: string
-  coordinates: LngLatTuple
-  saved: boolean
-  categoryId?: string
-  categorySlug?: string
-  isCustom?: boolean
+export interface PlaceAuthor {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
 }
+
+export interface Place {
+  id: string;
+  name: string;
+  neighborhood: string;
+  notes: string;
+  coordinates: LngLatTuple;
+  visibility: PlaceVisibility;
+  categoryId: string;
+  categorySlug: string;
+  author: PlaceAuthor;
+  saved: boolean;
+  isOwner: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreatePlacePayload {
+  name: string;
+  categoryId: string;
+  neighborhood?: string;
+  notes?: string;
+  lat: number;
+  lng: number;
+  visibility?: PlaceVisibility;
+}
+
+export type UpdatePlacePayload = Partial<CreatePlacePayload>;

@@ -2,13 +2,13 @@
 import { Map, Marker, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, MAP_STYLE_OPTIONS } from '~/constants/mapStyles'
-import type { CafeSpot, LngLatTuple, MapStyleId } from '~/types/map'
+import type { LngLatTuple, MapBbox, MapStyleId, Place } from '~/types/map'
 
 setWorkerUrl(workerUrl)
 
 const props = withDefaults(
   defineProps<{
-    spots?: CafeSpot[]
+    spots?: Place[]
     selectedSpotId?: string | null
     styleId?: MapStyleId
     isDropPinMode?: boolean
@@ -28,6 +28,7 @@ const emit = defineEmits<{
   dropPin: [coordinates: LngLatTuple]
   'update:zoom': [zoom: number]
   'update:bearing': [bearing: number]
+  'update:bounds': [bbox: MapBbox]
 }>()
 
 const mapContainer = ref<HTMLElement | null>(null)
@@ -39,7 +40,7 @@ const resolveStyle = (id: MapStyleId) => {
   return MAP_STYLE_OPTIONS.find((item) => item.id === id)?.style ?? MAP_STYLE_OPTIONS[0]!.style
 }
 
-const createSpotMarkerElement = (spot: CafeSpot, isSelected: boolean) => {
+const createSpotMarkerElement = (spot: Place, isSelected: boolean) => {
   const el = document.createElement('button')
   el.type = 'button'
   el.setAttribute('aria-label', spot.name)
@@ -51,9 +52,10 @@ const createSpotMarkerElement = (spot: CafeSpot, isSelected: boolean) => {
   ].join(' ')
 
   const icon = document.createElement('i')
-  icon.className = spot.isCustom
-    ? 'fa-solid fa-location-dot text-sm'
-    : 'fa-solid fa-mug-hot text-xs'
+  icon.className =
+    spot.visibility === 'PRIVATE'
+      ? 'fa-solid fa-lock text-xs'
+      : 'fa-solid fa-location-dot text-sm'
   el.appendChild(icon)
 
   if (spot.saved && !isSelected) {
@@ -165,13 +167,29 @@ onMounted(() => {
     attributionControl: false,
   })
 
+  const emitCurrentBounds = () => {
+    if (!map) return
+    const bounds = map.getBounds()
+    emit('update:bounds', [
+      bounds.getWest(),
+      bounds.getSouth(),
+      bounds.getEast(),
+      bounds.getNorth(),
+    ])
+  }
+
   map.on('load', () => {
     syncSpotMarkers()
     syncUserMarker()
     if (map) {
       emit('update:zoom', map.getZoom())
       emit('update:bearing', map.getBearing())
+      emitCurrentBounds()
     }
+  })
+
+  map.on('moveend', () => {
+    emitCurrentBounds()
   })
 
   map.on('zoom', () => {

@@ -7,6 +7,7 @@ trigger: always_on
 - **Second Brain First:** Check `vault/00-Index.md` before broad file searches. Update `vault/40-Decisions-Log.md` when making architectural or schema changes.
 - **Token Economy:** Search with `rg -n` first; read only needed line ranges.
 - **ESM Imports in API:** Relative TS imports in `app/api/src/` must use `.js` extensions (`nodenext`).
+- **Public User Auth vs Admin RBAC:** Public user-facing endpoints (places, saves, shares, attachments, profile) require **JWT auth (`JwtAuthGuard`) + ownership/policy checks only**—never gate them with `@RequirePermissions(...)` or role checks. Reserve RBAC permissions strictly for admin/moderator actions.
 - **MapLibre v6 Worker:** Always keep `setWorkerUrl(workerUrl)` with `?worker&url` in `app/web/app/components/map/MapView.vue`.
 - **Light Mode UI:** Keep `app/web/` in light mode (`data-theme="light"`).
 - **Bilingual UI (EN / Khmer):** All visible UI labels in `app/web/` must use `useI18n()` (`t(...)`) with keys in both `app/web/app/locales/en.ts` and `app/web/app/locales/km.ts` (`Kantumruy Pro` font for Khmer). Reuse existing translation keys when the same label already exists instead of duplicating keys.

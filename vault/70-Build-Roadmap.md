@@ -15,7 +15,7 @@ Actionable step-by-step build plan for **Kafe**, starting from the current codeb
 ## Current Baseline (Already Built)
 - **API (`app/api/`):** `auth`, `users`, `roles`, `health` modules + `User`, `Role`, `Permission`, `RolePermission` in `app/api/prisma/schema.prisma`.
 - **Web (`app/web/`):** Full-screen MapLibre v6 map (`app/web/app/components/map/MapView.vue`), layer switcher (`app/web/app/components/map/MapLayerSwitcher.vue`), spot detail card (`app/web/app/components/map/SpotDetailCard.vue`), and bilingual EN/Khmer i18n (`app/web/app/locales/en.ts`, `app/web/app/locales/km.ts`).
-- **Gap:** `app/web/app/composables/useMapSpots.ts` currently starts with an empty `spots` array and no backend persistence, pin creation, saving, or sharing.
+- **Gap:** `app/web/app/composables/usePlaces.ts` currently starts with an empty `spots` array and no backend persistence, pin creation, saving, or sharing.
 
 ---
 
@@ -59,7 +59,7 @@ Create `app/api/src/modules/places/` (following thin-controller + `.js` ESM impo
 
 ### Step 2.1: Wire `useMapSpots.ts` to Backend
 - [ ] Update `app/web/app/types/map.ts` to match API `Place` fields (`category`, `visibility`, `rating`, `signatureItem`, `vibeTags`, `author`, `saved`).
-- [ ] Update `app/web/app/composables/useMapSpots.ts` to load pins via `app/web/app/composables/useApi.ts`.
+- [ ] Update `app/web/app/composables/usePlaces.ts` to load pins via `app/web/app/composables/useApi.ts`.
 - [ ] Connect Save / Unsave button in `app/web/app/components/map/SpotDetailCard.vue` to `POST/DELETE /places/:id/save`.
 
 ### Step 2.2: Add "Drop Pin / Add Spot" UI
