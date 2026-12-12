@@ -2,7 +2,6 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NextFunction, Request, Response } from 'express';
 import { AppModule, ObserveInstrument } from './app.module.js';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 
 /** Sets standard HTTP security headers on every response. */
 function securityHeaders(_req: Request, res: Response, next: NextFunction) {
@@ -26,7 +25,6 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  app.useGlobalFilters(new HttpExceptionFilter());
   app.enableCors({
     origin: process.env.CORS_ORIGIN ?? 'http://localhost:3000',
     exposedHeaders: [
