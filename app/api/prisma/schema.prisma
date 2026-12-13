@@ -33,6 +33,7 @@ model User {
   sharesGiven     PlaceShare[]    @relation("PlaceSharesGiven")
   sharesReceived  PlaceShare[]    @relation("PlaceSharesReceived")
   searchHistories SearchHistory[]
+  collections     Collection[]
 
   @@index([roleId])
   @@index([planId])
@@ -125,9 +126,10 @@ model Place {
 
   category Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   author   User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  saves    SavedPlace[]
-  shares   PlaceShare[]
-  images   PlaceImage[]
+  saves       SavedPlace[]
+  shares      PlaceShare[]
+  images      PlaceImage[]
+  collections CollectionPlace[]
 
   @@index([authorId])
   @@index([categoryId])
@@ -237,4 +239,34 @@ model SearchHistory {
 
   @@unique([userId, query])
   @@index([userId, updatedAt])
+}
+
+model Collection {
+  id          String          @id @default(cuid())
+  name        String
+  description String          @default("")
+  visibility  PlaceVisibility @default(PRIVATE)
+  authorId    String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  author User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  places CollectionPlace[]
+
+  @@index([authorId, updatedAt])
+  @@index([visibility, createdAt])
+}
+
+model CollectionPlace {
+  collectionId String
+  placeId      String
+  sortOrder    Int      @default(0)
+  addedAt      DateTime @default(now())
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  place      Place      @relation(fields: [placeId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, placeId])
+  @@index([collectionId, sortOrder])
+  @@index([placeId])
 }

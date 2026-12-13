@@ -14,7 +14,7 @@ export interface MapStyleOption {
   style: string | StyleSpecification;
 }
 
-export type SpotFilter = 'all' | 'nearby' | 'saved' | 'mine' | 'public';
+export type SpotFilter = 'all' | 'nearby' | 'saved' | 'mine' | 'public' | 'collections';
 
 export type PlaceVisibility = 'PUBLIC' | 'PRIVATE';
 
@@ -102,4 +102,33 @@ export interface UserUsage {
     slug: string;
     name: string;
   };
+}
+
+export interface CollectionSummary {
+  id: string;
+  name: string;
+  description: string;
+  visibility: PlaceVisibility;
+  author: PlaceAuthor;
+  placeCount: number;
+  isOwner: boolean;
+  containsPlace?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CollectionDetail extends CollectionSummary {
+  places: Place[];
+}
+
+export interface CreateCollectionPayload {
+  name: string;
+  description?: string;
+  visibility?: PlaceVisibility;
+}
+
+export interface UpdateCollectionPayload {
+  name?: string;
+  description?: string;
+  visibility?: PlaceVisibility;
 }

@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import type { CategoryItem, Place } from '~/types/map';
+import type { CategoryItem, CollectionSummary, Place } from '~/types/map';
 
 const { t } = useI18n();
+const { user } = useAuth();
 const toast = useToast();
 const { getCategoryIconClass } = useCategories();
 const { copyPlaceLink } = usePlaceShare();
+const {
+  loadCollections,
+  createCollection,
+  addPlaceToCollection,
+  removePlaceFromCollection,
+} = useCollections();
 
 const props = defineProps<{
   spot: Place;
@@ -12,13 +19,79 @@ const props = defineProps<{
 }>();
 
 const activeImageIndex = ref(0);
+const isListMenuOpen = ref(false);
+const isListsLoading = ref(false);
+const spotCollections = ref<CollectionSummary[]>([]);
+const newListName = ref('');
+const isCreatingList = ref(false);
 
 watch(
   () => props.spot.id,
   () => {
     activeImageIndex.value = 0;
+    isListMenuOpen.value = false;
   },
 );
+
+/** Toggles the inline collection picker and loads the user's collections for this spot. */
+async function toggleListMenu() {
+  if (!user.value) {
+    toast.info(t('collection.signInToSave'));
+    return;
+  }
+  isListMenuOpen.value = !isListMenuOpen.value;
+  if (!isListMenuOpen.value) {
+    return;
+  }
+  isListsLoading.value = true;
+  try {
+    spotCollections.value = await loadCollections({ mine: true, placeId: props.spot.id });
+  } catch {
+    toast.error(t('place.toast.loadFailed'));
+  } finally {
+    isListsLoading.value = false;
+  }
+}
+
+/** Toggles membership of the current spot in one of the user's collections. */
+async function handleToggleCollection(collection: CollectionSummary) {
+  const previous = Boolean(collection.containsPlace);
+  collection.containsPlace = !previous;
+  collection.placeCount = Math.max(0, collection.placeCount + (previous ? -1 : 1));
+  try {
+    if (previous) {
+      await removePlaceFromCollection(collection.id, props.spot.id);
+      toast.success(t('collection.removedToast', { name: collection.name }));
+    } else {
+      await addPlaceToCollection(collection.id, props.spot.id);
+      toast.success(t('collection.addedToast', { name: collection.name }));
+    }
+  } catch {
+    collection.containsPlace = previous;
+    collection.placeCount = Math.max(0, collection.placeCount + (previous ? 1 : -1));
+    toast.error(t('place.toast.saveFailed'));
+  }
+}
+
+/** Creates a new collection and immediately adds the current spot to it. */
+async function handleQuickCreateCollection() {
+  const name = newListName.value.trim();
+  if (!name || isCreatingList.value) {
+    return;
+  }
+  isCreatingList.value = true;
+  try {
+    const created = await createCollection({ name, visibility: 'PRIVATE' });
+    await addPlaceToCollection(created.id, props.spot.id);
+    spotCollections.value = [{ ...created, placeCount: 1, containsPlace: true }, ...spotCollections.value];
+    newListName.value = '';
+    toast.success(t('collection.addedToast', { name: created.name }));
+  } catch {
+    toast.error(t('place.toast.saveFailed'));
+  } finally {
+    isCreatingList.value = false;
+  }
+}
 
 const spotImages = computed(() => props.spot.images ?? []);
 const currentImage = computed(() => spotImages.value[activeImageIndex.value] ?? spotImages.value[0] ?? null);
@@ -175,6 +248,17 @@ async function handleCopyLink() {
           variant="ghost"
           size="xs"
           circle
+          icon="fa-solid fa-layer-group text-xs"
+          :class="isListMenuOpen ? 'bg-primary/10 text-primary' : 'text-base-content/70'"
+          :title="t('collection.addToList')"
+          :aria-label="t('collection.addToList')"
+          @click="toggleListMenu"
+        />
+
+        <UiButton
+          variant="ghost"
+          size="xs"
+          circle
           icon="fa-solid fa-share-nodes text-xs"
           class="text-base-content/70"
           :title="t('place.share.copyLink')"
@@ -204,6 +288,91 @@ async function handleCopyLink() {
           @click="emit('removeSpot', spot.id)"
         />
       </div>
+    </div>
+
+    <div
+      v-if="isListMenuOpen"
+      class="mt-2.5 overflow-hidden rounded-xl border border-base-300/80 bg-base-100 shadow-xs"
+    >
+      <div class="flex items-center justify-between border-b border-base-200 bg-base-200/45 px-2.5 py-1.5">
+        <span class="flex items-center gap-1.5 text-[11px] font-semibold text-base-content/75">
+          <i class="fa-solid fa-layer-group text-[10px] text-primary" />
+          {{ t('collection.title') }}
+        </span>
+        <span v-if="isListsLoading" class="loading loading-spinner loading-xs text-primary" />
+        <UiButton
+          v-else
+          variant="ghost"
+          size="xs"
+          circle
+          icon="fa-solid fa-xmark text-[10px]"
+          class="h-5 min-h-5 w-5 text-base-content/45 hover:text-base-content"
+          :aria-label="t('common.close')"
+          @click="isListMenuOpen = false"
+        />
+      </div>
+
+      <div
+        v-if="!isListsLoading && spotCollections.length > 0"
+        class="max-h-36 divide-y divide-base-200/70 overflow-y-auto"
+      >
+        <button
+          v-for="col in spotCollections"
+          :key="col.id"
+          type="button"
+          class="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs transition hover:bg-base-200/50 cursor-pointer"
+          :class="col.containsPlace ? 'bg-primary/5' : ''"
+          @click="handleToggleCollection(col)"
+        >
+          <span class="flex min-w-0 items-center gap-2">
+            <i
+              class="shrink-0 text-[11px]"
+              :class="col.containsPlace ? 'fa-solid fa-folder-open text-primary' : 'fa-regular fa-folder text-base-content/45'"
+            />
+            <span class="truncate font-medium text-base-content">{{ col.name }}</span>
+          </span>
+          <span class="flex shrink-0 items-center gap-1.5">
+            <span class="text-[10px] tabular-nums text-base-content/45">
+              {{ col.placeCount }}
+            </span>
+            <i
+              class="text-xs"
+              :class="col.containsPlace ? 'fa-solid fa-circle-check text-primary' : 'fa-regular fa-circle text-base-content/25'"
+            />
+          </span>
+        </button>
+      </div>
+
+      <p
+        v-else-if="!isListsLoading"
+        class="px-3 py-2.5 text-center text-[11px] text-base-content/55"
+      >
+        {{ t('collection.empty') }}
+      </p>
+
+      <form
+        class="flex items-center gap-1.5 border-t border-base-200 bg-base-200/30 p-2"
+        @submit.prevent="handleQuickCreateCollection"
+      >
+        <div class="min-w-0 flex-1 [&_.fieldset]:py-0">
+          <FormInput
+            v-model="newListName"
+            size="sm"
+            input-class="h-8 min-h-8 text-xs"
+            :placeholder="t('collection.namePlaceholder')"
+          />
+        </div>
+        <UiButton
+          type="submit"
+          variant="primary"
+          size="sm"
+          class="h-8 min-h-8 shrink-0 whitespace-nowrap"
+          :loading="isCreatingList"
+          :disabled="!newListName.trim()"
+        >
+          {{ t('common.add') }}
+        </UiButton>
+      </form>
     </div>
   </div>
 </template>

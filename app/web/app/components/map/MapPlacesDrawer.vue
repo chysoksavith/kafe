@@ -31,12 +31,115 @@ const emit = defineEmits<{
   'update:nearbyRadiusKm': [value: number];
   retryLocation: [];
   selectSpot: [spotId: string];
+  openCollection: [collectionId: string];
+  closeCollection: [];
 }>();
 
 const { t } = useI18n();
 const { user } = useAuth();
+const toast = useToast();
 const { categories, getCategoryLabel, getCategoryIconClass } = useCategories();
 const { history, loadHistory, recordSearch, removeHistoryItem, clearHistory } = useSearchHistory();
+const {
+  collections,
+  activeCollection,
+  isLoading: isCollectionsLoading,
+  loadCollections,
+  createCollection,
+  updateCollection,
+  deleteCollection,
+  copyCollectionLink,
+} = useCollections();
+
+const isCreatingCollection = ref(false);
+const newCollectionName = ref('');
+const newCollectionDescription = ref('');
+const newCollectionPublic = ref(false);
+const isSubmittingCollection = ref(false);
+
+watch(
+  [() => props.isOpen, () => props.activeFilter, () => user.value?.id],
+  ([open, filter]) => {
+    if (open && filter === 'collections' && !activeCollection.value) {
+      void loadCollections();
+    }
+  },
+  { immediate: true },
+);
+
+/** Creates a new collection from the inline drawer form. */
+async function handleCreateCollection() {
+  const name = newCollectionName.value.trim();
+  if (!name || isSubmittingCollection.value) {
+    return;
+  }
+  isSubmittingCollection.value = true;
+  try {
+    const created = await createCollection({
+      name,
+      description: newCollectionDescription.value.trim() || undefined,
+      visibility: newCollectionPublic.value ? 'PUBLIC' : 'PRIVATE',
+    });
+    newCollectionName.value = '';
+    newCollectionDescription.value = '';
+    newCollectionPublic.value = false;
+    isCreatingCollection.value = false;
+    toast.success(t('collection.createdToast'));
+    emit('openCollection', created.id);
+  } catch {
+    toast.error(t('place.toast.saveFailed'));
+  } finally {
+    isSubmittingCollection.value = false;
+  }
+}
+
+/** Toggles visibility of the active collection between PUBLIC and PRIVATE. */
+async function handleToggleCollectionVisibility() {
+  if (!activeCollection.value?.isOwner) {
+    return;
+  }
+  const nextVisibility = activeCollection.value.visibility === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC';
+  try {
+    await updateCollection(activeCollection.value.id, { visibility: nextVisibility });
+    toast.success(t('collection.updatedToast'));
+  } catch {
+    toast.error(t('place.toast.saveFailed'));
+  }
+}
+
+/** Copies the shareable deep link for the active collection. */
+async function handleCopyCollectionLink() {
+  if (!activeCollection.value) {
+    return;
+  }
+  try {
+    const copied = await copyCollectionLink(activeCollection.value.id);
+    if (copied) {
+      toast.success(t('place.share.linkCopied'));
+    } else {
+      toast.error(t('place.share.copyFailed'));
+    }
+  } catch {
+    toast.error(t('place.share.copyFailed'));
+  }
+}
+
+/** Deletes the active collection after user confirmation. */
+async function handleDeleteActiveCollection() {
+  if (!activeCollection.value?.isOwner) {
+    return;
+  }
+  if (!window.confirm(t('collection.deleteConfirm'))) {
+    return;
+  }
+  try {
+    await deleteCollection(activeCollection.value.id);
+    toast.success(t('collection.deletedToast'));
+    emit('closeCollection');
+  } catch {
+    toast.error(t('place.toast.deleteFailed'));
+  }
+}
 
 const isSearchFocused = ref(false);
 
@@ -270,8 +373,191 @@ function formatDistance(distanceKm: number): string {
         </p>
       </div>
 
+      <!-- Active Collection Header -->
+      <div
+        v-if="activeFilter === 'collections' && activeCollection"
+        class="flex flex-col gap-2 border-b border-base-200 bg-base-200/35 px-3.5 py-2.5"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer"
+            @click="emit('closeCollection')"
+          >
+            <i class="fa-solid fa-arrow-left text-[10px]" />
+            <span>{{ t('collection.backToLists') }}</span>
+          </button>
+
+          <div class="flex items-center gap-1">
+            <UiButton
+              v-if="activeCollection.isOwner"
+              variant="ghost"
+              size="xs"
+              :icon="activeCollection.visibility === 'PUBLIC' ? 'fa-solid fa-globe text-[11px]' : 'fa-solid fa-lock text-[11px]'"
+              class="text-base-content/75"
+              @click="handleToggleCollectionVisibility"
+            >
+              {{
+                activeCollection.visibility === 'PUBLIC'
+                  ? t('collection.makePrivate')
+                  : t('collection.makePublic')
+              }}
+            </UiButton>
+
+            <UiButton
+              variant="ghost"
+              size="xs"
+              circle
+              icon="fa-solid fa-share-nodes text-xs"
+              class="text-base-content/70"
+              :title="t('place.share.copyLink')"
+              :aria-label="t('place.share.copyLink')"
+              @click="handleCopyCollectionLink"
+            />
+
+            <UiButton
+              v-if="activeCollection.isOwner"
+              variant="ghost"
+              size="xs"
+              circle
+              icon="fa-regular fa-trash-can text-xs"
+              class="text-error/80 hover:bg-error/10 hover:text-error"
+              :aria-label="t('common.delete')"
+              @click="handleDeleteActiveCollection"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-sm font-bold text-base-content">{{ activeCollection.name }}</h2>
+            <span
+              class="badge badge-xs border-base-300 bg-base-200 text-[10px] font-semibold text-base-content/70"
+            >
+              {{
+                activeCollection.visibility === 'PUBLIC'
+                  ? t('collection.publicBadge')
+                  : t('place.privateBadge')
+              }}
+            </span>
+          </div>
+          <p v-if="activeCollection.description" class="mt-0.5 text-xs text-base-content/65">
+            {{ activeCollection.description }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Collections Overview List -->
+      <div
+        v-if="activeFilter === 'collections' && !activeCollection"
+        class="scrollbar-thin flex-1 space-y-2.5 overflow-y-auto overscroll-y-contain p-3"
+      >
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-base-content/60">
+            {{ t('collection.title') }}
+          </h2>
+          <UiButton
+            v-if="user"
+            variant="primary"
+            size="sm"
+            icon="fa-solid fa-plus text-xs"
+            @click="isCreatingCollection = !isCreatingCollection"
+          >
+            {{ t('collection.newCollection') }}
+          </UiButton>
+        </div>
+
+        <form
+          v-if="isCreatingCollection"
+          class="space-y-2.5 rounded-2xl border border-base-300/80 bg-base-200/40 p-3"
+          @submit.prevent="handleCreateCollection"
+        >
+          <FormInput
+            v-model="newCollectionName"
+            size="sm"
+            :placeholder="t('collection.namePlaceholder')"
+            required
+          />
+          <FormInput
+            v-model="newCollectionDescription"
+            size="sm"
+            :placeholder="t('collection.descriptionPlaceholder')"
+          />
+          <FormToggle
+            v-model="newCollectionPublic"
+            size="sm"
+            :label="t('collection.publicToggle')"
+          />
+          <div class="flex justify-end gap-2 pt-0.5">
+            <UiButton
+              type="button"
+              variant="ghost"
+              size="sm"
+              @click="isCreatingCollection = false"
+            >
+              {{ t('common.cancel') }}
+            </UiButton>
+            <UiButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              :loading="isSubmittingCollection"
+              :disabled="!newCollectionName.trim()"
+            >
+              {{ t('collection.createSubmit') }}
+            </UiButton>
+          </div>
+        </form>
+
+        <div v-if="isCollectionsLoading && collections.length === 0" class="flex justify-center py-8">
+          <span class="loading loading-spinner loading-md text-primary" />
+        </div>
+
+        <div
+          v-else-if="collections.length === 0"
+          class="rounded-2xl border border-dashed border-base-300 p-6 text-center text-xs text-base-content/60"
+        >
+          {{ t('collection.empty') }}
+        </div>
+
+        <div v-else class="flex flex-col gap-2">
+          <button
+            v-for="col in collections"
+            :key="col.id"
+            type="button"
+            class="flex flex-col gap-1 rounded-2xl border border-base-300/80 bg-base-100 p-3 text-left transition hover:border-primary/40 hover:bg-base-200/30 cursor-pointer"
+            @click="emit('openCollection', col.id)"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-sm font-bold text-base-content">{{ col.name }}</span>
+              <span
+                class="shrink-0 rounded-md border border-base-300 bg-base-200 px-1.5 py-0.5 text-[10px] font-semibold text-base-content/70"
+              >
+                {{
+                  col.visibility === 'PUBLIC'
+                    ? t('collection.publicBadge')
+                    : t('place.privateBadge')
+                }}
+              </span>
+            </div>
+            <p v-if="col.description" class="line-clamp-2 text-xs text-base-content/65">
+              {{ col.description }}
+            </p>
+            <div class="flex items-center justify-between text-[11px] text-base-content/55">
+              <span>{{ col.author.name }}</span>
+              <span class="font-semibold tabular-nums">
+                {{ t('collection.spotCount', { count: col.placeCount }) }}
+              </span>
+            </div>
+          </button>
+        </div>
+      </div>
+
       <!-- Places List -->
-      <div class="scrollbar-thin flex-1 overflow-y-auto overscroll-y-contain p-3">
+      <div
+        v-else
+        class="scrollbar-thin flex-1 overflow-y-auto overscroll-y-contain p-3"
+      >
         <div
           v-if="activeFilter === 'nearby' && !hasUserLocation"
           class="flex h-full flex-col items-center justify-center gap-3 px-4 text-center text-base-content/60"

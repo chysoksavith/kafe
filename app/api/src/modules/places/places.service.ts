@@ -59,7 +59,7 @@ const PLACE_SELECT = {
   },
 } as const;
 
-type PlaceRecord = Prisma.PlaceGetPayload<{ select: typeof PLACE_SELECT }> & {
+export type PlaceRecord = Prisma.PlaceGetPayload<{ select: typeof PLACE_SELECT }> & {
   saves?: { placeId: string }[];
   shares?: { sharedWithId: string }[];
 };
@@ -836,7 +836,7 @@ export class PlacesService {
   }
 
   /** Builds the Prisma select clause, including the current user's SavedPlace and PlaceShare rows when signed in. */
-  private buildPlaceSelect(actorId?: string) {
+  buildPlaceSelect(actorId?: string) {
     if (!actorId) {
       return PLACE_SELECT;
     }
@@ -869,7 +869,7 @@ export class PlacesService {
   }
 
   /** Serializes a Prisma Place record to the public API response without leaking author email. */
-  private serializePlace(
+  serializePlace(
     place: PlaceRecord,
     actor?: AuthenticatedUser,
     distanceKm?: number,

@@ -170,6 +170,24 @@ const { activeTooltip, showTooltip, hideTooltip } = useSidebarTooltip();
         </span>
       </button>
 
+      <button
+        type="button"
+        class="flex h-10 w-10 items-center justify-center rounded-xl transition cursor-pointer"
+        :class="
+          activeFilter === 'collections'
+            ? 'bg-primary text-primary-content shadow-xs'
+            : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
+        "
+        :aria-label="t('map.collections')"
+        @click="emit('selectFilter', 'collections')"
+        @mouseenter="showTooltip($event, t('map.collections'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('map.collections'))"
+        @blur="hideTooltip"
+      >
+        <i class="fa-solid fa-layer-group text-sm" />
+      </button>
+
       <div class="my-1 h-px w-6 bg-base-300/70" />
 
       <button

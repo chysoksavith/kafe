@@ -40,6 +40,37 @@ const {
 const { toggleSave } = useSavedPlaces(places);
 const { reorderPlaceImages } = useAttachments();
 const { usage, isPlaceLimitReached, fetchUsage, clearUsage } = useUsage();
+const {
+  activeCollection,
+  openCollection,
+  clearActiveCollection,
+} = useCollections();
+
+const displayedSpots = computed(() => {
+  if (activeFilter.value === 'collections' && activeCollection.value) {
+    const query = searchQuery.value.trim().toLowerCase();
+    return activeCollection.value.places.filter((place) => {
+      if (selectedCategorySlug.value && place.categorySlug !== selectedCategorySlug.value) {
+        return false;
+      }
+      if (!query) {
+        return true;
+      }
+      return (
+        place.name.toLowerCase().includes(query) ||
+        place.neighborhood.toLowerCase().includes(query) ||
+        place.notes.toLowerCase().includes(query)
+      );
+    });
+  }
+  return filteredPlaces.value;
+});
+
+const effectiveSelectedPlace = computed(
+  () =>
+    displayedSpots.value.find((spot) => spot.id === selectedPlaceId.value) ??
+    selectedPlace.value,
+);
 
 const { categories, loadCategories } = useCategories();
 
@@ -73,7 +104,7 @@ const editingPlace = ref<Place | null>(null);
 const savedCount = computed(() => places.value.filter((spot) => spot.saved).length);
 
 const selectedPlaceCategory = computed(() => {
-  const spot = selectedPlace.value;
+  const spot = effectiveSelectedPlace.value;
   if (!spot) {
     return null;
   }
@@ -119,6 +150,38 @@ async function openDeepLinkSpot(spotId: string) {
   }
 }
 
+/** Opens a deep-linked collection from /?collection=<id> or shows a 404 notice if private/removed. */
+async function handleOpenCollection(collectionId: string) {
+  try {
+    const detail = await openCollection(collectionId);
+    activeFilter.value = 'collections';
+    isPanelOpen.value = true;
+    const firstPlace = detail.places[0];
+    if (firstPlace) {
+      if (mapRef.value) {
+        mapRef.value.flyTo(firstPlace.coordinates, Math.max(mapZoom.value, 14));
+      } else {
+        pendingFlyToCoords.value = firstPlace.coordinates;
+      }
+    }
+  } catch {
+    toast.warning(t('collection.notFound'));
+    const nextQuery = { ...route.query };
+    delete nextQuery.collection;
+    void router.replace({ query: nextQuery });
+  }
+}
+
+watch(
+  () => route.query.collection,
+  (collectionParam) => {
+    if (typeof collectionParam === 'string' && collectionParam.trim()) {
+      void handleOpenCollection(collectionParam.trim());
+    }
+  },
+  { immediate: true },
+);
+
 watch(
   () => route.query.spot,
   (spotParam) => {
@@ -130,15 +193,22 @@ watch(
 );
 
 watch(searchQuery, () => {
-  scheduleReload(300);
+  if (activeFilter.value !== 'collections' || !activeCollection.value) {
+    scheduleReload(300);
+  }
 });
 
 watch(selectedCategorySlug, () => {
-  void loadPlaces();
+  if (activeFilter.value !== 'collections' || !activeCollection.value) {
+    void loadPlaces();
+  }
 });
 
-watch(activeFilter, () => {
-  void loadPlaces();
+watch(activeFilter, (nextFilter) => {
+  if (nextFilter !== 'collections') {
+    clearActiveCollection();
+    void loadPlaces();
+  }
 });
 
 watch(nearbyRadiusKm, () => {
@@ -245,7 +315,7 @@ async function handleSubmitPlace(payload: CreatePlacePayload | UpdatePlacePayloa
 /** Centers the map on the selected place and closes the drawer on small screens. */
 function handleSelectSpot(spotId: string) {
   selectedPlaceId.value = spotId;
-  const target = filteredPlaces.value.find((s) => s.id === spotId);
+  const target = displayedSpots.value.find((s) => s.id === spotId);
   if (target) {
     mapRef.value?.flyTo(target.coordinates, Math.max(mapZoom.value, 15));
   }
@@ -348,7 +418,7 @@ function handleResetView() {
       <!-- Collapsible Places & Search Drawer (overlay inside main so MapLibre never resizes) -->
       <MapPlacesDrawer
         :is-open="isPanelOpen"
-        :spots="filteredPlaces"
+        :spots="displayedSpots"
         :search-query="searchQuery"
         :selected-spot-id="selectedPlaceId"
         :active-filter="activeFilter"
@@ -362,6 +432,8 @@ function handleResetView() {
         @update:nearby-radius-km="nearbyRadiusKm = $event"
         @retry-location="handleLocateMe"
         @select-spot="handleSelectSpot"
+        @open-collection="handleOpenCollection"
+        @close-collection="clearActiveCollection"
       />
 
       <!-- Floating Top Category Filter Bar -->
@@ -375,7 +447,7 @@ function handleResetView() {
       <ClientOnly>
         <MapView
           ref="mapRef"
-          :spots="filteredPlaces"
+          :spots="displayedSpots"
           :categories="categories"
           :selected-spot-id="selectedPlaceId"
           :style-id="activeStyleId"

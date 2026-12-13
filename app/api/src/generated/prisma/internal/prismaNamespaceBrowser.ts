@@ -64,7 +64,9 @@ export const ModelName = {
   PlaceImage: 'PlaceImage',
   ErrorLog: 'ErrorLog',
   ActivityLog: 'ActivityLog',
-  SearchHistory: 'SearchHistory'
+  SearchHistory: 'SearchHistory',
+  Collection: 'Collection',
+  CollectionPlace: 'CollectionPlace'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -270,6 +272,29 @@ export const SearchHistoryScalarFieldEnum = {
 } as const
 
 export type SearchHistoryScalarFieldEnum = (typeof SearchHistoryScalarFieldEnum)[keyof typeof SearchHistoryScalarFieldEnum]
+
+
+export const CollectionScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  visibility: 'visibility',
+  authorId: 'authorId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CollectionScalarFieldEnum = (typeof CollectionScalarFieldEnum)[keyof typeof CollectionScalarFieldEnum]
+
+
+export const CollectionPlaceScalarFieldEnum = {
+  collectionId: 'collectionId',
+  placeId: 'placeId',
+  sortOrder: 'sortOrder',
+  addedAt: 'addedAt'
+} as const
+
+export type CollectionPlaceScalarFieldEnum = (typeof CollectionPlaceScalarFieldEnum)[keyof typeof CollectionPlaceScalarFieldEnum]
 
 
 export const SortOrder = {

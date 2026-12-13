@@ -87,3 +87,13 @@ export type ActivityLog = Prisma.ActivityLogModel
  * 
  */
 export type SearchHistory = Prisma.SearchHistoryModel
+/**
+ * Model Collection
+ * 
+ */
+export type Collection = Prisma.CollectionModel
+/**
+ * Model CollectionPlace
+ * 
+ */
+export type CollectionPlace = Prisma.CollectionPlaceModel

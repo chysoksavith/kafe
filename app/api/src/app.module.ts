@@ -10,6 +10,7 @@ import { ActivityLogsModule } from './modules/activity-logs/activity-logs.module
 import { AttachmentsModule } from './modules/attachments/attachments.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
+import { CollectionsModule } from './modules/collections/collections.module.js';
 import { ErrorLogsModule } from './modules/error-logs/error-logs.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { PlacesModule } from './modules/places/places.module.js';
@@ -33,6 +34,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AttachmentsModule,
     AuthModule,
     CategoriesModule,
+    CollectionsModule,
     ErrorLogsModule,
     PlacesModule,
     RolesModule,
