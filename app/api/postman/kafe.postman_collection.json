@@ -1086,6 +1086,72 @@
           }
         }
       ]
+    },
+    {
+      "name": "Search History",
+      "item": [
+        {
+          "name": "List Search History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/search-history",
+              "host": ["{{baseUrl}}"],
+              "path": ["search-history"]
+            }
+          }
+        },
+        {
+          "name": "Record Search History",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"brown coffee\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/search-history",
+              "host": ["{{baseUrl}}"],
+              "path": ["search-history"]
+            }
+          }
+        },
+        {
+          "name": "Delete Search History Item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/search-history/{{searchHistoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["search-history", "{{searchHistoryId}}"]
+            }
+          }
+        },
+        {
+          "name": "Clear Search History",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/search-history",
+              "host": ["{{baseUrl}}"],
+              "path": ["search-history"]
+            }
+          }
+        }
+      ]
     }
   ]
 }

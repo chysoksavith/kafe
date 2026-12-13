@@ -77,6 +77,8 @@ export const km = {
     distanceMeters: '{distance} ម.',
     distanceKm: '{distance} គ.ម.',
     directions: 'ទិសដៅ',
+    recentSearches: 'ការស្វែងរកថ្មីៗ',
+    clearHistory: 'សម្អាត',
   },
   place: {
     add: 'ដាក់ម្ជុលថ្មី',

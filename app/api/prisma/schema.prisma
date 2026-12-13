@@ -29,9 +29,10 @@ model User {
   activityLogs   ActivityLog[]
   places         Place[]
   attachments    Attachment[]
-  savedPlaces    SavedPlace[]
-  sharesGiven    PlaceShare[]  @relation("PlaceSharesGiven")
-  sharesReceived PlaceShare[]  @relation("PlaceSharesReceived")
+  savedPlaces     SavedPlace[]
+  sharesGiven     PlaceShare[]    @relation("PlaceSharesGiven")
+  sharesReceived  PlaceShare[]    @relation("PlaceSharesReceived")
+  searchHistories SearchHistory[]
 
   @@index([roleId])
   @@index([planId])
@@ -224,4 +225,16 @@ model ActivityLog {
   @@index([userId, createdAt])
   @@index([action, createdAt])
   @@index([createdAt])
+}
+
+model SearchHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  query     String
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, query])
+  @@index([userId, updatedAt])
 }

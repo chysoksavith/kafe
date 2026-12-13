@@ -34,7 +34,44 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const { user } = useAuth();
 const { categories, getCategoryLabel, getCategoryIconClass } = useCategories();
+const { history, loadHistory, recordSearch, removeHistoryItem, clearHistory } = useSearchHistory();
+
+const isSearchFocused = ref(false);
+
+watch(
+  [() => props.isOpen, () => user.value?.id],
+  ([open]) => {
+    if (open) {
+      void loadHistory();
+    }
+  },
+  { immediate: true },
+);
+
+/** Applies a saved search query from history. */
+function handleSelectHistory(query: string) {
+  emit('update:searchQuery', query);
+  isSearchFocused.value = false;
+  void recordSearch(query);
+}
+
+/** Records the current search term when pressing Enter. */
+function handleSearchEnter() {
+  if (props.searchQuery.trim()) {
+    void recordSearch(props.searchQuery);
+  }
+  isSearchFocused.value = false;
+}
+
+/** Selects a place card and saves active search query to history. */
+function handleSelectSpotCard(spotId: string) {
+  if (props.searchQuery.trim()) {
+    void recordSearch(props.searchQuery);
+  }
+  emit('selectSpot', spotId);
+}
 
 const categoryBySlug = computed(() => {
   const map = new Map<string, (typeof categories.value)[number]>();
@@ -101,6 +138,9 @@ function formatDistance(distanceKm: number): string {
               class="grow text-sm placeholder:text-base-content/45"
               :placeholder="t('map.searchPlaceholder')"
               :aria-label="t('map.searchAria')"
+              @focus="isSearchFocused = true"
+              @blur="isSearchFocused = false"
+              @keydown.enter.prevent="handleSearchEnter"
               @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
             />
             <UiButton
@@ -124,6 +164,49 @@ function formatDistance(distanceKm: number): string {
             :aria-label="t('map.collapsePanel')"
             @click="emit('close')"
           />
+        </div>
+
+        <!-- Recent Search History -->
+        <div
+          v-if="isSearchFocused && !searchQuery.trim() && history.length > 0"
+          class="rounded-xl border border-base-300/70 bg-base-200/40 p-2"
+        >
+          <div class="mb-1 flex items-center justify-between px-1">
+            <span class="text-[11px] font-semibold text-base-content/55">
+              {{ t('map.recentSearches') }}
+            </span>
+            <button
+              type="button"
+              class="text-[11px] font-medium text-base-content/50 hover:text-primary cursor-pointer"
+              @mousedown.prevent="clearHistory"
+            >
+              {{ t('map.clearHistory') }}
+            </button>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div
+              v-for="item in history"
+              :key="item.id"
+              class="flex items-center justify-between gap-1 rounded-lg px-1.5 py-1 hover:bg-base-100"
+            >
+              <button
+                type="button"
+                class="flex min-w-0 flex-1 items-center gap-2 text-left text-xs text-base-content/80 cursor-pointer"
+                @mousedown.prevent="handleSelectHistory(item.query)"
+              >
+                <i class="fa-solid fa-clock-rotate-left shrink-0 text-[10px] text-base-content/40" />
+                <span class="truncate">{{ item.query }}</span>
+              </button>
+              <button
+                type="button"
+                class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-base-content/40 hover:bg-base-200 hover:text-base-content cursor-pointer"
+                :aria-label="t('common.delete')"
+                @mousedown.prevent="removeHistoryItem(item.id)"
+              >
+                <i class="fa-solid fa-xmark text-[10px]" />
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="flex items-center justify-between gap-2">
@@ -253,7 +336,7 @@ function formatDistance(distanceKm: number): string {
                 ? 'border-primary bg-primary/5 shadow-sm'
                 : 'border-base-300/70 bg-base-100 hover:border-base-300 hover:bg-base-200/40 hover:shadow-xs'
             "
-            @click="emit('selectSpot', spot.id)"
+            @click="handleSelectSpotCard(spot.id)"
           >
             <!-- Left: Details -->
             <div class="flex min-w-0 flex-1 flex-col gap-1">

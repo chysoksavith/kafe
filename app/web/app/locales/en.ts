@@ -77,6 +77,8 @@ export const en = {
     distanceMeters: '{distance} m',
     distanceKm: '{distance} km',
     directions: 'Directions',
+    recentSearches: 'Recent searches',
+    clearHistory: 'Clear',
   },
   place: {
     add: 'Drop a pin',

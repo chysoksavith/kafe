@@ -82,3 +82,8 @@ export type ErrorLog = Prisma.ErrorLogModel
  * 
  */
 export type ActivityLog = Prisma.ActivityLogModel
+/**
+ * Model SearchHistory
+ * 
+ */
+export type SearchHistory = Prisma.SearchHistoryModel
