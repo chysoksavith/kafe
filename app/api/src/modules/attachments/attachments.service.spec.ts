@@ -99,6 +99,29 @@ describe('AttachmentsService', () => {
     expect(savedMeta.exif).toBeUndefined();
   });
 
+  it('resizes oversized images down to at most 1600px on the longest side', async () => {
+    const largeJpeg = await sharp({
+      create: { width: 2400, height: 1800, channels: 3, background: { r: 80, g: 120, b: 160 } },
+    })
+      .jpeg()
+      .toBuffer();
+
+    prisma.attachment.count.mockResolvedValue(0);
+    prisma.attachment.create.mockImplementation(async ({ data }: any) => ({
+      id: 'att-large',
+      ...data,
+      createdAt: new Date('2026-04-12T00:00:00.000Z'),
+    }));
+
+    const res = await service.uploadImage(
+      { buffer: largeJpeg, mimetype: 'image/jpeg' },
+      mockActor,
+    );
+
+    expect(res.width).toBe(1600);
+    expect(res.height).toBe(1200);
+  });
+
   it('prevents non-owners from deleting an attachment', async () => {
     prisma.attachment.findUnique.mockResolvedValue({
       id: 'att-1',

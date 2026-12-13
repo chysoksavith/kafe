@@ -33,6 +33,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
+  loaded: [];
   selectSpot: [spotId: string];
   closePopup: [];
   dropPin: [coordinates: LngLatTuple];
@@ -327,6 +328,7 @@ onMounted(() => {
       emit('update:bearing', map.getBearing());
       emitCurrentBounds();
     }
+    emit('loaded');
   });
 
   map.on('moveend', () => {

@@ -96,6 +96,42 @@ const { activeTooltip, showTooltip, hideTooltip } = useSidebarTooltip();
         type="button"
         class="flex h-10 w-10 items-center justify-center rounded-xl transition cursor-pointer"
         :class="
+          activeFilter === 'mine'
+            ? 'bg-primary text-primary-content shadow-xs'
+            : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
+        "
+        :aria-label="t('map.myPins')"
+        @click="emit('selectFilter', 'mine')"
+        @mouseenter="showTooltip($event, t('map.myPins'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('map.myPins'))"
+        @blur="hideTooltip"
+      >
+        <i class="fa-solid fa-map-pin text-sm" />
+      </button>
+
+      <button
+        type="button"
+        class="flex h-10 w-10 items-center justify-center rounded-xl transition cursor-pointer"
+        :class="
+          activeFilter === 'public'
+            ? 'bg-primary text-primary-content shadow-xs'
+            : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
+        "
+        :aria-label="t('map.publicPins')"
+        @click="emit('selectFilter', 'public')"
+        @mouseenter="showTooltip($event, t('map.publicPins'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('map.publicPins'))"
+        @blur="hideTooltip"
+      >
+        <i class="fa-solid fa-globe text-sm" />
+      </button>
+
+      <button
+        type="button"
+        class="flex h-10 w-10 items-center justify-center rounded-xl transition cursor-pointer"
+        :class="
           activeFilter === 'nearby'
             ? 'bg-primary text-primary-content shadow-xs'
             : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'

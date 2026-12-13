@@ -25,7 +25,9 @@ const {
   selectedPlaceId,
   selectedPlace,
   userLocation,
+  nearbyRadiusKm,
   viewportBbox,
+  isLoading,
   isSubmitting,
   loadPlaces,
   getPlaceById,
@@ -88,6 +90,7 @@ const mapRef = ref<{
   resetNorth: () => void;
   flyTo: (center?: LngLatTuple, zoom?: number) => void;
 } | null>(null);
+const isMapReady = ref(false);
 
 const pendingFlyToCoords = ref<LngLatTuple | null>(null);
 
@@ -136,6 +139,12 @@ watch(selectedCategorySlug, () => {
 
 watch(activeFilter, () => {
   void loadPlaces();
+});
+
+watch(nearbyRadiusKm, () => {
+  if (activeFilter.value === 'nearby' && userLocation.value) {
+    void loadPlaces();
+  }
 });
 
 /** Updates the viewport bounding box and triggers a debounced places fetch. */
@@ -273,8 +282,8 @@ async function handleRemoveSpot(spotId: string) {
 
 /** Switches the active filter and opens the places panel. */
 function selectFilter(filter: SpotFilter) {
-  if (filter === 'saved' && !user.value) {
-    toast.warning(t('place.signInToSave'));
+  if ((filter === 'saved' || filter === 'mine') && !user.value) {
+    toast.warning(filter === 'saved' ? t('place.signInToSave') : t('place.signInToViewMyPins'));
     void navigateTo('/login');
     return;
   }
@@ -340,15 +349,27 @@ function handleResetView() {
       <MapPlacesDrawer
         :is-open="isPanelOpen"
         :spots="filteredPlaces"
-        :categories="categories"
         :search-query="searchQuery"
-        :selected-category-slug="selectedCategorySlug"
         :selected-spot-id="selectedPlaceId"
+        :active-filter="activeFilter"
+        :nearby-radius-km="nearbyRadiusKm"
+        :has-user-location="Boolean(userLocation)"
+        :is-locating="isLocating"
+        :is-loading="isLoading"
         :usage="usage"
         @close="isPanelOpen = false"
         @update:search-query="searchQuery = $event"
-        @select-category="selectedCategorySlug = $event"
+        @update:nearby-radius-km="nearbyRadiusKm = $event"
+        @retry-location="handleLocateMe"
         @select-spot="handleSelectSpot"
+      />
+
+      <!-- Floating Top Category Filter Bar -->
+      <MapCategoryBar
+        :categories="categories"
+        :selected-category-slug="selectedCategorySlug"
+        :is-panel-open="isPanelOpen"
+        @select-category="selectedCategorySlug = $event"
       />
 
       <ClientOnly>
@@ -360,6 +381,7 @@ function handleResetView() {
           :style-id="activeStyleId"
           :is-drop-pin-mode="isDropPinMode"
           :user-location="userLocation"
+          @loaded="isMapReady = true"
           @select-spot="handleSelectSpot"
           @close-popup="selectedPlaceId = null"
           @drop-pin="handleDropPin"
@@ -379,19 +401,89 @@ function handleResetView() {
           </template>
         </MapView>
         <template #fallback>
-          <div class="flex h-full w-full items-center justify-center bg-base-100">
-            <div class="flex flex-col items-center gap-3 text-base-content/60">
-              <span class="loading loading-spinner loading-md text-primary" />
-              <span class="text-sm font-medium">{{ t('map.loadingMap') }}</span>
+          <div
+            class="relative flex h-full w-full items-center justify-center overflow-hidden bg-base-200/75"
+          >
+            <!-- Subtle Map Grid Backdrop -->
+            <div
+              class="pointer-events-none absolute inset-0 opacity-45"
+              style="
+                background-image:
+                  linear-gradient(to right, rgb(0 0 0 / 0.05) 1px, transparent 1px),
+                  linear-gradient(to bottom, rgb(0 0 0 / 0.05) 1px, transparent 1px);
+                background-size: 48px 48px;
+              "
+            />
+
+            <!-- Ambient Skeleton Pin Markers -->
+            <span
+              class="skeleton absolute top-1/4 left-1/4 h-7 w-7 rounded-full opacity-60"
+            />
+            <span
+              class="skeleton absolute top-1/3 right-1/4 h-6 w-6 rounded-full opacity-50"
+            />
+            <span
+              class="skeleton absolute bottom-1/3 left-1/3 h-6 w-6 rounded-full opacity-50"
+            />
+
+            <!-- Centered Loading Indicator -->
+            <div class="relative z-10 flex flex-col items-center gap-3">
+              <div class="relative flex h-11 w-11 items-center justify-center">
+                <span
+                  class="absolute inline-flex h-full w-full animate-ping rounded-2xl bg-primary/20"
+                />
+                <span
+                  class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+                >
+                  <i class="fa-solid fa-location-dot text-lg" />
+                </span>
+              </div>
+              <span class="text-sm font-semibold text-base-content">{{ t('map.loadingMap') }}</span>
+              <progress class="progress progress-primary h-1 w-32" />
             </div>
           </div>
         </template>
       </ClientOnly>
 
+      <!-- Initial Map Loading Overlay (stays visible until MapLibre finishes loading) -->
+      <Transition
+        leave-active-class="transition-opacity duration-300 ease-out"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="!isMapReady"
+          class="absolute inset-0 z-30 flex h-full w-full items-center justify-center overflow-hidden bg-base-200/85 backdrop-blur-xs"
+        >
+          <div
+            class="pointer-events-none absolute inset-0 opacity-45"
+            style="
+              background-image:
+                linear-gradient(to right, rgb(0 0 0 / 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgb(0 0 0 / 0.05) 1px, transparent 1px);
+              background-size: 48px 48px;
+            "
+          />
+          <span class="skeleton absolute top-1/4 left-1/4 h-7 w-7 rounded-full opacity-60" />
+          <span class="skeleton absolute top-1/3 right-1/4 h-6 w-6 rounded-full opacity-50" />
+          <span class="skeleton absolute bottom-1/3 left-1/3 h-6 w-6 rounded-full opacity-50" />
+          <div class="relative z-10 flex flex-col items-center gap-3">
+            <div class="relative flex h-11 w-11 items-center justify-center">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-2xl bg-primary/20" />
+              <span class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <i class="fa-solid fa-location-dot text-lg" />
+              </span>
+            </div>
+            <span class="text-sm font-semibold text-base-content">{{ t('map.loadingMap') }}</span>
+            <progress class="progress progress-primary h-1 w-32" />
+          </div>
+        </div>
+      </Transition>
+
       <!-- Drop Pin Mode Banner -->
       <div
         v-if="isDropPinMode"
-        class="pointer-events-auto absolute top-4 left-1/2 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-primary/30 bg-base-100/95 px-4 py-1.5 text-xs font-semibold text-primary shadow-md backdrop-blur-md"
+        class="pointer-events-auto absolute top-18 left-1/2 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-primary/30 bg-base-100/95 px-4 py-1.5 text-xs font-semibold text-primary shadow-md backdrop-blur-md"
       >
         <i class="fa-solid fa-location-dot shrink-0" />
         <span class="truncate">{{ t('place.dropPinPrompt') }}</span>
@@ -403,7 +495,7 @@ function handleResetView() {
       <!-- Location Error Notice -->
       <div
         v-else-if="locationError"
-        class="pointer-events-auto absolute top-4 left-1/2 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-error/30 bg-base-100/95 px-4 py-1.5 text-xs font-medium text-error shadow-md"
+        class="pointer-events-auto absolute top-18 left-1/2 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-error/30 bg-base-100/95 px-4 py-1.5 text-xs font-medium text-error shadow-md"
       >
         <i class="fa-solid fa-circle-exclamation shrink-0" />
         <span class="truncate">{{ locationError }}</span>

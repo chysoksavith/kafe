@@ -25,6 +25,7 @@ export function usePlaces() {
   const selectedCategorySlug = ref<string | null>(null);
   const selectedPlaceId = ref<string | null>(null);
   const userLocation = ref<LngLatTuple | null>(null);
+  const nearbyRadiusKm = ref(DEFAULT_NEARBY_RADIUS_KM);
   const viewportBbox = ref<MapBbox | null>(null);
   const isLoading = ref(false);
   const isSubmitting = ref(false);
@@ -33,7 +34,12 @@ export function usePlaces() {
 
   /** Fetches visible places from the API using current viewport and filter state. */
   async function loadPlaces() {
-    if (activeFilter.value === 'saved' && !user.value) {
+    if ((activeFilter.value === 'saved' || activeFilter.value === 'mine') && !user.value) {
+      places.value = [];
+      return;
+    }
+
+    if (activeFilter.value === 'nearby' && !userLocation.value) {
       places.value = [];
       return;
     }
@@ -42,7 +48,11 @@ export function usePlaces() {
     try {
       const query: Record<string, string | number> = { limit: 100 };
 
-      if (viewportBbox.value && activeFilter.value !== 'saved') {
+      if (
+        viewportBbox.value &&
+        activeFilter.value !== 'saved' &&
+        activeFilter.value !== 'nearby'
+      ) {
         query.bbox = viewportBbox.value.join(',');
       }
 
@@ -55,13 +65,17 @@ export function usePlaces() {
         query.categorySlug = selectedCategorySlug.value;
       }
 
-      if (activeFilter.value === 'saved') {
-        query.filter = 'saved';
+      if (
+        activeFilter.value === 'saved' ||
+        activeFilter.value === 'mine' ||
+        activeFilter.value === 'public'
+      ) {
+        query.filter = activeFilter.value;
       } else if (activeFilter.value === 'nearby' && userLocation.value) {
         query.filter = 'nearby';
         query.lng = userLocation.value[0];
         query.lat = userLocation.value[1];
-        query.radiusKm = DEFAULT_NEARBY_RADIUS_KM;
+        query.radiusKm = nearbyRadiusKm.value;
       }
 
       const res = await api<ApiResponse<ListPlacesResponse>>('/places', { query });
@@ -164,6 +178,7 @@ export function usePlaces() {
     selectedPlaceId,
     selectedPlace,
     userLocation,
+    nearbyRadiusKm,
     viewportBbox,
     isLoading,
     isSubmitting,

@@ -128,6 +128,57 @@ describe('PlacesService', () => {
     );
   });
 
+  it('sorts nearby places closest-first, filters outside radiusKm, and includes distanceKm', async () => {
+    const nearPlace = makePlaceRecord({ id: 'near', lat: 11.558, lng: 104.929 });
+    const midPlace = makePlaceRecord({ id: 'mid', lat: 11.568, lng: 104.935 });
+    const cornerOutsidePlace = makePlaceRecord({ id: 'corner', lat: 11.58, lng: 104.955 });
+    prisma.place.findMany.mockResolvedValue([midPlace, cornerOutsidePlace, nearPlace]);
+
+    const result = await service.listPlaces(
+      { filter: 'nearby', lat: 11.5564, lng: 104.9282, radiusKm: 3 },
+      mockActor,
+    );
+
+    expect(result.items.map((item) => item.id)).toEqual(['near', 'mid']);
+    expect(result.items[0]?.distanceKm).toBeDefined();
+    expect(result.items[0]!.distanceKm!).toBeLessThan(result.items[1]!.distanceKm!);
+  });
+
+  it('filters mine places by actorId and requires authentication', async () => {
+    await expect(service.listPlaces({ filter: 'mine' })).rejects.toThrow(UnauthorizedException);
+
+    prisma.place.findMany.mockResolvedValue([makePlaceRecord({ id: 'mine-1' })]);
+    const result = await service.listPlaces({ filter: 'mine' }, mockActor);
+
+    expect(result.items).toHaveLength(1);
+    expect(prisma.place.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: expect.arrayContaining([{ authorId: mockActor.id }]),
+        }),
+      }),
+    );
+  });
+
+  it('filters public places excluding current actor own pins when signed in', async () => {
+    prisma.place.findMany.mockResolvedValue([
+      makePlaceRecord({ id: 'pub-1', authorId: 'other-user' }),
+    ]);
+
+    const result = await service.listPlaces({ filter: 'public' }, mockActor);
+
+    expect(result.items).toHaveLength(1);
+    expect(prisma.place.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: expect.arrayContaining([
+            { visibility: 'PUBLIC', authorId: { not: mockActor.id } },
+          ]),
+        }),
+      }),
+    );
+  });
+
   it('rejects malformed bbox strings', async () => {
     await expect(service.listPlaces({ bbox: 'invalid' }, mockActor)).rejects.toThrow(
       BadRequestException,

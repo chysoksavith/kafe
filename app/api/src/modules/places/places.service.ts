@@ -93,6 +93,7 @@ export interface PlaceResponse {
   canEdit: boolean;
   canDelete: boolean;
   canShare: boolean;
+  distanceKm?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -176,6 +177,23 @@ export class PlacesService {
       andFilters.push({ saves: { some: { userId: actor.id } } });
     }
 
+    if (query.filter === 'mine') {
+      if (!actor) {
+        throw new UnauthorizedException({
+          code: 'AUTH_REQUIRED',
+          message: 'Authentication required to view your pins',
+        });
+      }
+      andFilters.push({ authorId: actor.id });
+    }
+
+    if (query.filter === 'public') {
+      andFilters.push({
+        visibility: 'PUBLIC',
+        ...(actor ? { authorId: { not: actor.id } } : {}),
+      });
+    }
+
     if (query.filter === 'nearby') {
       if (query.lat === undefined || query.lng === undefined || query.radiusKm === undefined) {
         throw new BadRequestException({
@@ -194,6 +212,27 @@ export class PlacesService {
           lte: Math.min(180, query.lng + lngDelta),
         },
       });
+
+      const candidateRows = await this.prisma.place.findMany({
+        where: { AND: andFilters },
+        select: this.buildPlaceSelect(actor?.id),
+      });
+
+      const nearbyEntries = candidateRows
+        .map((place) => ({
+          place,
+          distanceKm: this.calculateDistanceKm(query.lat!, query.lng!, place.lat, place.lng),
+        }))
+        .filter((entry) => entry.distanceKm <= query.radiusKm!)
+        .sort((a, b) => a.distanceKm - b.distanceKm)
+        .slice(0, limit);
+
+      return {
+        items: nearbyEntries.map(({ place, distanceKm }) =>
+          this.serializePlace(place, actor, Math.round(distanceKm * 100) / 100),
+        ),
+        nextCursor: null,
+      };
     }
 
     const rows = await this.prisma.place.findMany({
@@ -817,8 +856,24 @@ export class PlacesService {
     } as const;
   }
 
+  /** Calculates great-circle distance in kilometers between two coordinates. */
+  private calculateDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+    const toRad = (deg: number) => (deg * Math.PI) / 180;
+    const earthRadiusKm = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 2 * earthRadiusKm * Math.asin(Math.sqrt(a));
+  }
+
   /** Serializes a Prisma Place record to the public API response without leaking author email. */
-  private serializePlace(place: PlaceRecord, actor?: AuthenticatedUser): PlaceResponse {
+  private serializePlace(
+    place: PlaceRecord,
+    actor?: AuthenticatedUser,
+    distanceKm?: number,
+  ): PlaceResponse {
     return {
       id: place.id,
       name: place.name,
@@ -846,6 +901,7 @@ export class PlacesService {
       canEdit: this.policy.canEdit(place, actor),
       canDelete: this.policy.canDelete(place, actor),
       canShare: this.policy.canShare(place, actor),
+      ...(distanceKm !== undefined ? { distanceKm } : {}),
       createdAt: place.createdAt.toISOString(),
       updatedAt: place.updatedAt.toISOString(),
     };

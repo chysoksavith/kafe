@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import type { CategoryItem, Place, UserUsage } from '~/types/map';
+import type { Place, SpotFilter, UserUsage } from '~/types/map';
+
+const NEARBY_RADIUS_OPTIONS = [1, 3, 5, 10] as const;
 
 const props = defineProps<{
   isOpen: boolean;
   spots: Place[];
-  categories: CategoryItem[];
   searchQuery: string;
-  selectedCategorySlug: string | null;
   selectedSpotId: string | null;
+  activeFilter: SpotFilter;
+  nearbyRadiusKm: number;
+  hasUserLocation: boolean;
+  isLocating?: boolean;
+  isLoading?: boolean;
   usage?: UserUsage | null;
 }>();
 
@@ -23,12 +28,34 @@ const isLimitReached = computed(
 const emit = defineEmits<{
   close: [];
   'update:searchQuery': [value: string];
-  selectCategory: [slug: string | null];
+  'update:nearbyRadiusKm': [value: number];
+  retryLocation: [];
   selectSpot: [spotId: string];
 }>();
 
 const { t } = useI18n();
-const { getCategoryLabel, getCategoryIconClass } = useCategories();
+const { categories, getCategoryLabel, getCategoryIconClass } = useCategories();
+
+const categoryBySlug = computed(() => {
+  const map = new Map<string, (typeof categories.value)[number]>();
+  for (const cat of categories.value) {
+    map.set(cat.slug, cat);
+  }
+  return map;
+});
+
+/** Returns the category metadata for a place card. */
+function getSpotCategory(slug: string) {
+  return categoryBySlug.value.get(slug) ?? null;
+}
+
+/** Formats a kilometer distance into meters or kilometers for display. */
+function formatDistance(distanceKm: number): string {
+  if (distanceKm < 1) {
+    return t('map.distanceMeters', { distance: Math.round(distanceKm * 1000) });
+  }
+  return t('map.distanceKm', { distance: distanceKm.toFixed(1) });
+}
 </script>
 
 <template>
@@ -61,7 +88,7 @@ const { getCategoryLabel, getCategoryIconClass } = useCategories();
       v-if="isOpen"
       class="absolute inset-y-0 left-0 z-20 flex h-full w-full max-w-sm flex-col border-r border-base-300/80 bg-base-100 shadow-xl sm:w-80 md:w-92"
     >
-      <!-- Search Bar + Filter Pills -->
+      <!-- Search Bar -->
       <div class="flex flex-col gap-3 border-b border-base-200 p-3.5">
         <div class="flex items-center gap-2">
           <label
@@ -99,50 +126,6 @@ const { getCategoryLabel, getCategoryIconClass } = useCategories();
           />
         </div>
 
-        <!-- Dynamic Category Filter Pills -->
-        <div
-          v-if="categories.length > 0"
-          class="scrollbar-thin flex items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-1.5"
-        >
-          <button
-            type="button"
-            class="shrink-0 rounded-full border px-2.5 py-1 text-xs transition cursor-pointer"
-            :class="
-              selectedCategorySlug === null
-                ? 'border-primary bg-primary/10 font-semibold text-primary'
-                : 'border-base-300 bg-base-100 font-medium text-base-content/70 hover:bg-base-200/70'
-            "
-            @click="emit('selectCategory', null)"
-          >
-            {{ t('map.allCategories') }}
-          </button>
-          <button
-            v-for="cat in categories"
-            :key="cat.id"
-            type="button"
-            class="flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition cursor-pointer"
-            :class="
-              selectedCategorySlug === cat.slug
-                ? 'border-primary bg-primary/10 font-semibold text-primary'
-                : 'border-base-300 bg-base-100 font-medium text-base-content/70 hover:bg-base-200/70'
-            "
-            @click="emit('selectCategory', selectedCategorySlug === cat.slug ? null : cat.slug)"
-          >
-            <i
-              v-if="getCategoryIconClass(cat.icon)"
-              :class="getCategoryIconClass(cat.icon)"
-              class="text-[11px]"
-              :style="cat.color ? { color: cat.color } : undefined"
-            />
-            <span
-              v-else-if="cat.color"
-              class="h-2 w-2 rounded-full"
-              :style="{ backgroundColor: cat.color }"
-            />
-            <span>{{ getCategoryLabel(cat) }}</span>
-          </button>
-        </div>
-
         <div class="flex items-center justify-between gap-2">
           <p class="text-xs font-medium text-base-content/55">
             {{ t('map.resultsCount', { count: spots.length }) }}
@@ -164,6 +147,32 @@ const { getCategoryLabel, getCategoryIconClass } = useCategories();
           </span>
         </div>
 
+        <!-- Nearby Radius Selector -->
+        <div
+          v-if="activeFilter === 'nearby'"
+          class="flex items-center justify-between gap-2 rounded-xl bg-base-200/60 px-2.5 py-1.5"
+        >
+          <span class="text-xs font-medium text-base-content/65">
+            {{ t('map.nearbyRadius') }}
+          </span>
+          <div class="flex items-center gap-1">
+            <button
+              v-for="radius in NEARBY_RADIUS_OPTIONS"
+              :key="radius"
+              type="button"
+              class="rounded-lg px-2 py-0.5 text-xs font-medium transition cursor-pointer"
+              :class="
+                nearbyRadiusKm === radius
+                  ? 'bg-primary text-primary-content shadow-xs'
+                  : 'text-base-content/70 hover:bg-base-100'
+              "
+              @click="emit('update:nearbyRadiusKm', radius)"
+            >
+              {{ t('map.distanceKm', { distance: radius }) }}
+            </button>
+          </div>
+        </div>
+
         <p
           v-if="isLimitReached && usage?.maxPlaces !== null && usage?.maxPlaces !== undefined"
           class="rounded-xl border border-warning/40 bg-warning/10 px-2.5 py-1.5 text-[11px] leading-snug text-warning-content"
@@ -175,37 +184,173 @@ const { getCategoryLabel, getCategoryIconClass } = useCategories();
       <!-- Places List -->
       <div class="scrollbar-thin flex-1 overflow-y-auto overscroll-y-contain p-3">
         <div
-          v-if="spots.length === 0"
+          v-if="activeFilter === 'nearby' && !hasUserLocation"
+          class="flex h-full flex-col items-center justify-center gap-3 px-4 text-center text-base-content/60"
+        >
+          <span
+            v-if="isLocating"
+            class="loading loading-spinner loading-md text-primary"
+          />
+          <i
+            v-else
+            class="fa-solid fa-location-crosshairs text-2xl text-primary/60"
+          />
+          <p class="text-sm font-medium">
+            {{ isLocating ? t('map.locatingYou') : t('map.nearbyNeedsLocation') }}
+          </p>
+          <UiButton
+            v-if="!isLocating"
+            variant="primary"
+            size="sm"
+            icon="fa-solid fa-location-crosshairs text-xs"
+            @click="emit('retryLocation')"
+          >
+            {{ t('map.retryLocation') }}
+          </UiButton>
+        </div>
+
+        <div v-else-if="isLoading" class="flex flex-col gap-2.5" aria-busy="true">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="flex items-stretch gap-3 rounded-2xl border border-base-300/70 bg-base-100 p-2.5"
+          >
+            <div class="flex min-w-0 flex-1 flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="skeleton h-4 w-16 rounded-md" />
+                <div class="skeleton h-3.5 w-10 rounded-md" />
+              </div>
+              <div class="skeleton h-4 w-3/4 rounded-md" />
+              <div class="skeleton h-3 w-1/2 rounded-md" />
+              <div class="skeleton h-3 w-full rounded-md" />
+            </div>
+            <div class="skeleton h-20 w-20 shrink-0 self-center rounded-xl" />
+          </div>
+        </div>
+
+        <div
+          v-else-if="spots.length === 0"
           class="flex h-full flex-col items-center justify-center gap-2 text-center text-base-content/50"
         >
           <i class="fa-solid fa-map-pin text-xl text-primary/40" />
           <p class="text-sm font-medium">{{ t('map.noPlacesYet') }}</p>
         </div>
 
-        <div v-else class="flex flex-col gap-2">
+        <div v-else class="flex flex-col gap-2.5">
           <button
             v-for="spot in spots"
             :key="spot.id"
             type="button"
-            class="flex flex-col gap-1 rounded-xl border p-3 text-left transition cursor-pointer"
+            class="group flex items-stretch gap-3 rounded-2xl border p-2.5 text-left transition cursor-pointer"
             :class="
               spot.id === selectedSpotId
-                ? 'border-primary bg-primary/5'
-                : 'border-base-300/70 bg-base-100 hover:border-base-300 hover:bg-base-200/40'
+                ? 'border-primary bg-primary/5 shadow-sm'
+                : 'border-base-300/70 bg-base-100 hover:border-base-300 hover:bg-base-200/40 hover:shadow-xs'
             "
             @click="emit('selectSpot', spot.id)"
           >
-            <div class="flex items-start justify-between gap-2">
-              <span class="text-sm font-semibold text-base-content">{{ spot.name }}</span>
-              <i
-                v-if="spot.saved"
-                class="fa-solid fa-bookmark text-xs text-primary"
-              />
+            <!-- Left: Details -->
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex min-w-0 items-center gap-1.5">
+                  <span
+                    v-if="getSpotCategory(spot.categorySlug)"
+                    class="inline-flex max-w-full items-center gap-1 truncate rounded-md bg-base-200/80 px-1.5 py-0.5 text-[11px] font-medium text-base-content/75"
+                  >
+                    <i
+                      v-if="getCategoryIconClass(getSpotCategory(spot.categorySlug)?.icon)"
+                      :class="getCategoryIconClass(getSpotCategory(spot.categorySlug)?.icon)"
+                      class="text-[10px]"
+                      :style="
+                        getSpotCategory(spot.categorySlug)?.color
+                          ? { color: getSpotCategory(spot.categorySlug)?.color ?? undefined }
+                          : undefined
+                      "
+                    />
+                    <span class="truncate">
+                      {{ getCategoryLabel(getSpotCategory(spot.categorySlug)!) }}
+                    </span>
+                  </span>
+                  <span
+                    v-if="spot.visibility === 'PRIVATE'"
+                    class="shrink-0 rounded-md border border-base-300 bg-base-200 px-1.5 py-0.5 text-[10px] font-semibold text-base-content/70"
+                  >
+                    {{ t('place.privateBadge') }}
+                  </span>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <span
+                    v-if="spot.distanceKm !== undefined"
+                    class="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary"
+                  >
+                    {{ formatDistance(spot.distanceKm) }}
+                  </span>
+                  <i
+                    v-if="spot.saved"
+                    class="fa-solid fa-bookmark text-xs text-primary"
+                  />
+                </div>
+              </div>
+
+              <h3 class="truncate text-sm font-bold leading-snug text-base-content">
+                {{ spot.name }}
+              </h3>
+
+              <p
+                v-if="spot.neighborhood"
+                class="flex items-center gap-1 truncate text-xs text-base-content/60"
+              >
+                <i class="fa-solid fa-location-dot shrink-0 text-[10px] text-base-content/45" />
+                <span class="truncate">{{ spot.neighborhood }}</span>
+              </p>
+
+              <p
+                v-if="spot.notes"
+                class="line-clamp-2 text-xs leading-relaxed text-base-content/65"
+              >
+                {{ spot.notes }}
+              </p>
             </div>
-            <span class="text-xs text-base-content/60">{{ spot.neighborhood }}</span>
-            <p v-if="spot.notes" class="line-clamp-2 text-xs text-base-content/75">
-              {{ spot.notes }}
-            </p>
+
+            <!-- Right: Thumbnail or Category Placeholder -->
+            <div
+              class="relative h-20 w-20 shrink-0 self-center overflow-hidden rounded-xl border border-base-300/70 bg-base-200/70"
+            >
+              <template v-if="spot.images?.length">
+                <img
+                  :src="spot.images[0]!.url"
+                  :alt="spot.images[0]!.altText ?? spot.name"
+                  class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <span
+                  v-if="spot.images.length > 1"
+                  class="absolute right-1 bottom-1 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white"
+                >
+                  +{{ spot.images.length - 1 }}
+                </span>
+              </template>
+              <div
+                v-else
+                class="flex h-full w-full items-center justify-center text-base-content/35"
+                :style="
+                  getSpotCategory(spot.categorySlug)?.color
+                    ? {
+                        backgroundColor: `${getSpotCategory(spot.categorySlug)!.color}16`,
+                        color: getSpotCategory(spot.categorySlug)!.color ?? undefined,
+                      }
+                    : undefined
+                "
+              >
+                <i
+                  :class="
+                    getCategoryIconClass(getSpotCategory(spot.categorySlug)?.icon) ??
+                    'fa-solid fa-location-dot'
+                  "
+                  class="text-xl opacity-80"
+                />
+              </div>
+            </div>
           </button>
         </div>
       </div>

@@ -14,7 +14,7 @@ export interface MapStyleOption {
   style: string | StyleSpecification;
 }
 
-export type SpotFilter = 'all' | 'nearby' | 'saved';
+export type SpotFilter = 'all' | 'nearby' | 'saved' | 'mine' | 'public';
 
 export type PlaceVisibility = 'PUBLIC' | 'PRIVATE';
 
@@ -61,6 +61,7 @@ export interface Place {
   canEdit: boolean;
   canDelete: boolean;
   canShare: boolean;
+  distanceKm?: number;
   createdAt: string;
   updatedAt: string;
 }

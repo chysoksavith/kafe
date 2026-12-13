@@ -68,6 +68,15 @@ export const en = {
     openPanel: 'Open places panel',
     collapsePanel: 'Collapse panel',
     allCategories: 'All',
+    myPins: 'My Pins',
+    publicPins: 'Public',
+    locatingYou: 'Locating your position…',
+    nearbyNeedsLocation: 'Enable location access to find places near you.',
+    retryLocation: 'Enable location',
+    nearbyRadius: 'Radius',
+    distanceMeters: '{distance} m',
+    distanceKm: '{distance} km',
+    directions: 'Directions',
   },
   place: {
     add: 'Drop a pin',
@@ -75,6 +84,7 @@ export const en = {
     dropPinPrompt: 'Click anywhere on the map to drop a pin',
     signInToPin: 'Sign in to drop a pin on the map.',
     signInToSave: 'Sign in to save favorite places.',
+    signInToViewMyPins: 'Sign in to view your own pins.',
     privateBadge: 'Private',
     form: {
       name: 'Place Name',
@@ -125,7 +135,9 @@ export const en = {
     images: {
       label: 'Photos',
       addPhotos: 'Add photos',
+      dropzoneTitle: 'Drop your images here or click to browse',
       hint: 'JPEG, PNG, or WebP up to 5 MB ({used}/{max})',
+      uploading: 'Uploading {count}…',
       coverBadge: 'Cover',
       setAsCover: 'Set as cover',
       removePhoto: 'Remove photo',

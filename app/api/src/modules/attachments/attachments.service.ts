@@ -34,6 +34,7 @@ export interface AttachmentResponse {
 }
 
 const MAX_PENDING_ATTACHMENTS = 10;
+const MAX_IMAGE_DIMENSION = 1600;
 const ORPHAN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -66,7 +67,7 @@ export class AttachmentsService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /** Validates magic bytes, strips EXIF via sharp WebP conversion, and stores the upload. */
+  /** Validates magic bytes, resizes oversized images, strips EXIF via sharp WebP conversion, and stores the upload. */
   async uploadImage(
     file: UploadedImageFile | undefined,
     actor: AuthenticatedUser,
@@ -100,6 +101,12 @@ export class AttachmentsService implements OnModuleInit, OnModuleDestroy {
     try {
       processed = await sharp(file.buffer)
         .rotate()
+        .resize({
+          width: MAX_IMAGE_DIMENSION,
+          height: MAX_IMAGE_DIMENSION,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
         .webp({ quality: 82 })
         .toBuffer({ resolveWithObject: true });
     } catch {

@@ -68,6 +68,15 @@ export const km = {
     openPanel: 'បើកផ្ទាំងទីតាំង',
     collapsePanel: 'បង្រួមផ្ទាំង',
     allCategories: 'ទាំងអស់',
+    myPins: 'ម្ជុលរបស់ខ្ញុំ',
+    publicPins: 'សាធារណៈ',
+    locatingYou: 'កំពុងកំណត់ទីតាំងរបស់អ្នក…',
+    nearbyNeedsLocation: 'សូមបើកការចូលប្រើទីតាំង ដើម្បីស្វែងរកកន្លែងក្បែរអ្នក។',
+    retryLocation: 'បើកទីតាំង',
+    nearbyRadius: 'ចម្ងាយ',
+    distanceMeters: '{distance} ម.',
+    distanceKm: '{distance} គ.ម.',
+    directions: 'ទិសដៅ',
   },
   place: {
     add: 'ដាក់ម្ជុលថ្មី',
@@ -75,6 +84,7 @@ export const km = {
     dropPinPrompt: 'ចុចលើផែនទីត្រង់ណាក៏បាន ដើម្បីដាក់ម្ជុល',
     signInToPin: 'សូមចូលគណនីដើម្បីដាក់ម្ជុលលើផែនទី។',
     signInToSave: 'សូមចូលគណនីដើម្បីរក្សាទុកទីតាំងដែលអ្នកចូលចិត្ត។',
+    signInToViewMyPins: 'សូមចូលគណនីដើម្បីមើលម្ជុលរបស់អ្នក។',
     privateBadge: 'ឯកជន',
     form: {
       name: 'ឈ្មោះទីតាំង',
@@ -125,7 +135,9 @@ export const km = {
     images: {
       label: 'រូបភាព',
       addPhotos: 'បន្ថែមរូបភាព',
+      dropzoneTitle: 'ទម្លាក់រូបភាពនៅទីនេះ ឬចុចដើម្បីជ្រើសរើស',
       hint: 'JPEG, PNG ឬ WebP ទំហំអតិបរមា 5 MB ({used}/{max})',
+      uploading: 'កំពុងបង្ហោះ {count}…',
       coverBadge: 'រូបគម្រប',
       setAsCover: 'កំណត់ជារូបគម្រប',
       removePhoto: 'លុបរូបភាព',

@@ -27,8 +27,8 @@ export class ListPlacesQueryDto {
   categorySlug?: string;
 
   @IsOptional()
-  @IsIn(['all', 'nearby', 'saved'])
-  filter?: 'all' | 'nearby' | 'saved';
+  @IsIn(['all', 'nearby', 'saved', 'mine', 'public'])
+  filter?: 'all' | 'nearby' | 'saved' | 'mine' | 'public';
 
   @IsOptional()
   @Type(() => Number)

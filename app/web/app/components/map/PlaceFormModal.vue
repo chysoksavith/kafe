@@ -17,6 +17,8 @@ interface DraftPlaceImage {
 interface UploadProgressItem {
   tempId: string;
   name: string;
+  size: number;
+  previewUrl: string | null;
   progress: number;
   error: string | null;
 }
@@ -48,6 +50,9 @@ const isPrivate = ref(false);
 const draftImages = ref<DraftPlaceImage[]>([]);
 const uploadQueue = ref<UploadProgressItem[]>([]);
 const fileInputRef = ref<HTMLInputElement | null>(null);
+const isDraggingOver = ref(false);
+const draggedImageIndex = ref<number | null>(null);
+const dragOverImageIndex = ref<number | null>(null);
 
 const maxAttachments = computed(() => props.usage?.maxAttachmentsPerPlace ?? 3);
 const isUploadingImages = computed(() => uploadQueue.value.some((item) => !item.error));
@@ -101,15 +106,47 @@ function syncFormState() {
   draftImages.value = [];
 }
 
-/** Handles multi-file selection, validates client-side, and uploads with progress. */
-async function handleFilesSelected(event: Event) {
+/** Formats byte sizes into readable B / KB / MB labels. */
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${Math.round(bytes / 1024)} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** Dismisses a failed upload item and revokes its local preview URL. */
+function dismissUploadError(tempId: string) {
+  const target = uploadQueue.value.find((item) => item.tempId === tempId);
+  if (target?.previewUrl) {
+    URL.revokeObjectURL(target.previewUrl);
+  }
+  uploadQueue.value = uploadQueue.value.filter((item) => item.tempId !== tempId);
+}
+
+/** Handles dropped files on the attachment dropzone. */
+function handleFilesDropped(event: DragEvent) {
+  isDraggingOver.value = false;
+  const files = Array.from(event.dataTransfer?.files ?? []);
+  if (files.length > 0) {
+    void processSelectedFiles(files);
+  }
+}
+
+/** Handles multi-file selection from the native file input. */
+function handleFilesSelected(event: Event) {
   const input = event.target as HTMLInputElement;
   const files = Array.from(input.files ?? []);
   input.value = '';
-  if (files.length === 0) {
-    return;
+  if (files.length > 0) {
+    void processSelectedFiles(files);
   }
+}
 
+/** Validates and uploads selected image files with per-file progress tracking. */
+async function processSelectedFiles(files: File[]) {
   const remainingSlots = maxAttachments.value - draftImages.value.length;
   if (remainingSlots <= 0) {
     toast.warning(t('place.images.limitReached', { limit: maxAttachments.value }));
@@ -124,19 +161,29 @@ async function handleFilesSelected(event: Event) {
   for (const file of selectedFiles) {
     const validationError = validateImageFile(file);
     const tempId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const previewUrl = import.meta.client ? URL.createObjectURL(file) : null;
 
     if (validationError) {
       const errorMsg =
         validationError === 'FILE_TOO_LARGE'
           ? t('place.images.tooLarge')
           : t('place.images.invalidType');
-      uploadQueue.value.push({ tempId, name: file.name, progress: 0, error: errorMsg });
+      uploadQueue.value.push({
+        tempId,
+        name: file.name,
+        size: file.size,
+        previewUrl,
+        progress: 0,
+        error: errorMsg,
+      });
       continue;
     }
 
     const queueItem = reactive<UploadProgressItem>({
       tempId,
       name: file.name,
+      size: file.size,
+      previewUrl,
       progress: 0,
       error: null,
     });
@@ -151,6 +198,9 @@ async function handleFilesSelected(event: Event) {
         url: uploaded.url,
         isExisting: false,
       });
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
       uploadQueue.value = uploadQueue.value.filter((item) => item.tempId !== tempId);
     } catch (err) {
       const code = (err as { data?: { code?: string } })?.data?.code;
@@ -162,15 +212,49 @@ async function handleFilesSelected(event: Event) {
   }
 }
 
-/** Moves the selected image to index 0 so it becomes the cover photo. */
-function setAsCover(index: number) {
-  if (index <= 0 || index >= draftImages.value.length) {
+/** Starts dragging a photo tile to reorder it. */
+function handleImageDragStart(index: number, event: DragEvent) {
+  draggedImageIndex.value = index;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', String(index));
+  }
+}
+
+/** Tracks the hovered photo tile during drag-and-drop reordering. */
+function handleImageDragOver(index: number) {
+  if (draggedImageIndex.value !== null && draggedImageIndex.value !== index) {
+    dragOverImageIndex.value = index;
+  }
+}
+
+/** Reorders draftImages when a dragged photo is dropped onto another tile. */
+function handleImageDrop(targetIndex: number) {
+  const sourceIndex = draggedImageIndex.value;
+  draggedImageIndex.value = null;
+  dragOverImageIndex.value = null;
+
+  if (
+    sourceIndex === null ||
+    sourceIndex === targetIndex ||
+    sourceIndex < 0 ||
+    sourceIndex >= draftImages.value.length ||
+    targetIndex < 0 ||
+    targetIndex >= draftImages.value.length
+  ) {
     return;
   }
-  const [selected] = draftImages.value.splice(index, 1);
-  if (selected) {
-    draftImages.value.unshift(selected);
+
+  const [moved] = draftImages.value.splice(sourceIndex, 1);
+  if (moved) {
+    draftImages.value.splice(targetIndex, 0, moved);
   }
+}
+
+/** Clears drag state when a photo drag operation ends. */
+function handleImageDragEnd() {
+  draggedImageIndex.value = null;
+  dragOverImageIndex.value = null;
 }
 
 /** Removes an image from the draft list and deletes newly uploaded unattached files. */
@@ -253,9 +337,9 @@ function handleSubmit() {
         @click.self="emit('close')"
       >
         <div
-          class="w-full max-w-md rounded-2xl border border-base-300/80 bg-base-100 p-5 shadow-2xl"
+          class="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-base-300/80 bg-base-100 shadow-2xl"
         >
-          <div class="flex items-center justify-between gap-2 border-b border-base-200 pb-3">
+          <div class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-5 py-3.5">
             <div class="flex items-center gap-2.5">
               <span
                 class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary"
@@ -277,32 +361,14 @@ function handleSubmit() {
             />
           </div>
 
-          <form class="mt-4 flex flex-col gap-3.5" @submit.prevent="handleSubmit">
-            <div
-              v-if="!isEditing && usage"
-              class="flex items-center justify-between rounded-xl border px-3 py-2 text-xs"
-              :class="
-                isLimitReached
-                  ? 'border-warning/40 bg-warning/10 text-warning-content'
-                  : 'border-base-300/70 bg-base-200/50 text-base-content/75'
-              "
-            >
-              <span class="font-medium">{{ t('place.quota.planLabel', { plan: usage.plan.name }) }}</span>
-              <span class="font-semibold tabular-nums">
-                {{
-                  usage.maxPlaces === null
-                    ? t('place.quota.unlimited', { used: usage.usedPlaces })
-                    : t('place.quota.usedOfMax', { used: usage.usedPlaces, max: usage.maxPlaces })
-                }}
-              </span>
-            </div>
-
-            <p
-              v-if="isLimitReached && usage?.maxPlaces !== null && usage?.maxPlaces !== undefined"
-              class="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning-content"
-            >
-              {{ t('place.quota.limitNotice', { limit: usage.maxPlaces, plan: usage.plan.name }) }}
-            </p>
+          <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="handleSubmit">
+            <div class="scrollbar-thin flex flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-4">
+              <p
+                v-if="isLimitReached && usage?.maxPlaces !== null && usage?.maxPlaces !== undefined"
+                class="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning-content"
+              >
+                {{ t('place.quota.limitNotice', { limit: usage.maxPlaces, plan: usage.plan.name }) }}
+              </p>
             <FormInput
               v-model="name"
               :label="t('place.form.name')"
@@ -344,90 +410,160 @@ function handleSubmit() {
             />
 
             <!-- Place Photos -->
-            <div class="space-y-2 rounded-xl border border-base-300/70 bg-base-200/35 p-3">
+            <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <div>
-                  <p class="text-xs font-semibold text-base-content">{{ t('place.images.label') }}</p>
-                  <p class="text-[11px] text-base-content/55">
-                    {{
-                      t('place.images.hint', {
-                        used: draftImages.length,
-                        max: maxAttachments,
-                      })
-                    }}
-                  </p>
-                </div>
-
-                <input
-                  ref="fileInputRef"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  multiple
-                  class="hidden"
-                  @change="handleFilesSelected"
-                />
-                <UiButton
-                  variant="outline"
-                  size="xs"
-                  icon="fa-regular fa-image text-xs"
-                  :disabled="draftImages.length >= maxAttachments"
-                  @click="fileInputRef?.click()"
-                >
-                  {{ t('place.images.addPhotos') }}
-                </UiButton>
+                <span class="text-xs font-semibold text-base-content">
+                  {{ t('place.images.label') }}
+                </span>
+                <span class="text-[11px] font-medium tabular-nums text-base-content/55">
+                  {{ draftImages.length }} / {{ maxAttachments }}
+                </span>
               </div>
 
-              <div v-if="uploadQueue.length > 0" class="space-y-1.5">
+              <input
+                ref="fileInputRef"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                class="hidden"
+                @change="handleFilesSelected"
+              />
+
+              <!-- Drag & Drop Zone -->
+              <button
+                v-if="draftImages.length < maxAttachments"
+                type="button"
+                class="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-4 text-center transition cursor-pointer"
+                :class="
+                  isDraggingOver
+                    ? 'border-primary bg-primary/5 text-primary'
+                    : 'border-base-300 bg-base-200/35 text-base-content/70 hover:border-primary/50 hover:bg-base-200/60'
+                "
+                @click="fileInputRef?.click()"
+                @dragover.prevent="isDraggingOver = true"
+                @dragleave.prevent="isDraggingOver = false"
+                @drop.prevent="handleFilesDropped"
+              >
+                <span
+                  class="flex h-9 w-9 items-center justify-center rounded-xl bg-base-100 text-primary shadow-xs"
+                >
+                  <i class="fa-solid fa-cloud-arrow-up text-sm" />
+                </span>
+                <span class="text-xs font-semibold text-base-content">
+                  {{ t('place.images.dropzoneTitle') }}
+                </span>
+                <span class="text-[11px] text-base-content/55">
+                  {{
+                    t('place.images.hint', {
+                      used: draftImages.length,
+                      max: maxAttachments,
+                    })
+                  }}
+                </span>
+              </button>
+
+              <!-- Upload Progress Queue -->
+              <div v-if="uploadQueue.length > 0" class="space-y-2">
                 <div
                   v-for="item in uploadQueue"
                   :key="item.tempId"
-                  class="rounded-lg bg-base-100 px-2.5 py-1.5 text-[11px]"
+                  class="flex items-center gap-2.5 rounded-xl border p-2"
+                  :class="
+                    item.error
+                      ? 'border-error/30 bg-error/5'
+                      : 'border-base-300/80 bg-base-100'
+                  "
                 >
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="truncate font-medium text-base-content/80">{{ item.name }}</span>
-                    <span v-if="item.error" class="text-error">{{ item.error }}</span>
-                    <span v-else class="tabular-nums text-primary">{{ item.progress }}%</span>
+                  <img
+                    v-if="item.previewUrl"
+                    :src="item.previewUrl"
+                    :alt="item.name"
+                    class="h-10 w-10 shrink-0 rounded-lg border border-base-300/60 object-cover"
+                  />
+                  <span
+                    v-else
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-base-200 text-base-content/50"
+                  >
+                    <i class="fa-regular fa-image text-sm" />
+                  </span>
+
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="truncate font-medium text-base-content">{{ item.name }}</span>
+                      <span
+                        v-if="!item.error"
+                        class="shrink-0 text-[11px] font-semibold tabular-nums text-primary"
+                      >
+                        {{ item.progress }}%
+                      </span>
+                    </div>
+
+                    <p v-if="item.error" class="mt-0.5 text-[11px] text-error">
+                      {{ item.error }}
+                    </p>
+                    <div v-else class="mt-1 flex items-center gap-2">
+                      <progress
+                        class="progress progress-primary h-1.5 flex-1"
+                        :value="item.progress"
+                        max="100"
+                      />
+                      <span class="shrink-0 text-[10px] tabular-nums text-base-content/50">
+                        {{ formatFileSize(item.size) }}
+                      </span>
+                    </div>
                   </div>
-                  <progress
-                    v-if="!item.error"
-                    class="progress progress-primary mt-1 h-1 w-full"
-                    :value="item.progress"
-                    max="100"
+
+                  <UiButton
+                    v-if="item.error"
+                    variant="ghost"
+                    size="xs"
+                    circle
+                    icon="fa-solid fa-xmark text-xs"
+                    class="shrink-0 text-base-content/50 hover:text-error"
+                    :aria-label="t('place.images.removePhoto')"
+                    @click="dismissUploadError(item.tempId)"
                   />
                 </div>
               </div>
 
+              <!-- Uploaded Photos Grid -->
               <div v-if="draftImages.length > 0" class="grid grid-cols-3 gap-2">
                 <div
                   v-for="(img, index) in draftImages"
                   :key="img.attachmentId"
-                  class="group relative aspect-square overflow-hidden rounded-lg border border-base-300 bg-base-200"
+                  draggable="true"
+                  class="group relative aspect-square cursor-grab overflow-hidden rounded-xl border bg-base-200 transition active:cursor-grabbing"
+                  :class="
+                    dragOverImageIndex === index
+                      ? 'border-primary ring-2 ring-primary ring-offset-1'
+                      : draggedImageIndex === index
+                        ? 'border-base-300 opacity-50'
+                        : 'border-base-300'
+                  "
+                  @dragstart="handleImageDragStart(index, $event)"
+                  @dragover.prevent="handleImageDragOver(index)"
+                  @drop.prevent="handleImageDrop(index)"
+                  @dragend="handleImageDragEnd"
                 >
-                  <img :src="img.url" alt="" class="h-full w-full object-cover" />
+                  <img
+                    :src="img.url"
+                    alt=""
+                    draggable="false"
+                    class="h-full w-full object-cover select-none"
+                  />
                   <span
                     v-if="index === 0"
-                    class="badge badge-primary badge-xs absolute top-1 left-1 text-[10px] font-semibold"
+                    class="badge badge-primary badge-xs absolute top-1.5 left-1.5 text-[10px] font-semibold shadow-xs"
                   >
                     {{ t('place.images.coverBadge') }}
                   </span>
-                  <div class="absolute right-1 bottom-1 flex items-center gap-1">
-                    <UiButton
-                      v-if="index > 0"
-                      variant="neutral"
-                      size="xs"
-                      circle
-                      icon="fa-solid fa-star text-[9px]"
-                      class="h-5 min-h-5 w-5 opacity-90"
-                      :title="t('place.images.setAsCover')"
-                      :aria-label="t('place.images.setAsCover')"
-                      @click="setAsCover(index)"
-                    />
+                  <div class="absolute right-1.5 bottom-1.5 flex items-center gap-1">
                     <UiButton
                       variant="error"
                       size="xs"
                       circle
                       icon="fa-solid fa-xmark text-[9px]"
-                      class="h-5 min-h-5 w-5 opacity-90"
+                      class="h-5 min-h-5 w-5 opacity-90 shadow-xs"
                       :aria-label="t('place.images.removePhoto')"
                       @click="removeDraftImage(index)"
                     />
@@ -436,17 +572,18 @@ function handleSubmit() {
               </div>
             </div>
 
-            <div
-              v-if="activeCoordinates"
-              class="flex items-center justify-between rounded-xl bg-base-200/70 px-3 py-2 text-xs text-base-content/70"
-            >
-              <span class="font-medium">{{ t('place.form.coordinates') }}</span>
-              <span class="font-mono tabular-nums">
-                {{ activeCoordinates[1].toFixed(5) }}, {{ activeCoordinates[0].toFixed(5) }}
-              </span>
+              <div
+                v-if="activeCoordinates"
+                class="flex items-center justify-between rounded-xl bg-base-200/70 px-3 py-2 text-xs text-base-content/70"
+              >
+                <span class="font-medium">{{ t('place.form.coordinates') }}</span>
+                <span class="font-mono tabular-nums">
+                  {{ activeCoordinates[1].toFixed(5) }}, {{ activeCoordinates[0].toFixed(5) }}
+                </span>
+              </div>
             </div>
 
-            <div class="mt-1 flex items-center justify-end gap-2 border-t border-base-200 pt-3">
+            <div class="flex shrink-0 items-center justify-end gap-2 border-t border-base-200 px-5 py-3">
               <UiButton variant="ghost" size="sm" @click="emit('close')">
                 {{ t('common.cancel') }}
               </UiButton>
@@ -455,7 +592,7 @@ function handleSubmit() {
                 variant="primary"
                 size="sm"
                 :loading="isSubmitting"
-                :disabled="!name.trim() || !categoryId || !activeCoordinates || isLimitReached"
+                :disabled="!name.trim() || !categoryId || !activeCoordinates || isLimitReached || isUploadingImages"
               >
                 {{ isEditing ? t('place.form.saveChanges') : t('place.form.createSubmit') }}
               </UiButton>
