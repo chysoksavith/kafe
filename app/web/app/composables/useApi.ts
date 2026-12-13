@@ -4,6 +4,7 @@ export const useApi = () => {
   const token = useCookie<string | null>('kafe_token');
   const toast = useToast();
   const { t } = useI18n();
+  const queryDebug = import.meta.dev ? useQueryDebug() : null;
 
   return $fetch.create({
     baseURL: config.public.apiBase,
@@ -14,6 +15,11 @@ export const useApi = () => {
       const headers = new Headers(options.headers);
       headers.set('Authorization', `Bearer ${token.value}`);
       options.headers = headers;
+    },
+    onResponse({ request, options, response }) {
+      if (import.meta.dev && import.meta.client && queryDebug) {
+        queryDebug.recordResponse(request, options.method ?? 'GET', response);
+      }
     },
     onResponseError({ response }) {
       if (!import.meta.client || response.status !== 429) {

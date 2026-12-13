@@ -127,9 +127,15 @@ function formatDistance(distanceKm: number): string {
         </div>
 
         <div class="flex items-center justify-between gap-2">
-          <p class="text-xs font-medium text-base-content/55">
-            {{ t('map.resultsCount', { count: spots.length }) }}
-          </p>
+          <div class="flex items-center gap-1.5">
+            <p class="text-xs font-medium text-base-content/55">
+              {{ t('map.resultsCount', { count: spots.length }) }}
+            </p>
+            <span
+              v-if="isLoading && spots.length > 0"
+              class="loading loading-spinner loading-xs text-primary/60"
+            />
+          </div>
           <span
             v-if="usage"
             class="rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums"
@@ -209,7 +215,7 @@ function formatDistance(distanceKm: number): string {
           </UiButton>
         </div>
 
-        <div v-else-if="isLoading" class="flex flex-col gap-2.5" aria-busy="true">
+        <div v-else-if="isLoading && spots.length === 0" class="flex flex-col gap-2.5" aria-busy="true">
           <div
             v-for="n in 4"
             :key="n"

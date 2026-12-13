@@ -14,4 +14,5 @@ useHead({
     <NuxtPage />
   </NuxtLayout>
   <UiToastContainer />
+  <UiQueryDebugBar />
 </template>
