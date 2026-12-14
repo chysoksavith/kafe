@@ -35,23 +35,6 @@ const { activeTooltip, showTooltip, hideTooltip } = useSidebarTooltip();
       <img src="/images/favicon.ico" :alt="t('brand.name')" class="h-full w-full rounded-lg object-contain" />
     </NuxtLink>
 
-    <!-- Panel Collapse / Expand Toggle -->
-    <button
-      type="button"
-      class="mt-2 flex h-8 w-8 items-center justify-center rounded-lg text-base-content/60 transition hover:bg-base-200 hover:text-base-content cursor-pointer"
-      :aria-label="isPanelOpen ? t('map.collapsePanel') : t('map.openPanel')"
-      @click="emit('togglePanel'); hideTooltip()"
-      @mouseenter="showTooltip($event, isPanelOpen ? t('map.collapsePanel') : t('map.openPanel'))"
-      @mouseleave="hideTooltip"
-      @focus="showTooltip($event, isPanelOpen ? t('map.collapsePanel') : t('map.openPanel'))"
-      @blur="hideTooltip"
-    >
-      <i
-        class="fa-solid text-xs transition-transform duration-200"
-        :class="isPanelOpen ? 'fa-angles-left' : 'fa-angles-right'"
-      />
-    </button>
-
     <div class="my-2.5 h-px w-8 bg-base-300/70" />
 
     <!-- Primary Map Navigation Icons -->

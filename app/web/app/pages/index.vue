@@ -350,7 +350,7 @@ async function handleRemoveSpot(spotId: string) {
   }
 }
 
-/** Switches the active filter and opens the places panel. */
+/** Switches the active filter and opens the places panel (or shows the full map for Explore). */
 function selectFilter(filter: SpotFilter) {
   if ((filter === 'saved' || filter === 'mine' || filter === 'shared') && !user.value) {
     toast.warning(
@@ -365,7 +365,7 @@ function selectFilter(filter: SpotFilter) {
   }
 
   activeFilter.value = filter;
-  isPanelOpen.value = true;
+  isPanelOpen.value = filter !== 'all';
   if (filter === 'nearby' && !userLocation.value) {
     handleLocateMe();
   }
