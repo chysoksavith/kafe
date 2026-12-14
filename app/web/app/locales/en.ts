@@ -104,6 +104,15 @@ export const en = {
       coordinates: 'Pin Coordinates',
       createSubmit: 'Create Place',
       saveChanges: 'Save Changes',
+      tags: 'Tags',
+    },
+    tags: {
+      wifi: 'Wi-Fi',
+      outlets: 'Outlets',
+      quiet: 'Quiet',
+      parking: 'Parking',
+      outdoor: 'Outdoor',
+      lateNight: 'Late Night',
     },
     toast: {
       created: 'Place pinned to the map',

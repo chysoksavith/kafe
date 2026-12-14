@@ -119,6 +119,7 @@ model Place {
   lat          Float
   lng          Float
   visibility   PlaceVisibility @default(PUBLIC)
+  tags         String[]        @default([])
   categoryId   String
   authorId     String
   createdAt    DateTime        @default(now())
@@ -135,6 +136,7 @@ model Place {
   @@index([categoryId])
   @@index([visibility, createdAt])
   @@index([lat, lng])
+  @@index([tags], type: Gin)
 }
 
 model SavedPlace {

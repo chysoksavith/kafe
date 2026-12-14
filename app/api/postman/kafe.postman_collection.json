@@ -873,7 +873,8 @@
                 { "key": "limit", "value": "50" },
                 { "key": "bbox", "value": "104.8,11.5,105.0,11.6", "disabled": true },
                 { "key": "search", "value": "coffee", "disabled": true },
-                { "key": "categorySlug", "value": "cafe", "disabled": true }
+                { "key": "categorySlug", "value": "cafe", "disabled": true },
+                { "key": "tags", "value": "wifi,quiet", "disabled": true }
               ]
             }
           }
@@ -906,7 +907,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Brown Coffee BKK1\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"neighborhood\": \"BKK1\",\n  \"notes\": \"Quiet workspace with good espresso\",\n  \"lat\": 11.5564,\n  \"lng\": 104.9282,\n  \"visibility\": \"PUBLIC\"\n}"
+              "raw": "{\n  \"name\": \"Brown Coffee BKK1\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"neighborhood\": \"BKK1\",\n  \"notes\": \"Quiet workspace with good espresso\",\n  \"lat\": 11.5564,\n  \"lng\": 104.9282,\n  \"visibility\": \"PUBLIC\",\n  \"tags\": [\"wifi\", \"outlets\", \"quiet\"]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/places",
@@ -925,7 +926,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Brown Coffee Roastery\",\n  \"visibility\": \"PRIVATE\"\n}"
+              "raw": "{\n  \"name\": \"Brown Coffee Roastery\",\n  \"visibility\": \"PRIVATE\",\n  \"tags\": [\"wifi\", \"parking\"]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/places/{{placeId}}",

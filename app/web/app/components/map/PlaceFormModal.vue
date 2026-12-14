@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { PLACE_TAG_OPTIONS } from '~/constants/placeTags';
 import type {
   CategoryItem,
   CreatePlacePayload,
   LngLatTuple,
   Place,
+  PlaceTagSlug,
   UpdatePlacePayload,
   UserUsage,
 } from '~/types/map';
@@ -46,6 +48,7 @@ const name = ref('');
 const categoryId = ref('');
 const neighborhood = ref('');
 const notes = ref('');
+const selectedTags = ref<PlaceTagSlug[]>([]);
 const isPrivate = ref(false);
 const draftImages = ref<DraftPlaceImage[]>([]);
 const uploadQueue = ref<UploadProgressItem[]>([]);
@@ -88,6 +91,7 @@ function syncFormState() {
     categoryId.value = props.initialPlace.categoryId;
     neighborhood.value = props.initialPlace.neighborhood;
     notes.value = props.initialPlace.notes;
+    selectedTags.value = [...(props.initialPlace.tags ?? [])];
     isPrivate.value = props.initialPlace.visibility === 'PRIVATE';
     draftImages.value = (props.initialPlace.images ?? []).map((img) => ({
       attachmentId: img.attachmentId,
@@ -102,6 +106,7 @@ function syncFormState() {
   categoryId.value = defaultCat?.id ?? '';
   neighborhood.value = '';
   notes.value = '';
+  selectedTags.value = [];
   isPrivate.value = false;
   draftImages.value = [];
 }
@@ -279,6 +284,15 @@ watch(
   { immediate: true },
 );
 
+/** Toggles a tag chip in the place form selection. */
+function toggleTag(slug: PlaceTagSlug) {
+  if (selectedTags.value.includes(slug)) {
+    selectedTags.value = selectedTags.value.filter((tag) => tag !== slug);
+  } else {
+    selectedTags.value = [...selectedTags.value, slug];
+  }
+}
+
 /** Emits the validated place payload for creation or update. */
 function handleSubmit() {
   if (!activeCoordinates.value || !name.value.trim() || !categoryId.value || isUploadingImages.value) {
@@ -290,6 +304,7 @@ function handleSubmit() {
     categoryId: categoryId.value,
     neighborhood: neighborhood.value.trim(),
     notes: notes.value.trim(),
+    tags: selectedTags.value,
     lng: activeCoordinates.value[0],
     lat: activeCoordinates.value[1],
     visibility: (isPrivate.value ? 'PRIVATE' : 'PUBLIC') as 'PRIVATE' | 'PUBLIC',
@@ -403,11 +418,29 @@ function handleSubmit() {
               size="sm"
             />
 
-            <FormToggle
-              v-model="isPrivate"
-              :label="t('place.form.privateToggle')"
-              size="sm"
-            />
+            <!-- Lightweight Place Attribute Tags -->
+            <div class="space-y-1.5">
+              <span class="text-xs font-semibold text-base-content">
+                {{ t('place.form.tags') }}
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  v-for="tag in PLACE_TAG_OPTIONS"
+                  :key="tag.slug"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition cursor-pointer"
+                  :class="
+                    selectedTags.includes(tag.slug)
+                      ? 'border-primary bg-primary text-primary-content shadow-xs'
+                      : 'border-base-300 bg-base-200/50 text-base-content/75 hover:border-primary/40 hover:text-base-content'
+                  "
+                  @click="toggleTag(tag.slug)"
+                >
+                  <i :class="tag.icon" class="text-[11px]" />
+                  <span>{{ t(tag.labelKey) }}</span>
+                </button>
+              </div>
+            </div>
 
             <!-- Place Photos -->
             <div class="space-y-2.5">
@@ -571,6 +604,12 @@ function handleSubmit() {
                 </div>
               </div>
             </div>
+
+              <FormToggle
+                v-model="isPrivate"
+                :label="t('place.form.privateToggle')"
+                size="sm"
+              />
 
               <div
                 v-if="activeCoordinates"

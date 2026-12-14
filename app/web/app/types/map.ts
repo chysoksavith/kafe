@@ -18,6 +18,8 @@ export type SpotFilter = 'all' | 'nearby' | 'saved' | 'mine' | 'public' | 'share
 
 export type PlaceVisibility = 'PUBLIC' | 'PRIVATE';
 
+export type PlaceTagSlug = 'wifi' | 'outlets' | 'quiet' | 'parking' | 'outdoor' | 'late-night';
+
 export interface CategoryItem {
   id: string;
   slug: string;
@@ -52,6 +54,7 @@ export interface Place {
   notes: string;
   coordinates: LngLatTuple;
   visibility: PlaceVisibility;
+  tags: PlaceTagSlug[];
   categoryId: string;
   categorySlug: string;
   author: PlaceAuthor;
@@ -85,6 +88,7 @@ export interface CreatePlacePayload {
   lat: number;
   lng: number;
   visibility?: PlaceVisibility;
+  tags?: PlaceTagSlug[];
   attachmentIds?: string[];
 }
 

@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import type { CategoryItem } from '~/types/map';
+import { PLACE_TAG_OPTIONS } from '~/constants/placeTags';
+import type { CategoryItem, PlaceTagSlug } from '~/types/map';
 
 defineProps<{
   categories: CategoryItem[];
   selectedCategorySlug: string | null;
+  selectedTags?: PlaceTagSlug[];
   isPanelOpen?: boolean;
 }>();
 
 const emit = defineEmits<{
   selectCategory: [slug: string | null];
+  toggleTag: [slug: PlaceTagSlug];
 }>();
 
 const { t } = useI18n();
@@ -61,6 +64,27 @@ const { getCategoryLabel, getCategoryIconClass } = useCategories();
           :style="{ backgroundColor: cat.color }"
         />
         <span>{{ getCategoryLabel(cat) }}</span>
+      </button>
+    </div>
+
+    <!-- Lightweight Place Attribute Tag Filter Pills -->
+    <div
+      class="scrollbar-thin pointer-events-auto mt-1 flex w-fit max-w-full items-center gap-1.5 overflow-x-auto overscroll-x-contain py-0.5"
+    >
+      <button
+        v-for="tag in PLACE_TAG_OPTIONS"
+        :key="tag.slug"
+        type="button"
+        class="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs backdrop-blur-md transition cursor-pointer"
+        :class="
+          selectedTags?.includes(tag.slug)
+            ? 'border-primary bg-primary text-primary-content font-semibold shadow-sm'
+            : 'border-base-300/80 bg-base-100/90 font-medium text-base-content/75 shadow-xs hover:bg-base-100 hover:text-base-content'
+        "
+        @click="emit('toggleTag', tag.slug)"
+      >
+        <i :class="tag.icon" class="text-[11px]" />
+        <span>{{ t(tag.labelKey) }}</span>
       </button>
     </div>
   </div>

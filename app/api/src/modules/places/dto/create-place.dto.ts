@@ -1,7 +1,9 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsEnum,
+  IsIn,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -11,6 +13,7 @@ import {
   Min,
 } from 'class-validator';
 import { PlaceVisibility } from '../../../generated/prisma/client.js';
+import { PLACE_TAG_SLUGS, type PlaceTagSlug } from '../place-tags.js';
 
 export class CreatePlaceDto {
   @IsString()
@@ -47,6 +50,12 @@ export class CreatePlaceDto {
   @IsOptional()
   @IsEnum(PlaceVisibility)
   visibility?: PlaceVisibility;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(PLACE_TAG_SLUGS.length)
+  @IsIn(PLACE_TAG_SLUGS, { each: true })
+  tags?: PlaceTagSlug[];
 
   @IsOptional()
   @IsArray()

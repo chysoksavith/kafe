@@ -104,6 +104,15 @@ export const km = {
       coordinates: 'កូអរដោនេម្ជុល',
       createSubmit: 'បង្កើតទីតាំង',
       saveChanges: 'រក្សាទុកការផ្លាស់ប្តូរ',
+      tags: 'ស្លាកលក្ខណៈ',
+    },
+    tags: {
+      wifi: 'Wi-Fi',
+      outlets: 'ព្រីភ្លើង',
+      quiet: 'ស្ងាត់',
+      parking: 'ចំណត',
+      outdoor: 'ខាងក្រៅ',
+      lateNight: 'បើកយប់ជ្រៅ',
     },
     toast: {
       created: 'បានដាក់ម្ជុលទីតាំងលើផែនទី',

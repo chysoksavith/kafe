@@ -16,6 +16,7 @@ import type { ReorderPlaceAttachmentsDto } from './dto/reorder-place-attachments
 import type { SharePlaceDto } from './dto/share-place.dto.js';
 import type { UpdatePlaceDto } from './dto/update-place.dto.js';
 import { PlacePolicy } from './place.policy.js';
+import { normalizePlaceTags } from './place-tags.js';
 
 const PLACE_SELECT = {
   id: true,
@@ -25,6 +26,7 @@ const PLACE_SELECT = {
   lat: true,
   lng: true,
   visibility: true,
+  tags: true,
   categoryId: true,
   authorId: true,
   createdAt: true,
@@ -80,6 +82,7 @@ export interface PlaceResponse {
   notes: string;
   coordinates: [number, number];
   visibility: PlaceVisibility;
+  tags: string[];
   categoryId: string;
   categorySlug: string;
   author: {
@@ -146,6 +149,13 @@ export class PlacesService {
 
     if (query.categorySlug) {
       andFilters.push({ category: { slug: query.categorySlug } });
+    }
+
+    if (query.tags) {
+      const selectedTags = normalizePlaceTags(query.tags.split(','));
+      if (selectedTags.length > 0) {
+        andFilters.push({ tags: { hasEvery: selectedTags } });
+      }
     }
 
     const search = query.search?.trim();
@@ -366,6 +376,7 @@ export class PlacesService {
           lat: dto.lat,
           lng: dto.lng,
           visibility: dto.visibility ?? 'PUBLIC',
+          tags: normalizePlaceTags(dto.tags),
           categoryId: dto.categoryId,
           authorId: actor.id,
           ...(attachmentIds.length > 0
@@ -424,6 +435,7 @@ export class PlacesService {
           ...(dto.lat !== undefined ? { lat: dto.lat } : {}),
           ...(dto.lng !== undefined ? { lng: dto.lng } : {}),
           ...(dto.visibility !== undefined ? { visibility: dto.visibility } : {}),
+          ...(dto.tags !== undefined ? { tags: normalizePlaceTags(dto.tags) } : {}),
           ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId } : {}),
         },
         select: this.buildPlaceSelect(actor.id),
@@ -524,6 +536,7 @@ export class PlacesService {
           ...(dto.lat !== undefined ? { lat: dto.lat } : {}),
           ...(dto.lng !== undefined ? { lng: dto.lng } : {}),
           ...(dto.visibility !== undefined ? { visibility: dto.visibility } : {}),
+          ...(dto.tags !== undefined ? { tags: normalizePlaceTags(dto.tags) } : {}),
           ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId } : {}),
         },
         select: this.buildPlaceSelect(actor.id),
@@ -893,6 +906,7 @@ export class PlacesService {
       notes: place.notes,
       coordinates: [place.lng, place.lat],
       visibility: place.visibility,
+      tags: place.tags ?? [],
       categoryId: place.categoryId,
       categorySlug: place.category.slug,
       author: {

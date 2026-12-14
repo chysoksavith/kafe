@@ -72,6 +72,7 @@ export type PlaceCountAggregateOutputType = {
   lat: number
   lng: number
   visibility: number
+  tags: number
   categoryId: number
   authorId: number
   createdAt: number
@@ -126,6 +127,7 @@ export type PlaceCountAggregateInputType = {
   lat?: true
   lng?: true
   visibility?: true
+  tags?: true
   categoryId?: true
   authorId?: true
   createdAt?: true
@@ -227,6 +229,7 @@ export type PlaceGroupByOutputType = {
   lat: number
   lng: number
   visibility: $Enums.PlaceVisibility
+  tags: string[]
   categoryId: string
   authorId: string
   createdAt: Date
@@ -264,6 +267,7 @@ export type PlaceWhereInput = {
   lat?: Prisma.FloatFilter<"Place"> | number
   lng?: Prisma.FloatFilter<"Place"> | number
   visibility?: Prisma.EnumPlaceVisibilityFilter<"Place"> | $Enums.PlaceVisibility
+  tags?: Prisma.StringNullableListFilter<"Place">
   categoryId?: Prisma.StringFilter<"Place"> | string
   authorId?: Prisma.StringFilter<"Place"> | string
   createdAt?: Prisma.DateTimeFilter<"Place"> | Date | string
@@ -284,6 +288,7 @@ export type PlaceOrderByWithRelationInput = {
   lat?: Prisma.SortOrder
   lng?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -307,6 +312,7 @@ export type PlaceWhereUniqueInput = Prisma.AtLeast<{
   lat?: Prisma.FloatFilter<"Place"> | number
   lng?: Prisma.FloatFilter<"Place"> | number
   visibility?: Prisma.EnumPlaceVisibilityFilter<"Place"> | $Enums.PlaceVisibility
+  tags?: Prisma.StringNullableListFilter<"Place">
   categoryId?: Prisma.StringFilter<"Place"> | string
   authorId?: Prisma.StringFilter<"Place"> | string
   createdAt?: Prisma.DateTimeFilter<"Place"> | Date | string
@@ -327,6 +333,7 @@ export type PlaceOrderByWithAggregationInput = {
   lat?: Prisma.SortOrder
   lng?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -349,6 +356,7 @@ export type PlaceScalarWhereWithAggregatesInput = {
   lat?: Prisma.FloatWithAggregatesFilter<"Place"> | number
   lng?: Prisma.FloatWithAggregatesFilter<"Place"> | number
   visibility?: Prisma.EnumPlaceVisibilityWithAggregatesFilter<"Place"> | $Enums.PlaceVisibility
+  tags?: Prisma.StringNullableListFilter<"Place">
   categoryId?: Prisma.StringWithAggregatesFilter<"Place"> | string
   authorId?: Prisma.StringWithAggregatesFilter<"Place"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Place"> | Date | string
@@ -363,6 +371,7 @@ export type PlaceCreateInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
@@ -381,6 +390,7 @@ export type PlaceUncheckedCreateInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   categoryId: string
   authorId: string
   createdAt?: Date | string
@@ -399,6 +409,7 @@ export type PlaceUpdateInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
@@ -417,6 +428,7 @@ export type PlaceUncheckedUpdateInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -435,6 +447,7 @@ export type PlaceCreateManyInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   categoryId: string
   authorId: string
   createdAt?: Date | string
@@ -449,6 +462,7 @@ export type PlaceUpdateManyMutationInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -461,6 +475,7 @@ export type PlaceUncheckedUpdateManyInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -477,6 +492,14 @@ export type PlaceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type PlaceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -485,6 +508,7 @@ export type PlaceCountOrderByAggregateInput = {
   lat?: Prisma.SortOrder
   lng?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -618,6 +642,10 @@ export type PlaceUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.PlaceScalarWhereInput | Prisma.PlaceScalarWhereInput[]
 }
 
+export type PlaceCreatetagsInput = {
+  set: string[]
+}
+
 export type FloatFieldUpdateOperationsInput = {
   set?: number
   increment?: number
@@ -628,6 +656,11 @@ export type FloatFieldUpdateOperationsInput = {
 
 export type EnumPlaceVisibilityFieldUpdateOperationsInput = {
   set?: $Enums.PlaceVisibility
+}
+
+export type PlaceUpdatetagsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type PlaceCreateNestedOneWithoutSavesInput = {
@@ -694,6 +727,7 @@ export type PlaceCreateWithoutAuthorInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
@@ -711,6 +745,7 @@ export type PlaceUncheckedCreateWithoutAuthorInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   categoryId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -757,6 +792,7 @@ export type PlaceScalarWhereInput = {
   lat?: Prisma.FloatFilter<"Place"> | number
   lng?: Prisma.FloatFilter<"Place"> | number
   visibility?: Prisma.EnumPlaceVisibilityFilter<"Place"> | $Enums.PlaceVisibility
+  tags?: Prisma.StringNullableListFilter<"Place">
   categoryId?: Prisma.StringFilter<"Place"> | string
   authorId?: Prisma.StringFilter<"Place"> | string
   createdAt?: Prisma.DateTimeFilter<"Place"> | Date | string
@@ -771,6 +807,7 @@ export type PlaceCreateWithoutCategoryInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPlacesInput
@@ -788,6 +825,7 @@ export type PlaceUncheckedCreateWithoutCategoryInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   authorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -831,6 +869,7 @@ export type PlaceCreateWithoutSavesInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
@@ -848,6 +887,7 @@ export type PlaceUncheckedCreateWithoutSavesInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   categoryId: string
   authorId: string
   createdAt?: Date | string
@@ -881,6 +921,7 @@ export type PlaceUpdateWithoutSavesInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
@@ -898,6 +939,7 @@ export type PlaceUncheckedUpdateWithoutSavesInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -915,6 +957,7 @@ export type PlaceCreateWithoutSharesInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
@@ -932,6 +975,7 @@ export type PlaceUncheckedCreateWithoutSharesInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   categoryId: string
   authorId: string
   createdAt?: Date | string
@@ -965,6 +1009,7 @@ export type PlaceUpdateWithoutSharesInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
@@ -982,6 +1027,7 @@ export type PlaceUncheckedUpdateWithoutSharesInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -999,6 +1045,7 @@ export type PlaceCreateWithoutImagesInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
@@ -1016,6 +1063,7 @@ export type PlaceUncheckedCreateWithoutImagesInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   categoryId: string
   authorId: string
   createdAt?: Date | string
@@ -1049,6 +1097,7 @@ export type PlaceUpdateWithoutImagesInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
@@ -1066,6 +1115,7 @@ export type PlaceUncheckedUpdateWithoutImagesInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1083,6 +1133,7 @@ export type PlaceCreateWithoutCollectionsInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutPlacesInput
@@ -1100,6 +1151,7 @@ export type PlaceUncheckedCreateWithoutCollectionsInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   categoryId: string
   authorId: string
   createdAt?: Date | string
@@ -1133,6 +1185,7 @@ export type PlaceUpdateWithoutCollectionsInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
@@ -1150,6 +1203,7 @@ export type PlaceUncheckedUpdateWithoutCollectionsInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1167,6 +1221,7 @@ export type PlaceCreateManyAuthorInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   categoryId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1180,6 +1235,7 @@ export type PlaceUpdateWithoutAuthorInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutPlacesNestedInput
@@ -1197,6 +1253,7 @@ export type PlaceUncheckedUpdateWithoutAuthorInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1214,6 +1271,7 @@ export type PlaceUncheckedUpdateManyWithoutAuthorInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1227,6 +1285,7 @@ export type PlaceCreateManyCategoryInput = {
   lat: number
   lng: number
   visibility?: $Enums.PlaceVisibility
+  tags?: Prisma.PlaceCreatetagsInput | string[]
   authorId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1240,6 +1299,7 @@ export type PlaceUpdateWithoutCategoryInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPlacesNestedInput
@@ -1257,6 +1317,7 @@ export type PlaceUncheckedUpdateWithoutCategoryInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1274,6 +1335,7 @@ export type PlaceUncheckedUpdateManyWithoutCategoryInput = {
   lat?: Prisma.FloatFieldUpdateOperationsInput | number
   lng?: Prisma.FloatFieldUpdateOperationsInput | number
   visibility?: Prisma.EnumPlaceVisibilityFieldUpdateOperationsInput | $Enums.PlaceVisibility
+  tags?: Prisma.PlaceUpdatetagsInput | string[]
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1345,6 +1407,7 @@ export type PlaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   lat?: boolean
   lng?: boolean
   visibility?: boolean
+  tags?: boolean
   categoryId?: boolean
   authorId?: boolean
   createdAt?: boolean
@@ -1366,6 +1429,7 @@ export type PlaceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   lat?: boolean
   lng?: boolean
   visibility?: boolean
+  tags?: boolean
   categoryId?: boolean
   authorId?: boolean
   createdAt?: boolean
@@ -1382,6 +1446,7 @@ export type PlaceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   lat?: boolean
   lng?: boolean
   visibility?: boolean
+  tags?: boolean
   categoryId?: boolean
   authorId?: boolean
   createdAt?: boolean
@@ -1398,13 +1463,14 @@ export type PlaceSelectScalar = {
   lat?: boolean
   lng?: boolean
   visibility?: boolean
+  tags?: boolean
   categoryId?: boolean
   authorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PlaceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "neighborhood" | "notes" | "lat" | "lng" | "visibility" | "categoryId" | "authorId" | "createdAt" | "updatedAt", ExtArgs["result"]["place"]>
+export type PlaceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "neighborhood" | "notes" | "lat" | "lng" | "visibility" | "tags" | "categoryId" | "authorId" | "createdAt" | "updatedAt", ExtArgs["result"]["place"]>
 export type PlaceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1441,6 +1507,7 @@ export type $PlacePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     lat: number
     lng: number
     visibility: $Enums.PlaceVisibility
+    tags: string[]
     categoryId: string
     authorId: string
     createdAt: Date
@@ -1881,6 +1948,7 @@ export interface PlaceFieldRefs {
   readonly lat: Prisma.FieldRef<"Place", 'Float'>
   readonly lng: Prisma.FieldRef<"Place", 'Float'>
   readonly visibility: Prisma.FieldRef<"Place", 'PlaceVisibility'>
+  readonly tags: Prisma.FieldRef<"Place", 'String[]'>
   readonly categoryId: Prisma.FieldRef<"Place", 'String'>
   readonly authorId: Prisma.FieldRef<"Place", 'String'>
   readonly createdAt: Prisma.FieldRef<"Place", 'DateTime'>

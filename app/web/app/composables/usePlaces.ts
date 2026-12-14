@@ -4,6 +4,7 @@ import type {
   LngLatTuple,
   MapBbox,
   Place,
+  PlaceTagSlug,
   SpotFilter,
   UpdatePlacePayload,
 } from '~/types/map';
@@ -23,6 +24,7 @@ export function usePlaces() {
   const searchQuery = ref('');
   const activeFilter = ref<SpotFilter>('all');
   const selectedCategorySlug = ref<string | null>(null);
+  const selectedTags = ref<PlaceTagSlug[]>([]);
   const selectedPlaceId = ref<string | null>(null);
   const userLocation = ref<LngLatTuple | null>(null);
   const nearbyRadiusKm = ref(DEFAULT_NEARBY_RADIUS_KM);
@@ -63,6 +65,10 @@ export function usePlaces() {
 
       if (selectedCategorySlug.value) {
         query.categorySlug = selectedCategorySlug.value;
+      }
+
+      if (selectedTags.value.length > 0) {
+        query.tags = selectedTags.value.join(',');
       }
 
       if (
@@ -175,6 +181,7 @@ export function usePlaces() {
     searchQuery,
     activeFilter,
     selectedCategorySlug,
+    selectedTags,
     selectedPlaceId,
     selectedPlace,
     userLocation,

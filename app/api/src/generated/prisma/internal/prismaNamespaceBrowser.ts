@@ -178,6 +178,7 @@ export const PlaceScalarFieldEnum = {
   lat: 'lat',
   lng: 'lng',
   visibility: 'visibility',
+  tags: 'tags',
   categoryId: 'categoryId',
   authorId: 'authorId',
   createdAt: 'createdAt',

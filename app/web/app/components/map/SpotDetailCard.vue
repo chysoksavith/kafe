@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getPlaceTagOption } from '~/constants/placeTags';
 import type { CategoryItem, CollectionSummary, Place } from '~/types/map';
 
 const { t } = useI18n();
@@ -219,6 +220,18 @@ async function handleCopyLink() {
     <p v-if="spot.notes" class="mt-3 text-xs leading-relaxed text-base-content/80">
       {{ spot.notes }}
     </p>
+
+    <div v-if="spot.tags?.length" class="mt-2.5 flex flex-wrap gap-1">
+      <template v-for="slug in spot.tags" :key="slug">
+        <span
+          v-if="getPlaceTagOption(slug)"
+          class="inline-flex items-center gap-1 rounded-full border border-base-300/80 bg-base-200/70 px-2 py-0.5 text-[11px] font-medium text-base-content/80"
+        >
+          <i :class="getPlaceTagOption(slug)!.icon" class="text-[10px] text-primary" />
+          <span>{{ t(getPlaceTagOption(slug)!.labelKey) }}</span>
+        </span>
+      </template>
+    </div>
 
     <div class="mt-3 flex items-center justify-between gap-2 border-t border-base-300/60 pt-2.5">
       <div class="flex items-center gap-1">

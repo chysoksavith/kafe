@@ -26,6 +26,7 @@ const makePlaceRecord = (overrides: Record<string, unknown> = {}) => ({
   lat: 11.5564,
   lng: 104.9282,
   visibility: 'PUBLIC' as const,
+  tags: [] as string[],
   categoryId: 'cat-1',
   authorId: 'user-1',
   createdAt: new Date('2026-12-12T10:00:00.000Z'),

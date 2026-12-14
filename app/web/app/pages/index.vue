@@ -6,6 +6,7 @@ import type {
   MapBbox,
   MapStyleId,
   Place,
+  PlaceTagSlug,
   SpotFilter,
   UpdatePlacePayload,
 } from '~/types/map';
@@ -22,6 +23,7 @@ const {
   searchQuery,
   activeFilter,
   selectedCategorySlug,
+  selectedTags,
   selectedPlaceId,
   selectedPlace,
   userLocation,
@@ -51,6 +53,12 @@ const displayedSpots = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
     return activeCollection.value.places.filter((place) => {
       if (selectedCategorySlug.value && place.categorySlug !== selectedCategorySlug.value) {
+        return false;
+      }
+      if (
+        selectedTags.value.length > 0 &&
+        !selectedTags.value.every((tag) => place.tags?.includes(tag))
+      ) {
         return false;
       }
       if (!query) {
@@ -198,11 +206,11 @@ watch(searchQuery, () => {
   }
 });
 
-watch(selectedCategorySlug, () => {
+watch([selectedCategorySlug, selectedTags], () => {
   if (activeFilter.value !== 'collections' || !activeCollection.value) {
     void loadPlaces();
   }
-});
+}, { deep: true });
 
 watch(activeFilter, (nextFilter) => {
   if (nextFilter !== 'collections') {
@@ -350,6 +358,15 @@ async function handleRemoveSpot(spotId: string) {
   }
 }
 
+/** Toggles a tag slug in the active map filter list. */
+function toggleTagFilter(slug: PlaceTagSlug) {
+  if (selectedTags.value.includes(slug)) {
+    selectedTags.value = selectedTags.value.filter((tag) => tag !== slug);
+  } else {
+    selectedTags.value = [...selectedTags.value, slug];
+  }
+}
+
 /** Switches the active filter and opens the places panel (or shows the full map for Explore). */
 function selectFilter(filter: SpotFilter) {
   if ((filter === 'saved' || filter === 'mine' || filter === 'shared') && !user.value) {
@@ -446,8 +463,10 @@ function handleResetView() {
       <MapCategoryBar
         :categories="categories"
         :selected-category-slug="selectedCategorySlug"
+        :selected-tags="selectedTags"
         :is-panel-open="isPanelOpen"
         @select-category="selectedCategorySlug = $event"
+        @toggle-tag="toggleTagFilter"
       />
 
       <ClientOnly>

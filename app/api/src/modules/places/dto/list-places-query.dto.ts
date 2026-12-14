@@ -30,6 +30,11 @@ export class ListPlacesQueryDto {
   categorySlug?: string;
 
   @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  tags?: string;
+
+  @IsOptional()
   @IsIn(['all', 'nearby', 'saved', 'mine', 'public', 'shared'])
   filter?: 'all' | 'nearby' | 'saved' | 'mine' | 'public' | 'shared';
 
