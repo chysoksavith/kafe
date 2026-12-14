@@ -1,32 +1,68 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { CACHE_SERVICE, type CacheService } from '../cache/cache.interface.js';
 import type { CreateCategoryDto } from './dto/create-category.dto.js';
 import type { UpdateCategoryDto } from './dto/update-category.dto.js';
 
+const CATEGORY_CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_KEY_ACTIVE = 'categories:active';
+const CACHE_KEY_ALL = 'categories:all';
+const CACHE_KEY_DEFAULT = 'categories:default';
+
 @Injectable()
 export class CategoriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CACHE_SERVICE) private readonly cache: CacheService,
+  ) {}
+
+  /** Clears all cached category lists and default category after a mutation. */
+  private async invalidateCache() {
+    await this.cache.del(CACHE_KEY_ACTIVE, CACHE_KEY_ALL, CACHE_KEY_DEFAULT);
+  }
 
   /** Lists categories ordered by sortOrder; excludes inactive ones by default. */
   async listCategories(includeInactive = false) {
-    return this.prisma.category.findMany({
+    const cacheKey = includeInactive ? CACHE_KEY_ALL : CACHE_KEY_ACTIVE;
+    const cached =
+      await this.cache.get<Awaited<ReturnType<PrismaService['category']['findMany']>>>(
+        cacheKey,
+      );
+    if (cached) {
+      return cached;
+    }
+
+    const categories = await this.prisma.category.findMany({
       where: includeInactive ? undefined : { isActive: true },
       orderBy: [{ sortOrder: 'asc' }, { nameEn: 'asc' }],
     });
+
+    await this.cache.set(cacheKey, categories, CATEGORY_CACHE_TTL_MS);
+    return categories;
   }
 
   /** Returns the default active category used when pinning a new place on the map. */
   async getDefaultCategory() {
+    const cached =
+      await this.cache.get<
+        NonNullable<Awaited<ReturnType<PrismaService['category']['findFirst']>>>
+      >(CACHE_KEY_DEFAULT);
+    if (cached) {
+      return cached;
+    }
+
     const defaultCategory = await this.prisma.category.findFirst({
       where: { isDefault: true, isActive: true },
     });
 
     if (defaultCategory) {
+      await this.cache.set(CACHE_KEY_DEFAULT, defaultCategory, CATEGORY_CACHE_TTL_MS);
       return defaultCategory;
     }
 
@@ -39,6 +75,7 @@ export class CategoriesService {
       throw new NotFoundException('No active categories found');
     }
 
+    await this.cache.set(CACHE_KEY_DEFAULT, fallback, CATEGORY_CACHE_TTL_MS);
     return fallback;
   }
 
@@ -85,7 +122,7 @@ export class CategoriesService {
       throw new BadRequestException('An inactive category cannot be set as default');
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const created = await this.prisma.$transaction(async (tx) => {
       if (dto.isDefault) {
         await tx.category.updateMany({
           where: { isDefault: true },
@@ -106,6 +143,9 @@ export class CategoriesService {
         },
       });
     });
+
+    await this.invalidateCache();
+    return created;
   }
 
   /** Updates a category while preserving a single active default category. */
@@ -138,7 +178,7 @@ export class CategoriesService {
       );
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const updated = await this.prisma.$transaction(async (tx) => {
       if (dto.isDefault) {
         await tx.category.updateMany({
           where: { isDefault: true, NOT: { id } },
@@ -160,6 +200,9 @@ export class CategoriesService {
         },
       });
     });
+
+    await this.invalidateCache();
+    return updated;
   }
 
   /** Deletes a non-default category by ID. */
@@ -176,6 +219,7 @@ export class CategoriesService {
     }
 
     await this.prisma.category.delete({ where: { id } });
+    await this.invalidateCache();
     return { deleted: true, id };
   }
 }

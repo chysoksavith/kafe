@@ -9,6 +9,7 @@ import { RateLimitGuard } from './common/guards/rate-limit.guard.js';
 import { ActivityLogsModule } from './modules/activity-logs/activity-logs.module.js';
 import { AttachmentsModule } from './modules/attachments/attachments.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { CacheModule } from './modules/cache/cache.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
 import { CollectionsModule } from './modules/collections/collections.module.js';
 import { ErrorLogsModule } from './modules/error-logs/error-logs.module.js';
@@ -28,6 +29,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       isGlobal: true,
     }),
     PrismaModule,
+    CacheModule,
     StorageModule,
     HealthModule,
     ActivityLogsModule,

@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { InMemoryCacheService } from '../cache/in-memory-cache.service.js';
 import { CategoriesService } from './categories.service.js';
 
 function createMockPrisma() {
@@ -33,7 +34,7 @@ describe('CategoriesService', () => {
 
   beforeEach(() => {
     prisma = createMockPrisma();
-    service = new CategoriesService(prisma as never);
+    service = new CategoriesService(prisma as never, new InMemoryCacheService());
   });
 
   it('lists active categories ordered by sortOrder', async () => {
@@ -139,5 +140,20 @@ describe('CategoriesService', () => {
     await expect(service.deleteCategory('missing')).rejects.toThrow(
       NotFoundException,
     );
+  });
+
+  it('caches listCategories results and invalidates on create/update/delete', async () => {
+    prisma.category.findMany.mockResolvedValue([{ id: 'c1', slug: 'cafe' }]);
+
+    await service.listCategories();
+    await service.listCategories();
+    expect(prisma.category.findMany).toHaveBeenCalledTimes(1);
+
+    prisma.category.findUnique.mockResolvedValue(null);
+    prisma.category.create.mockResolvedValue({ id: 'c2', slug: 'tea' });
+    await service.createCategory({ slug: 'tea', nameEn: 'Tea', nameKm: 'តែ' });
+
+    await service.listCategories();
+    expect(prisma.category.findMany).toHaveBeenCalledTimes(2);
   });
 });

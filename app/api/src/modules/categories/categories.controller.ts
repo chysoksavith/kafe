@@ -7,8 +7,10 @@ import {
   Patch,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { RATE_LIMITS, RateLimit } from '../../common/decorators/rate-limit.decorator.js';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator.js';
@@ -31,17 +33,24 @@ export class CategoriesController {
   /** Lists active categories for map filters and pin creation, or all when includeInactive=true. */
   @Get()
   @RateLimit(RATE_LIMITS.PUBLIC_READ)
-  async findAll(@Query('includeInactive') includeInactive?: string) {
-    const categories = await this.categoriesService.listCategories(
-      includeInactive === 'true',
+  async findAll(
+    @Query('includeInactive') includeInactive: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const showInactive = includeInactive === 'true';
+    res.setHeader(
+      'Cache-Control',
+      showInactive ? 'no-store' : 'public, max-age=60, stale-while-revalidate=300',
     );
+    const categories = await this.categoriesService.listCategories(showInactive);
     return sendSuccess(categories, 'Categories fetched');
   }
 
   /** Returns the default category pre-selected when pinning a new place on the map. */
   @Get('default')
   @RateLimit(RATE_LIMITS.PUBLIC_READ)
-  async findDefault() {
+  async findDefault(@Res({ passthrough: true }) res: Response) {
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const category = await this.categoriesService.getDefaultCategory();
     return sendSuccess(category, 'Default category fetched');
   }
