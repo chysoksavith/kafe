@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ChartData, ChartOptions } from 'chart.js';
 import type { DataTableColumn, DataTableFilter } from '~/components/ui/DataTable.vue';
 import type { ApiResponse, PaginationMeta } from '~/types/auth';
 
@@ -53,10 +54,45 @@ const canManage = computed(
   () => user.value?.role?.name === 'super-admin' || hasPermission('error-log:manage'),
 );
 
-const maxDailyTotal = computed(() => {
-  const counts = stats.value?.dailySeries.map((d) => d.api + d.web) ?? [0];
-  return Math.max(1, ...counts);
-});
+const errorChartData = computed<ChartData<'bar'>>(() => ({
+  labels: (stats.value?.dailySeries ?? []).map((d) => d.date.slice(5)),
+  datasets: [
+    {
+      label: 'API',
+      data: (stats.value?.dailySeries ?? []).map((d) => d.api),
+      backgroundColor: '#ef4444',
+      borderRadius: 4,
+      maxBarThickness: 28,
+    },
+    {
+      label: 'WEB',
+      data: (stats.value?.dailySeries ?? []).map((d) => d.web),
+      backgroundColor: '#f59e0b',
+      borderRadius: 4,
+      maxBarThickness: 28,
+    },
+  ],
+}));
+
+const errorChartOptions: ChartOptions<'bar'> = {
+  interaction: { mode: 'index', intersect: false },
+  plugins: {
+    legend: {
+      position: 'top',
+      align: 'end',
+      labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } },
+    },
+  },
+  scales: {
+    x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } } },
+    y: {
+      stacked: true,
+      beginAtZero: true,
+      ticks: { precision: 0, font: { size: 11 } },
+      grid: { color: 'rgba(0, 0, 0, 0.06)' },
+    },
+  },
+};
 
 const columns = computed<DataTableColumn[]>(() => [
   { key: 'source', label: t('admin.colSource') },
@@ -260,40 +296,13 @@ onUnmounted(() => {
     <!-- 7-Day Trend + Top Failing Routes -->
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-xs lg:col-span-2">
-        <div class="mb-3 flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-base-content">{{ t('admin.errorTrend7d') }}</h2>
-          <div class="flex items-center gap-3 text-xs text-base-content/70">
-            <span class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 rounded-xs bg-error" /> API
-            </span>
-            <span class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 rounded-xs bg-warning" /> WEB
-            </span>
-          </div>
-        </div>
-        <div class="flex h-36 items-end gap-2 pt-2">
-          <div
-            v-for="day in stats?.dailySeries ?? []"
-            :key="day.date"
-            class="flex flex-1 flex-col items-center gap-1.5"
-            :title="`${day.date}: ${day.api} API, ${day.web} WEB`"
-          >
-            <span class="text-[11px] font-medium text-base-content/65">
-              {{ day.api + day.web }}
-            </span>
-            <div class="flex h-24 w-full max-w-10 flex-col justify-end overflow-hidden rounded-t-lg bg-base-200/70">
-              <div
-                class="w-full bg-warning transition-all"
-                :style="{ height: `${Math.round((day.web / maxDailyTotal) * 100)}%` }"
-              />
-              <div
-                class="w-full bg-error transition-all"
-                :style="{ height: `${Math.round((day.api / maxDailyTotal) * 100)}%` }"
-              />
-            </div>
-            <span class="text-[11px] text-base-content/55">{{ day.date.slice(5) }}</span>
-          </div>
-        </div>
+        <h2 class="mb-2 text-sm font-semibold text-base-content">{{ t('admin.errorTrend7d') }}</h2>
+        <UiChart
+          type="bar"
+          :data="errorChartData"
+          :options="errorChartOptions"
+          height-class="h-44"
+        />
       </div>
 
       <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-xs">

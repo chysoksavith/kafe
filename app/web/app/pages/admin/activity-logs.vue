@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ChartData, ChartOptions } from 'chart.js';
 import type { DataTableColumn, DataTableFilter } from '~/components/ui/DataTable.vue';
 import type { ApiResponse, PaginationMeta } from '~/types/auth';
 
@@ -54,10 +55,30 @@ const canManage = computed(
   () => user.value?.role?.name === 'super-admin' || hasPermission('activity-log:manage'),
 );
 
-const maxDailyCount = computed(() => {
-  const counts = stats.value?.dailySeries.map((d) => d.count) ?? [0];
-  return Math.max(1, ...counts);
-});
+const activityChartData = computed<ChartData<'bar'>>(() => ({
+  labels: (stats.value?.dailySeries ?? []).map((d) => d.date.slice(5)),
+  datasets: [
+    {
+      label: t('admin.activityLogs'),
+      data: (stats.value?.dailySeries ?? []).map((d) => d.count),
+      backgroundColor: '#6f4e37',
+      borderRadius: 6,
+      maxBarThickness: 28,
+    },
+  ],
+}));
+
+const activityChartOptions: ChartOptions<'bar'> = {
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+    y: {
+      beginAtZero: true,
+      ticks: { precision: 0, font: { size: 11 } },
+      grid: { color: 'rgba(0, 0, 0, 0.06)' },
+    },
+  },
+};
 
 const columns = computed<DataTableColumn[]>(() => [
   { key: 'action', label: t('admin.colAction') },
@@ -266,23 +287,12 @@ onUnmounted(() => {
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-xs">
         <h2 class="mb-3 text-sm font-semibold text-base-content">{{ t('admin.activityTrend7d') }}</h2>
-        <div class="flex h-36 items-end gap-2 pt-2">
-          <div
-            v-for="day in stats?.dailySeries ?? []"
-            :key="day.date"
-            class="flex flex-1 flex-col items-center gap-1.5"
-            :title="`${day.date}: ${day.count}`"
-          >
-            <span class="text-[11px] font-medium text-base-content/65">{{ day.count }}</span>
-            <div class="flex h-24 w-full max-w-9 flex-col justify-end overflow-hidden rounded-t-lg bg-base-200/70">
-              <div
-                class="w-full bg-primary transition-all"
-                :style="{ height: `${Math.round((day.count / maxDailyCount) * 100)}%` }"
-              />
-            </div>
-            <span class="text-[11px] text-base-content/55">{{ day.date.slice(5) }}</span>
-          </div>
-        </div>
+        <UiChart
+          type="bar"
+          :data="activityChartData"
+          :options="activityChartOptions"
+          height-class="h-44"
+        />
       </div>
 
       <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-xs">
