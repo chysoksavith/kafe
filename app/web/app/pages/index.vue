@@ -352,8 +352,14 @@ async function handleRemoveSpot(spotId: string) {
 
 /** Switches the active filter and opens the places panel. */
 function selectFilter(filter: SpotFilter) {
-  if ((filter === 'saved' || filter === 'mine') && !user.value) {
-    toast.warning(filter === 'saved' ? t('place.signInToSave') : t('place.signInToViewMyPins'));
+  if ((filter === 'saved' || filter === 'mine' || filter === 'shared') && !user.value) {
+    toast.warning(
+      filter === 'saved'
+        ? t('place.signInToSave')
+        : filter === 'shared'
+          ? t('place.signInToViewShared')
+          : t('place.signInToViewMyPins'),
+    );
     void navigateTo('/login');
     return;
   }

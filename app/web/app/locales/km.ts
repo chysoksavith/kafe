@@ -80,6 +80,7 @@ export const km = {
     directions: 'ទិសដៅ',
     recentSearches: 'ការស្វែងរកថ្មីៗ',
     clearHistory: 'សម្អាត',
+    sharedWithMe: 'បានចែករំលែកជាមួយខ្ញុំ',
     collections: 'បញ្ជីទីតាំង',
   },
   place: {
@@ -89,6 +90,7 @@ export const km = {
     signInToPin: 'សូមចូលគណនីដើម្បីដាក់ម្ជុលលើផែនទី។',
     signInToSave: 'សូមចូលគណនីដើម្បីរក្សាទុកទីតាំងដែលអ្នកចូលចិត្ត។',
     signInToViewMyPins: 'សូមចូលគណនីដើម្បីមើលម្ជុលរបស់អ្នក។',
+    signInToViewShared: 'សូមចូលគណនីដើម្បីមើលម្ជុលដែលបានចែករំលែកជាមួយអ្នក។',
     privateBadge: 'ឯកជន',
     form: {
       name: 'ឈ្មោះទីតាំង',

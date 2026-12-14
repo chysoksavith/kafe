@@ -132,6 +132,24 @@ const { activeTooltip, showTooltip, hideTooltip } = useSidebarTooltip();
         type="button"
         class="flex h-10 w-10 items-center justify-center rounded-xl transition cursor-pointer"
         :class="
+          activeFilter === 'shared'
+            ? 'bg-primary text-primary-content shadow-xs'
+            : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'
+        "
+        :aria-label="t('map.sharedWithMe')"
+        @click="emit('selectFilter', 'shared')"
+        @mouseenter="showTooltip($event, t('map.sharedWithMe'))"
+        @mouseleave="hideTooltip"
+        @focus="showTooltip($event, t('map.sharedWithMe'))"
+        @blur="hideTooltip"
+      >
+        <i class="fa-solid fa-user-group text-sm" />
+      </button>
+
+      <button
+        type="button"
+        class="flex h-10 w-10 items-center justify-center rounded-xl transition cursor-pointer"
+        :class="
           activeFilter === 'nearby'
             ? 'bg-primary text-primary-content shadow-xs'
             : 'text-base-content/65 hover:bg-base-200 hover:text-base-content'

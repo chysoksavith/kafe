@@ -80,6 +80,7 @@ export const en = {
     directions: 'Directions',
     recentSearches: 'Recent searches',
     clearHistory: 'Clear',
+    sharedWithMe: 'Shared with me',
     collections: 'Collections',
   },
   place: {
@@ -89,6 +90,7 @@ export const en = {
     signInToPin: 'Sign in to drop a pin on the map.',
     signInToSave: 'Sign in to save favorite places.',
     signInToViewMyPins: 'Sign in to view your own pins.',
+    signInToViewShared: 'Sign in to view pins shared with you.',
     privateBadge: 'Private',
     form: {
       name: 'Place Name',

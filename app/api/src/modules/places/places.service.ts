@@ -194,6 +194,16 @@ export class PlacesService {
       });
     }
 
+    if (query.filter === 'shared') {
+      if (!actor) {
+        throw new UnauthorizedException({
+          code: 'AUTH_REQUIRED',
+          message: 'Authentication required to view shared pins',
+        });
+      }
+      andFilters.push({ shares: { some: { sharedWithId: actor.id } } });
+    }
+
     if (query.filter === 'nearby') {
       if (query.lat === undefined || query.lng === undefined || query.radiusKm === undefined) {
         throw new BadRequestException({

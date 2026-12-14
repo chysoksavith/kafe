@@ -10,6 +10,8 @@ setWorkerUrl(workerUrl);
 
 const PLACES_SOURCE_ID = 'kafe-places-source';
 const PLACES_LAYER_ID = 'kafe-places-pins';
+const CLUSTERS_LAYER_ID = 'kafe-places-clusters';
+const CLUSTER_COUNT_LAYER_ID = 'kafe-places-cluster-count';
 const DEFAULT_PIN_COLOR = '#0f766e';
 const DEFAULT_PIN_ICON = 'fa-solid fa-location-dot';
 
@@ -151,6 +153,41 @@ function syncPlacesLayer() {
     map.addSource(PLACES_SOURCE_ID, {
       type: 'geojson',
       data,
+      cluster: true,
+      clusterMaxZoom: 14,
+      clusterRadius: 45,
+    });
+  }
+
+  if (!map.getLayer(CLUSTERS_LAYER_ID)) {
+    map.addLayer({
+      id: CLUSTERS_LAYER_ID,
+      type: 'circle',
+      source: PLACES_SOURCE_ID,
+      filter: ['has', 'point_count'],
+      paint: {
+        'circle-color': '#6f4e37',
+        'circle-radius': ['step', ['get', 'point_count'], 16, 10, 20, 30, 24],
+        'circle-stroke-width': 2.5,
+        'circle-stroke-color': '#ffffff',
+      },
+    });
+  }
+
+  if (!map.getLayer(CLUSTER_COUNT_LAYER_ID)) {
+    map.addLayer({
+      id: CLUSTER_COUNT_LAYER_ID,
+      type: 'symbol',
+      source: PLACES_SOURCE_ID,
+      filter: ['has', 'point_count'],
+      layout: {
+        'text-field': ['get', 'point_count_abbreviated'],
+        'text-size': 12,
+        'text-font': ['Noto Sans Bold', 'Open Sans Bold', 'Arial Unicode MS Bold'],
+      },
+      paint: {
+        'text-color': '#ffffff',
+      },
     });
   }
 
@@ -159,6 +196,7 @@ function syncPlacesLayer() {
       id: PLACES_LAYER_ID,
       type: 'symbol',
       source: PLACES_SOURCE_ID,
+      filter: ['!', ['has', 'point_count']],
       layout: {
         'icon-image': ['get', 'iconImage'],
         'icon-anchor': 'center',
@@ -359,6 +397,18 @@ onMounted(() => {
     }
   });
 
+  map.on('mouseenter', CLUSTERS_LAYER_ID, () => {
+    if (map && !props.isDropPinMode) {
+      map.getCanvas().style.cursor = 'pointer';
+    }
+  });
+
+  map.on('mouseleave', CLUSTERS_LAYER_ID, () => {
+    if (map) {
+      map.getCanvas().style.cursor = props.isDropPinMode ? 'crosshair' : '';
+    }
+  });
+
   map.on('click', (event) => {
     if (!map) {
       return;
@@ -367,6 +417,24 @@ onMounted(() => {
     if (props.isDropPinMode) {
       emit('dropPin', [event.lngLat.lng, event.lngLat.lat]);
       return;
+    }
+
+    if (map.getLayer(CLUSTERS_LAYER_ID)) {
+      const clusterFeatures = map.queryRenderedFeatures(event.point, {
+        layers: [CLUSTERS_LAYER_ID],
+      });
+      const cluster = clusterFeatures[0];
+      const clusterId = cluster?.properties?.cluster_id;
+      if (typeof clusterId === 'number' && cluster.geometry.type === 'Point') {
+        const coords = cluster.geometry.coordinates as [number, number];
+        const source = map.getSource(PLACES_SOURCE_ID) as GeoJSONSource | undefined;
+        if (source) {
+          void source.getClusterExpansionZoom(clusterId).then((zoom) => {
+            map?.easeTo({ center: coords, zoom, duration: 300 });
+          });
+        }
+        return;
+      }
     }
 
     if (map.getLayer(PLACES_LAYER_ID)) {

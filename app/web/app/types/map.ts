@@ -14,7 +14,7 @@ export interface MapStyleOption {
   style: string | StyleSpecification;
 }
 
-export type SpotFilter = 'all' | 'nearby' | 'saved' | 'mine' | 'public' | 'collections';
+export type SpotFilter = 'all' | 'nearby' | 'saved' | 'mine' | 'public' | 'shared' | 'collections';
 
 export type PlaceVisibility = 'PUBLIC' | 'PRIVATE';
 
