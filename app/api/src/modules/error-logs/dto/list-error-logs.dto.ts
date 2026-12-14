@@ -1,11 +1,12 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class ListErrorLogsDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(10_000)
   page?: number = 1;
 
   @IsOptional()
@@ -21,5 +22,6 @@ export class ListErrorLogsDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(120)
   search?: string;
 }

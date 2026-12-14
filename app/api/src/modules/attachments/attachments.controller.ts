@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
-import { RateLimit } from '../../common/decorators/rate-limit.decorator.js';
+import { RATE_LIMITS, RateLimit } from '../../common/decorators/rate-limit.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import type { AuthenticatedUser } from '../../common/types/auth.types.js';
 import { sendSuccess } from '../../common/utils/api-response.js';
@@ -40,6 +40,7 @@ export class AttachmentsController {
 
   /** Deletes an attachment and its underlying storage file. */
   @Delete(':id')
+  @RateLimit(RATE_LIMITS.USER_WRITE)
   async remove(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
     const result = await this.attachmentsService.deleteAttachment(id, actor);
     return sendSuccess(result, 'Attachment deleted');

@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { RATE_LIMITS, RateLimit } from '../../common/decorators/rate-limit.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard.js';
 import type { AuthenticatedUser } from '../../common/types/auth.types.js';
@@ -34,6 +35,7 @@ export class PlacesController {
   /** Lists visible places filtered by viewport bbox, category, search, or nearby radius. */
   @Get()
   @UseGuards(OptionalJwtAuthGuard)
+  @RateLimit(RATE_LIMITS.PUBLIC_READ)
   async findAll(
     @Query() query: ListPlacesQueryDto,
     @CurrentUser() actor?: AuthenticatedUser,
@@ -45,6 +47,7 @@ export class PlacesController {
   /** Returns a single place if the caller has permission to view it. */
   @Get(':id')
   @UseGuards(OptionalJwtAuthGuard)
+  @RateLimit(RATE_LIMITS.PUBLIC_READ)
   async findOne(@Param('id') id: string, @CurrentUser() actor?: AuthenticatedUser) {
     const place = await this.placesService.getPlaceById(id, actor);
     return sendSuccess(place, 'Place fetched');
@@ -53,6 +56,7 @@ export class PlacesController {
   /** Creates a new place pin for the authenticated user. */
   @Post()
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_MUTATION)
   async create(@Body() dto: CreatePlaceDto, @CurrentUser() actor: AuthenticatedUser) {
     const place = await this.placesService.createPlace(dto, actor);
     void this.activityLogsService.record({
@@ -68,6 +72,7 @@ export class PlacesController {
   /** Updates an existing place pin. */
   @Patch(':id')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_WRITE)
   async update(
     @Param('id') id: string,
     @Body() dto: UpdatePlaceDto,
@@ -87,6 +92,7 @@ export class PlacesController {
   /** Reorders attached images for an existing place (index 0 becomes cover). */
   @Patch(':id/attachments/order')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_WRITE)
   async reorderAttachments(
     @Param('id') id: string,
     @Body() dto: ReorderPlaceAttachmentsDto,
@@ -106,6 +112,7 @@ export class PlacesController {
   /** Saves a place to the authenticated user's personal list. */
   @Post(':id/save')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_WRITE)
   async save(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
     const result = await this.placesService.savePlace(id, actor);
     void this.activityLogsService.record({
@@ -121,6 +128,7 @@ export class PlacesController {
   /** Removes a place from the authenticated user's personal saved list. */
   @Delete(':id/save')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_WRITE)
   async unsave(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
     const result = await this.placesService.unsavePlace(id, actor);
     void this.activityLogsService.record({
@@ -137,6 +145,7 @@ export class PlacesController {
   @Post(':id/share')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.STRICT)
   async share(
     @Param('id') id: string,
     @Body() dto: SharePlaceDto,
@@ -156,6 +165,7 @@ export class PlacesController {
   /** Lists users with whom a place has been shared (author-only). */
   @Get(':id/shares')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.PUBLIC_READ)
   async listShares(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
     const shares = await this.placesService.listShares(id, actor);
     return sendSuccess(shares, 'Place shares fetched');
@@ -164,6 +174,7 @@ export class PlacesController {
   /** Revokes a place share for a specific recipient user (author-only). */
   @Delete(':id/share/:userId')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_WRITE)
   async revokeShare(
     @Param('id') id: string,
     @Param('userId') userId: string,
@@ -183,6 +194,7 @@ export class PlacesController {
   /** Deletes an existing place pin. */
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_MUTATION)
   async remove(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
     const result = await this.placesService.deletePlace(id, actor);
     void this.activityLogsService.record({

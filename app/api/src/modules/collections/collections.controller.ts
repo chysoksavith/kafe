@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { RATE_LIMITS, RateLimit } from '../../common/decorators/rate-limit.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard.js';
 import type { AuthenticatedUser } from '../../common/types/auth.types.js';
@@ -28,6 +29,7 @@ export class CollectionsController {
   /** Lists collections visible to the caller (their own plus public collections). */
   @Get()
   @UseGuards(OptionalJwtAuthGuard)
+  @RateLimit(RATE_LIMITS.PUBLIC_READ)
   async findAll(
     @Query() query: ListCollectionsQueryDto,
     @CurrentUser() actor?: AuthenticatedUser,
@@ -39,6 +41,7 @@ export class CollectionsController {
   /** Returns a collection and its visible places. */
   @Get(':id')
   @UseGuards(OptionalJwtAuthGuard)
+  @RateLimit(RATE_LIMITS.PUBLIC_READ)
   async findOne(@Param('id') id: string, @CurrentUser() actor?: AuthenticatedUser) {
     const collection = await this.collectionsService.getCollectionById(id, actor);
     return sendSuccess(collection, 'Collection fetched');
@@ -47,6 +50,7 @@ export class CollectionsController {
   /** Creates a new collection for the authenticated user. */
   @Post()
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_MUTATION)
   async create(@Body() dto: CreateCollectionDto, @CurrentUser() actor: AuthenticatedUser) {
     const collection = await this.collectionsService.createCollection(dto, actor);
     return sendSuccess(collection, 'Collection created');
@@ -55,6 +59,7 @@ export class CollectionsController {
   /** Updates an existing collection owned by the authenticated user. */
   @Patch(':id')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_WRITE)
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateCollectionDto,
@@ -67,6 +72,7 @@ export class CollectionsController {
   /** Deletes a collection owned by the authenticated user. */
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_MUTATION)
   async remove(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
     const result = await this.collectionsService.deleteCollection(id, actor);
     return sendSuccess(result, 'Collection deleted');
@@ -76,6 +82,7 @@ export class CollectionsController {
   @Post(':id/places/:placeId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_WRITE)
   async addPlace(
     @Param('id') id: string,
     @Param('placeId') placeId: string,
@@ -88,6 +95,7 @@ export class CollectionsController {
   /** Removes a place from a collection owned by the authenticated user. */
   @Delete(':id/places/:placeId')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.USER_WRITE)
   async removePlace(
     @Param('id') id: string,
     @Param('placeId') placeId: string,

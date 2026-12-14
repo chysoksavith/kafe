@@ -226,6 +226,8 @@ export class PlacesService {
       const candidateRows = await this.prisma.place.findMany({
         where: { AND: andFilters },
         select: this.buildPlaceSelect(actor?.id),
+        orderBy: [{ createdAt: 'desc' }],
+        take: 500,
       });
 
       const nearbyEntries = candidateRows

@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { RATE_LIMITS, RateLimit } from '../../common/decorators/rate-limit.decorator.js';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { PermissionsGuard } from '../../common/guards/permissions.guard.js';
@@ -29,6 +30,7 @@ export class CategoriesController {
 
   /** Lists active categories for map filters and pin creation, or all when includeInactive=true. */
   @Get()
+  @RateLimit(RATE_LIMITS.PUBLIC_READ)
   async findAll(@Query('includeInactive') includeInactive?: string) {
     const categories = await this.categoriesService.listCategories(
       includeInactive === 'true',
@@ -38,6 +40,7 @@ export class CategoriesController {
 
   /** Returns the default category pre-selected when pinning a new place on the map. */
   @Get('default')
+  @RateLimit(RATE_LIMITS.PUBLIC_READ)
   async findDefault() {
     const category = await this.categoriesService.getDefaultCategory();
     return sendSuccess(category, 'Default category fetched');

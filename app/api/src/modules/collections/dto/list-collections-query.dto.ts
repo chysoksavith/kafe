@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class ListCollectionsQueryDto {
   @IsOptional()
@@ -9,5 +9,6 @@ export class ListCollectionsQueryDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   placeId?: string;
 }

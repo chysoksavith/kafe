@@ -269,7 +269,9 @@ function syncUserMarker() {
     .addTo(map);
 }
 
-/** Emits the current map viewport bounding box clamped to valid WGS84 bounds. */
+const BBOX_PADDING_RATIO = 0.5;
+
+/** Emits an expanded map viewport bounding box clamped to valid WGS84 bounds. */
 function emitCurrentBounds() {
   if (!map) {
     return;
@@ -277,13 +279,17 @@ function emitCurrentBounds() {
   const bounds = map.getBounds();
   const west = bounds.getWest();
   const east = bounds.getEast();
-  const spansWorld = east - west >= 360;
+  const south = bounds.getSouth();
+  const north = bounds.getNorth();
+  const lngPad = Math.max(0, east - west) * BBOX_PADDING_RATIO;
+  const latPad = Math.max(0, north - south) * BBOX_PADDING_RATIO;
+  const spansWorld = east - west + lngPad * 2 >= 360;
 
   emit('update:bounds', [
-    spansWorld ? -180 : Math.max(-180, Math.min(180, west)),
-    Math.max(-90, bounds.getSouth()),
-    spansWorld ? 180 : Math.max(-180, Math.min(180, east)),
-    Math.min(90, bounds.getNorth()),
+    spansWorld ? -180 : Math.max(-180, Math.min(180, west - lngPad)),
+    Math.max(-90, south - latPad),
+    spansWorld ? 180 : Math.max(-180, Math.min(180, east + lngPad)),
+    Math.min(90, north + latPad),
   ]);
 }
 

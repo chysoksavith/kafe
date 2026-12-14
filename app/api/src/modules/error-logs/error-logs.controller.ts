@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { RATE_LIMITS, RateLimit } from '../../common/decorators/rate-limit.decorator.js';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { PermissionsGuard } from '../../common/guards/permissions.guard.js';
@@ -29,6 +30,7 @@ export class ErrorLogsController {
 
   /** Records an error reported from the web frontend and sends a Telegram alert. */
   @Post('report')
+  @RateLimit(RATE_LIMITS.STRICT)
   async report(@Body() dto: ReportErrorDto, @Req() req: Request) {
     const user = (req as { user?: { sub?: string } }).user;
     const log = await this.errorLogsService.recordError({

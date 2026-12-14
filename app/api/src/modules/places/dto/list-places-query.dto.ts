@@ -4,6 +4,7 @@ import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from
 export class ListPlacesQueryDto {
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   bbox?: string;
 
   @IsOptional()
@@ -15,6 +16,7 @@ export class ListPlacesQueryDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   cursor?: string;
 
   @IsOptional()
@@ -24,6 +26,7 @@ export class ListPlacesQueryDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   categorySlug?: string;
 
   @IsOptional()

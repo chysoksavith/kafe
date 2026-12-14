@@ -90,6 +90,7 @@ export class CollectionsService {
     const rows = await this.prisma.collection.findMany({
       where,
       orderBy: [{ updatedAt: 'desc' }],
+      take: 100,
       select: {
         ...COLLECTION_SUMMARY_SELECT,
         ...(query.placeId

@@ -10,6 +10,14 @@ export interface RateLimitOptions {
   ttlMs: number;
 }
 
+/** Standard rate-limit presets for public and user-facing endpoints. */
+export const RATE_LIMITS = {
+  PUBLIC_READ: { limit: 60, ttlMs: 60_000 },
+  USER_WRITE: { limit: 30, ttlMs: 60_000 },
+  USER_MUTATION: { limit: 20, ttlMs: 60_000 },
+  STRICT: { limit: 10, ttlMs: 60_000 },
+} as const satisfies Record<string, RateLimitOptions>;
+
 /** Sets a custom rate limit (max requests per time window) on a controller or route. */
 export const RateLimit = (options: RateLimitOptions) =>
   SetMetadata(RATE_LIMIT_KEY, options);

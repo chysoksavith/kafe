@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
-import { RateLimit } from '../../common/decorators/rate-limit.decorator.js';
+import { RATE_LIMITS, RateLimit } from '../../common/decorators/rate-limit.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import type { AuthenticatedUser } from '../../common/types/auth.types.js';
 import { sendSuccess } from '../../common/utils/api-response.js';
@@ -59,6 +59,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
+  @RateLimit(RATE_LIMITS.PUBLIC_READ)
   me(@CurrentUser() user: AuthenticatedUser) {
     return sendSuccess(user, 'Current user fetched');
   }

@@ -8,6 +8,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { RATE_LIMITS, RateLimit } from '../../common/decorators/rate-limit.decorator.js';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { PermissionsGuard } from '../../common/guards/permissions.guard.js';
@@ -30,6 +31,7 @@ export class UsersController {
 
   /** Returns the authenticated user's place quota usage and plan details. */
   @Get('me/usage')
+  @RateLimit(RATE_LIMITS.PUBLIC_READ)
   async getMyUsage(@CurrentUser() actor: AuthenticatedUser) {
     const usage = await this.usersService.getMyUsage(actor.id);
     return sendSuccess(usage, 'Usage fetched');
