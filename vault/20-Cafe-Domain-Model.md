@@ -1,7 +1,7 @@
 ---
 type: domain
-last_verified: 2026-12-12
-tags: [domain, places, pins, sharing]
+last_verified: 2026-12-14
+tags: [domain, places, pins, sharing, collections]
 ---
 
 # 20 — Place Pin & Sharing Domain Model
@@ -9,14 +9,25 @@ tags: [domain, places, pins, sharing]
 Back to [[00-Index]]
 
 ## Core User Goal
-Users register/log in via public auth, view a full-screen map of **favorite places** (cafés, food spots, and any custom location), filter by **All / Nearby / Saved** (and category), search by name or neighborhood, switch map layers (including **Satellite**), **drop custom pins**, **save** spots to their personal list, and **share** pins with other users.
+Users register/log in via public auth, view a full-screen map of **favorite places** (cafés, food spots, and any custom location), filter by **All / Nearby / Saved** and dynamic categories, search by name or neighborhood (with saved search history), switch map layers (Light / Street / Satellite), **drop custom pins**, upload photos, organize **collections**, **save** spots to their personal list, and **share** pins with other users.
 
-## Current State
-- **Auth & RBAC (`app/api/prisma/schema.prisma`):** `User`, `Role` (`isDefault` for public registration), `Permission`, and `RolePermission` are implemented with `auth`, `users`, and `roles` modules.
-- **Places & Pins (`app/api/src/modules/places/`):** `Place` (`PlaceVisibility` `PUBLIC` | `PRIVATE`, `lat`/`lng` with `CHECK` constraints, `pg_trgm` GIN search index, `Category` relation) + `SavedPlace` (`userId`, `placeId`, `createdAt`) + `PlaceShare` (`placeId`, `sharedById`, `sharedWithId`, `createdAt`) + `Attachment` (`storageKey`, `mimeType`, `sizeBytes`, `width`, `height`, `uploadedById`) & `PlaceImage` (`placeId`, `attachmentId`, `sortOrder`) + `Plan` (`free`, `pro`, `unlimited` user quotas) + `PlacePolicy` + `GET/POST/PATCH/DELETE /places`, `PATCH /places/:id/attachments/order`, `POST/DELETE /places/:id/save`, `POST/DELETE /places/:id/share`, `GET /places/:id/shares`, `POST/DELETE /attachments`, `GET /users/me/usage` with `bbox` pagination.
-- **Frontend Model (`app/web/app/types/map.ts`):** `Place`, `PlaceImageItem`, `PlaceShareItem`, and `UserUsage` managed in `app/web/app/composables/usePlaces.ts`, `app/web/app/composables/useSavedPlaces.ts`, `app/web/app/composables/usePlaceShare.ts`, `app/web/app/composables/useAttachments.ts`, and `app/web/app/composables/useUsage.ts` with `PlaceFormModal.vue` for dropping/editing pins & photos and `SpotDetailCard.vue` for gallery & sharing.
+## Implemented Prisma Models (`app/api/prisma/schema.prisma`)
+- **Auth, RBAC & Quotas:** `User` (with `customMaxPlaces`, `customMaxAttachmentsPerPlace`), `Role` (`isSystem`, `isDefault` for public registration), `Permission`, `RolePermission`, `Plan` (`free`, `pro`, `unlimited` quotas).
+- **Places & Discovery:** `Category` (`slug`, `nameEn`, `nameKm`, `icon`, `color`, `sortOrder`, `isDefault`, `isActive`), `Place` (`PlaceVisibility` `PUBLIC` | `PRIVATE`, `neighborhood`, `notes`, `lat`/`lng`, `tags` GIN-indexed `String[]`, `categoryId`, `authorId`), `SearchHistory` (`userId`, `query`).
+- **Saving, Sharing & Collections:** `SavedPlace` (`userId`, `placeId`), `PlaceShare` (`placeId`, `sharedById`, `sharedWithId`), `Collection` (`name`, `description`, `visibility`, `authorId`), `CollectionPlace` (`collectionId`, `placeId`, `sortOrder`).
+- **Media:** `Attachment` (`storageKey`, `mimeType`, `sizeBytes`, `width`, `height`, `uploadedById`), `PlaceImage` (`placeId`, `attachmentId`, `sortOrder`, `altText`).
+- **Observability:** `ActivityLog` (`userId`, `action`, `targetType`, `targetId`, `summary`, `metadata`, `ipAddress`), `ErrorLog` (`source` `API` | `WEB`, `level`, `statusCode`, `method`, `path`, `message`, `stack`, `context`, `telegramSent`).
 
-## Planned Backend Model (`app/api/prisma/schema.prisma`)
-Next steps tracked in `docs/core-features.md`:
-- `PlaceShare`: (`id`, `placeId`, `sharedById`, `sharedWithId`, `createdAt`) for direct user-to-user sharing.
-- `Attachment` + `PlaceImage`: generic image storage with `sharp` WebP/EXIF stripping.
+## Implemented API Modules (`app/api/src/modules/`)
+- **Auth (`auth`):** `POST /auth/register`, `POST /auth/login`, `GET /auth/me`.
+- **Places (`places`):** `PlacePolicy` + `GET/POST /places`, `GET/PATCH/DELETE /places/:id`, `PATCH /places/:id/attachments/order`, `POST/DELETE /places/:id/save`, `POST/GET /places/:id/share(s)`, `DELETE /places/:id/share/:userId` (with `bbox` filtering & pagination).
+- **Categories (`categories`):** `GET /categories`, `GET /categories/default`, admin `POST/PATCH/DELETE /categories/:id`.
+- **Collections (`collections`):** `GET/POST /collections`, `GET/PATCH/DELETE /collections/:id`, `POST/DELETE /collections/:id/places/:placeId`.
+- **Attachments & Storage (`attachments`, `storage`):** `POST /attachments`, `DELETE /attachments/:id` (magic-byte check + `sharp` WebP/EXIF stripping via `LocalStorageService`).
+- **Search History (`search-history`):** `GET/POST/DELETE /search-history`, `DELETE /search-history/:id`.
+- **Users & Roles (`users`, `roles`):** `GET /users/me/usage`, `GET /users/plans`, admin `GET /users`, `PATCH /users/:id/{role,plan,status}`, `GET/POST/PATCH/DELETE /roles`, `GET /permissions`.
+- **Logs & Health (`activity-logs`, `error-logs`, `health`):** `POST /error-logs/report`, admin `GET/POST(cleanup)/DELETE` for `/activity-logs` and `/error-logs` (+ `/stats`, optional Telegram alerts), `GET /health`.
+
+## Frontend State (`app/web/app/`)
+- Types in `app/web/app/types/map.ts` and `app/web/app/types/auth.ts`.
+- Composables: `usePlaces.ts`, `useSavedPlaces.ts`, `usePlaceShare.ts`, `useCollections.ts`, `useCategories.ts`, `useAttachments.ts`, `useSearchHistory.ts`, `useUsage.ts`, `useAuth.ts`, `useApi.ts`.

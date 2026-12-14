@@ -1,7 +1,7 @@
 ---
 type: architecture
-last_verified: 2026-12-08
-tags: [frontend, maplibre, ux]
+last_verified: 2026-12-14
+tags: [frontend, maplibre, ux, i18n]
 ---
 
 # 30 — MapLibre & Frontend UI
@@ -22,10 +22,20 @@ Wrap `<MapView>` in `<ClientOnly>` on pages.
 - `liberty` — Street (`https://tiles.openfreemap.org/styles/liberty`, `/images/layers/Street.jpeg`)
 - `satellite` — Satellite ESRI World Imagery (`server.arcgisonline.com/.../World_Imagery`, `/images/layers/Satellite.jpeg`)
 
-## Component Structure
-- `app/web/app/components/map/MapView.vue` — MapLibre instance, custom markers, drop-pin cursor, exposed camera methods
-- `app/web/app/components/map/MapControls.vue` — Redesigned Zoom In/Out, Compass, Home, Locate Me, Zoom pill
-- `app/web/app/components/map/MapLayerSwitcher.vue` — Bottom-left style picker
-- `app/web/app/components/map/SpotDetailCard.vue` — Floating pin detail card
-- `app/web/app/components/ui/Button.vue` — Reusable DaisyUI v5 button (`<UiButton>`)
-- `app/web/app/components/form/` — Reusable DaisyUI v5 form primitives (`<FormField>`, `<FormInput>`, `<FormTextarea>`, `<FormSelect>`, `<FormCheckbox>`, `<FormToggle>`)
+## Component & Page Structure (`app/web/app/`)
+- **Map Components (`components/map/`):**
+  - `MapView.vue` — MapLibre instance, custom pin sprites (`utils/mapPinSprites.ts`), drop-pin cursor, exposed camera methods.
+  - `MapControls.vue` — Zoom In/Out, Compass, Home, Locate Me, Zoom pill.
+  - `MapLayerSwitcher.vue` — Bottom-left style picker (Light / Street / Satellite).
+  - `MapCategoryBar.vue` — Dynamic category filter pills.
+  - `MapPlacesDrawer.vue` — Collapsible places/collections list drawer.
+  - `MapSidebarRail.vue` — Left navigation/filter rail.
+  - `SpotDetailCard.vue` — Floating pin detail card (gallery, save, share, edit/delete, collections).
+  - `PlaceFormModal.vue` — Modal for creating/editing pins, vibe tags (`constants/placeTags.ts`), and photo uploads.
+- **Reusable UI & Form Primitives:**
+  - `components/ui/Button.vue` (`<UiButton>`), `DataTable.vue`, `StatCard.vue`, `ToastContainer.vue`, `LanguageSwitcher.vue`, `QueryDebugBar.vue`, `SidebarTooltip.vue`.
+  - `components/form/` — `<FormField>`, `<FormInput>`, `<FormTextarea>`, `<FormSelect>`, `<FormCheckbox>`, `<FormToggle>`.
+- **Auth, Profile & Admin:**
+  - `pages/login.vue`, `pages/register.vue`, `pages/profile.vue` with `components/auth/AuthCard.vue` and `UserMenu.vue`.
+  - `pages/admin/` (`index.vue`, `users.vue`, `roles.vue`, `categories.vue`, `activity-logs.vue`, `error-logs.vue`) using `layouts/admin.vue`, `middleware/admin.ts`, and `components/admin/Sidebar.vue`.
+- **Bilingual i18n (`locales/en.ts`, `locales/km.ts`):** Managed via `composables/useI18n.ts` (`t(...)`), applying `Kantumruy Pro` for Khmer (`html[lang="km"]`).

@@ -1,6 +1,6 @@
 ---
 type: reference
-last_verified: 2026-12-12
+last_verified: 2026-12-14
 tags: [reference, crumble, product, features, kafe]
 ---
 
@@ -58,7 +58,7 @@ Reference breakdown of **[Crumble](https://crumble.me)** — a live, web-only / 
 | Area | Crumble (`crumble.me`) | Kafe Custom Version |
 | :--- | :--- | :--- |
 | **Platform** | Web-only / PWA | Web-only Nuxt 4 + MapLibre GL 6 (optional PWA manifest later) |
-| **Map Experience** | Standard map + Explore decks | Full-screen light-mode map with **Light / Streets / Bright / Satellite** layer switcher |
+| **Map Experience** | Standard map + Explore decks | Full-screen light-mode map with **Light / Street / Satellite** layer switcher |
 | **Pin Categories** | Restaurants + drink journals | **Cafés, Food Spots, Custom Locations** (`cafe`, `food`, `spot`, `other`) |
 | **Saving & Lists** | Wishlist (auto-clears on review) | **All / Nearby / Saved** filters + personal saved list (`SavedPlace`) |
 | **Sharing** | Friends-only shared map | **Public pins + direct user-to-user sharing** (`PlaceShare`) + shareable URLs |

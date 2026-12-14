@@ -1,6 +1,6 @@
 ---
 type: conventions
-last_verified: 2026-12-08
+last_verified: 2026-12-14
 tags: [tokens, harness, workflow]
 ---
 
