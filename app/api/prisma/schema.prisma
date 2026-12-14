@@ -272,3 +272,9 @@ model CollectionPlace {
   @@index([collectionId, sortOrder])
   @@index([placeId])
 }
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

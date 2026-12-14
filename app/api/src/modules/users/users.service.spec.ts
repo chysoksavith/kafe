@@ -147,6 +147,7 @@ describe('UsersService', () => {
       usedPlaces: 7,
       maxPlaces: 25,
       maxAttachmentsPerPlace: 3,
+      planModeEnabled: true,
       plan: { slug: 'free', name: 'Free' },
     });
   });

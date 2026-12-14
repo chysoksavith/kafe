@@ -4,11 +4,13 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import type { AuthenticatedUser } from '../../common/types/auth.types.js';
 import type { PlaceVisibility, Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SettingsService } from '../settings/settings.service.js';
 import { STORAGE_SERVICE, type StorageService } from '../storage/storage.interface.js';
 import type { CreatePlaceDto } from './dto/create-place.dto.js';
 import type { ListPlacesQueryDto } from './dto/list-places-query.dto.js';
@@ -125,6 +127,7 @@ export class PlacesService {
     private readonly prisma: PrismaService,
     private readonly policy: PlacePolicy,
     @Inject(STORAGE_SERVICE) private readonly storage: StorageService,
+    @Optional() private readonly settingsService?: SettingsService,
   ) {}
 
   /** Lists visible places filtered by viewport bbox, search, category, or nearby radius. */
@@ -322,7 +325,11 @@ export class PlacesService {
       const maxAttachments =
         user?.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 3);
 
-      if (maxPlaces !== null) {
+      const planModeEnabled = this.settingsService
+        ? await this.settingsService.isPlanModeEnabled()
+        : true;
+
+      if (planModeEnabled && maxPlaces !== null) {
         const usedPlaces = await tx.place.count({
           where: { authorId: actor.id },
         });
@@ -340,7 +347,7 @@ export class PlacesService {
       }
 
       const attachmentIds = [...new Set(dto.attachmentIds ?? [])];
-      if (attachmentIds.length > maxAttachments) {
+      if (planModeEnabled && attachmentIds.length > maxAttachments) {
         throw new ForbiddenException({
           code: 'ATTACHMENT_LIMIT_REACHED',
           message: `You can attach up to ${maxAttachments} images per place on your plan.`,
@@ -485,8 +492,12 @@ export class PlacesService {
         const maxAttachments =
           owner?.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 3);
 
+        const planModeEnabled = this.settingsService
+          ? await this.settingsService.isPlanModeEnabled()
+          : true;
+
         const currentCount = await tx.placeImage.count({ where: { placeId: id } });
-        if (currentCount + addIds.length > maxAttachments) {
+        if (planModeEnabled && currentCount + addIds.length > maxAttachments) {
           throw new ForbiddenException({
             code: 'ATTACHMENT_LIMIT_REACHED',
             message: `You can attach up to ${maxAttachments} images per place on your plan.`,

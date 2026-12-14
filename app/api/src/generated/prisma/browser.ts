@@ -97,3 +97,8 @@ export type Collection = Prisma.CollectionModel
  * 
  */
 export type CollectionPlace = Prisma.CollectionPlaceModel
+/**
+ * Model AppSetting
+ * 
+ */
+export type AppSetting = Prisma.AppSettingModel

@@ -27,35 +27,72 @@ const visibleNavItems = computed<AdminNavItem[]>(() => {
   const items: AdminNavItem[] = [
     { label: t('admin.overview'), to: '/admin', icon: 'fa-solid fa-gauge-high' },
   ];
+
+  const accessChildren: NonNullable<AdminNavItem['children']> = [];
   if (canReadUsers.value) {
-    items.push({ label: t('admin.users'), to: '/admin/users', icon: 'fa-solid fa-users' });
+    accessChildren.push({ label: t('admin.users'), to: '/admin/users', icon: 'fa-solid fa-users' });
+    accessChildren.push({ label: t('admin.plans'), to: '/admin/plans', icon: 'fa-solid fa-layer-group' });
   }
   if (canReadRoles.value) {
-    items.push({ label: t('admin.rolesAndPermissions'), to: '/admin/roles', icon: 'fa-solid fa-shield-halved' });
+    accessChildren.push({
+      label: t('admin.rolesAndPermissions'),
+      to: '/admin/roles',
+      icon: 'fa-solid fa-shield-halved',
+    });
   }
+  if (accessChildren.length > 0) {
+    items.push({
+      label: t('admin.navUsersAndAccess'),
+      icon: 'fa-solid fa-users-gear',
+      children: accessChildren,
+    });
+  }
+
   if (canManageCategories.value) {
     items.push({ label: t('admin.categories'), to: '/admin/categories', icon: 'fa-solid fa-tags' });
   }
-  if (canReadErrorLogs.value) {
-    items.push({ label: t('admin.errorLogs'), to: '/admin/error-logs', icon: 'fa-solid fa-bug' });
-  }
+
+  const logChildren: NonNullable<AdminNavItem['children']> = [];
   if (canReadActivityLogs.value) {
-    items.push({ label: t('admin.activityLogs'), to: '/admin/activity-logs', icon: 'fa-solid fa-clock-rotate-left' });
+    logChildren.push({
+      label: t('admin.activityLogs'),
+      to: '/admin/activity-logs',
+      icon: 'fa-solid fa-clock-rotate-left',
+    });
   }
+  if (canReadErrorLogs.value) {
+    logChildren.push({ label: t('admin.errorLogs'), to: '/admin/error-logs', icon: 'fa-solid fa-bug' });
+  }
+  if (logChildren.length > 0) {
+    items.push({
+      label: t('admin.navSystemLogs'),
+      icon: 'fa-solid fa-clipboard-list',
+      children: logChildren,
+    });
+  }
+
   return items;
 });
 
 const currentSectionTitle = computed(() => {
-  const match = visibleNavItems.value.find((item) => item.to === route.path);
-  return match?.label ?? t('auth.adminDashboard');
+  for (const item of visibleNavItems.value) {
+    if (item.to === route.path) {
+      return item.label;
+    }
+    const childMatch = item.children?.find((child) => child.to === route.path);
+    if (childMatch) {
+      return childMatch.label;
+    }
+  }
+  return t('auth.adminDashboard');
 });
 </script>
 
 <template>
-  <div class="drawer lg:drawer-open min-h-screen bg-base-200/70">
+  <div class="drawer lg:drawer-open h-screen overflow-hidden bg-base-200/70">
     <input id="admin-drawer" type="checkbox" class="drawer-toggle" />
 
-    <div class="drawer-content flex flex-col min-w-0 w-full">
+    <div class="drawer-content flex flex-col min-w-0 w-full h-screen overflow-y-auto">
       <!-- Top Bar -->
       <header class="navbar h-16 min-h-16 bg-base-100 border-b border-base-300 px-4 lg:px-6 sticky top-0 z-20">
         <div class="flex-1 flex items-center gap-2 min-w-0">

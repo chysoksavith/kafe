@@ -1,9 +1,17 @@
 <script setup lang="ts">
-export interface AdminNavItem {
+export interface AdminNavChild {
   label: string;
   to: string;
   icon: string;
   badge?: string | number;
+}
+
+export interface AdminNavItem {
+  label: string;
+  to?: string;
+  icon: string;
+  badge?: string | number;
+  children?: AdminNavChild[];
 }
 
 const props = withDefaults(
@@ -29,14 +37,47 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-
 const { activeTooltip, showTooltip, hideTooltip } = useSidebarTooltip(() => props.collapsed);
+const openGroups = ref<Record<string, boolean>>({});
+
+/** Returns true if any child in the group matches the active route path. */
+function hasActiveChild(item: AdminNavItem): boolean {
+  return Boolean(item.children?.some((child) => child.to === props.activePath));
+}
+
+/** Returns whether a submenu group is currently expanded. */
+function isGroupOpen(item: AdminNavItem): boolean {
+  return openGroups.value[item.label] ?? hasActiveChild(item);
+}
+
+/** Toggles a submenu group, expanding the sidebar first if collapsed. */
+function toggleGroup(item: AdminNavItem) {
+  if (props.collapsed) {
+    hideTooltip();
+    emit('update:collapsed', false);
+    openGroups.value[item.label] = true;
+    return;
+  }
+  openGroups.value[item.label] = !isGroupOpen(item);
+}
 
 /** Toggles the desktop sidebar collapsed state. */
 function toggleCollapse() {
   hideTooltip();
   emit('update:collapsed', !props.collapsed);
 }
+
+watch(
+  () => props.activePath,
+  () => {
+    for (const item of props.items) {
+      if (hasActiveChild(item)) {
+        openGroups.value[item.label] = true;
+      }
+    }
+  },
+  { immediate: true },
+);
 
 watch(
   () => props.collapsed,
@@ -87,34 +128,92 @@ watch(
       </button>
     </div>
 
-    <!-- Navigation Links -->
+    <!-- Navigation Links & Submenus -->
     <nav class="flex-1 p-2.5 flex flex-col gap-1 overflow-y-auto overflow-x-hidden">
-      <NuxtLink
-        v-for="item in items"
-        :key="item.to"
-        :to="item.to"
-        class="flex items-center rounded-xl text-sm transition-colors duration-150 w-full"
-        :class="[
-          collapsed ? 'justify-center h-10 px-0' : 'gap-3 px-3 py-2.5',
-          activePath === item.to
-            ? 'bg-primary text-primary-content font-medium shadow-xs'
-            : 'text-base-content/75 hover:bg-base-200 hover:text-base-content',
-        ]"
-        @mouseenter="showTooltip($event, item.label)"
-        @mouseleave="hideTooltip"
-        @focus="showTooltip($event, item.label)"
-        @blur="hideTooltip"
-      >
-        <i :class="item.icon" class="w-4 text-center text-sm shrink-0" />
-        <span v-if="!collapsed" class="truncate flex-1">{{ item.label }}</span>
-        <span
-          v-if="!collapsed && item.badge !== undefined"
-          class="badge badge-xs"
-          :class="activePath === item.to ? 'badge-ghost' : 'badge-neutral'"
+      <template v-for="item in items" :key="item.label">
+        <!-- Group with Submenu -->
+        <div v-if="item.children && item.children.length > 0" class="flex flex-col">
+          <button
+            type="button"
+            class="flex items-center rounded-xl text-sm transition-colors duration-150 w-full cursor-pointer"
+            :class="[
+              collapsed ? 'justify-center h-10 px-0' : 'gap-3 px-3 py-2.5 text-left',
+              hasActiveChild(item)
+                ? collapsed
+                  ? 'bg-primary text-primary-content font-medium shadow-xs'
+                  : 'bg-primary/10 text-primary font-medium'
+                : 'text-base-content/75 hover:bg-base-200 hover:text-base-content',
+            ]"
+            @click="toggleGroup(item)"
+            @mouseenter="showTooltip($event, item.label)"
+            @mouseleave="hideTooltip"
+            @focus="showTooltip($event, item.label)"
+            @blur="hideTooltip"
+          >
+            <i :class="item.icon" class="w-4 text-center text-sm shrink-0" />
+            <span v-if="!collapsed" class="truncate flex-1">{{ item.label }}</span>
+            <i
+              v-if="!collapsed"
+              class="fa-solid fa-chevron-down text-[10px] opacity-60 transition-transform duration-150 shrink-0"
+              :class="{ '-rotate-90': !isGroupOpen(item) }"
+            />
+          </button>
+
+          <div
+            v-if="!collapsed && isGroupOpen(item)"
+            class="mt-1 ml-5 pl-2.5 border-l border-base-300 flex flex-col gap-0.5"
+          >
+            <NuxtLink
+              v-for="child in item.children"
+              :key="child.to"
+              :to="child.to"
+              class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-colors duration-150 w-full"
+              :class="
+                activePath === child.to
+                  ? 'bg-primary text-primary-content font-medium shadow-xs'
+                  : 'text-base-content/75 hover:bg-base-200 hover:text-base-content'
+              "
+            >
+              <i :class="child.icon" class="w-4 text-center text-xs shrink-0" />
+              <span class="truncate flex-1">{{ child.label }}</span>
+              <span
+                v-if="child.badge !== undefined"
+                class="badge badge-xs"
+                :class="activePath === child.to ? 'badge-ghost' : 'badge-neutral'"
+              >
+                {{ child.badge }}
+              </span>
+            </NuxtLink>
+          </div>
+        </div>
+
+        <!-- Single Top-Level Link -->
+        <NuxtLink
+          v-else-if="item.to"
+          :to="item.to"
+          class="flex items-center rounded-xl text-sm transition-colors duration-150 w-full"
+          :class="[
+            collapsed ? 'justify-center h-10 px-0' : 'gap-3 px-3 py-2.5',
+            activePath === item.to
+              ? 'bg-primary text-primary-content font-medium shadow-xs'
+              : 'text-base-content/75 hover:bg-base-200 hover:text-base-content',
+          ]"
+          @mouseenter="showTooltip($event, item.label)"
+          @mouseleave="hideTooltip"
+          @focus="showTooltip($event, item.label)"
+          @blur="hideTooltip"
         >
-          {{ item.badge }}
-        </span>
-      </NuxtLink>
+          <i :class="item.icon" class="w-4 text-center text-sm shrink-0" />
+          <span v-if="!collapsed" class="truncate flex-1">{{ item.label }}</span>
+          <span
+            v-if="!collapsed && item.badge !== undefined"
+            class="badge badge-xs"
+            :class="activePath === item.to ? 'badge-ghost' : 'badge-neutral'"
+          >
+            {{ item.badge }}
+          </span>
+        </NuxtLink>
+      </template>
     </nav>
 
     <!-- Footer Slot -->

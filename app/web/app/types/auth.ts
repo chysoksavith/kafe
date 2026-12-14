@@ -62,6 +62,10 @@ export interface PlanSummary {
   maxAttachmentsPerPlace: number;
   priceCents?: number;
   isDefault?: boolean;
+  isActive?: boolean;
+  _count?: {
+    users: number;
+  };
 }
 
 export interface AdminUserItem {

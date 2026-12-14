@@ -102,6 +102,7 @@ export interface UserUsage {
   usedPlaces: number;
   maxPlaces: number | null;
   maxAttachmentsPerPlace: number;
+  planModeEnabled?: boolean;
   plan: {
     slug: string;
     name: string;

@@ -25,8 +25,8 @@ Users register/log in via public auth, view a full-screen map of **favorite plac
 - **Collections (`collections`):** `GET/POST /collections`, `GET/PATCH/DELETE /collections/:id`, `POST/DELETE /collections/:id/places/:placeId`.
 - **Attachments & Storage (`attachments`, `storage`):** `POST /attachments`, `DELETE /attachments/:id` (magic-byte check + `sharp` WebP/EXIF stripping via `LocalStorageService`).
 - **Search History (`search-history`):** `GET/POST/DELETE /search-history`, `DELETE /search-history/:id`.
-- **Users & Roles (`users`, `roles`):** `GET /users/me/usage`, `GET /users/plans`, admin `GET /users`, `PATCH /users/:id/{role,plan,status}`, `GET/POST/PATCH/DELETE /roles`, `GET /permissions`.
-- **Logs & Health (`activity-logs`, `error-logs`, `health`):** `POST /error-logs/report`, admin `GET/POST(cleanup)/DELETE` for `/activity-logs` and `/error-logs` (+ `/stats`, optional Telegram alerts), `GET /health`.
+- **Users, Plans & Roles (`users`, `plans`, `roles`):** `GET /plans`, admin `GET /plans/all`, `POST/PATCH/DELETE /plans`, `GET /users/me/usage`, `GET /users/plans`, admin `GET /users`, `PATCH /users/:id/{role,plan,status}`, `GET/POST/PATCH/DELETE /roles`, `GET /permissions`.
+- **Logs, Settings & Health (`activity-logs`, `error-logs`, `settings`, `health`):** `GET /settings/public`, admin `PATCH /settings` (`planModeEnabled`), `POST /error-logs/report`, admin `GET/POST(cleanup)/DELETE` for `/activity-logs` and `/error-logs` (+ `/stats`, optional Telegram alerts), `GET /health`.
 
 ## Frontend State (`app/web/app/`)
 - Types in `app/web/app/types/map.ts` and `app/web/app/types/auth.ts`.

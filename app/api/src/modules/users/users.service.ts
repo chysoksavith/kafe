@@ -2,9 +2,11 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SettingsService } from '../settings/settings.service.js';
 import { ListUsersQueryDto } from './dto/list-users-query.dto.js';
 import { UpdateUserPlanDto } from './dto/update-user-plan.dto.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
@@ -48,6 +50,7 @@ export interface UserUsageResponse {
   usedPlaces: number;
   maxPlaces: number | null;
   maxAttachmentsPerPlace: number;
+  planModeEnabled: boolean;
   plan: {
     slug: string;
     name: string;
@@ -56,11 +59,14 @@ export interface UserUsageResponse {
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly settingsService?: SettingsService,
+  ) {}
 
   /** Returns the authenticated user's current place quota usage and active plan. */
   async getMyUsage(userId: string): Promise<UserUsageResponse> {
-    const [user, usedPlaces] = await Promise.all([
+    const [user, usedPlaces, planModeEnabled] = await Promise.all([
       this.prisma.user.findUnique({
         where: { id: userId },
         select: {
@@ -77,6 +83,7 @@ export class UsersService {
         },
       }),
       this.prisma.place.count({ where: { authorId: userId } }),
+      this.settingsService ? this.settingsService.isPlanModeEnabled() : Promise.resolve(true),
     ]);
 
     if (!user) {
@@ -97,9 +104,10 @@ export class UsersService {
 
     return {
       usedPlaces,
-      maxPlaces: user.customMaxPlaces ?? (plan ? plan.maxPlaces : 10),
+      maxPlaces: planModeEnabled ? (user.customMaxPlaces ?? (plan ? plan.maxPlaces : 10)) : null,
       maxAttachmentsPerPlace:
         user.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 3),
+      planModeEnabled,
       plan: {
         slug: plan?.slug ?? 'free',
         name: plan?.name ?? 'Free',

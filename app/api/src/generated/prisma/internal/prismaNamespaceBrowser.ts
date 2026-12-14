@@ -66,7 +66,8 @@ export const ModelName = {
   ActivityLog: 'ActivityLog',
   SearchHistory: 'SearchHistory',
   Collection: 'Collection',
-  CollectionPlace: 'CollectionPlace'
+  CollectionPlace: 'CollectionPlace',
+  AppSetting: 'AppSetting'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -298,6 +299,15 @@ export const CollectionPlaceScalarFieldEnum = {
 export type CollectionPlaceScalarFieldEnum = (typeof CollectionPlaceScalarFieldEnum)[keyof typeof CollectionPlaceScalarFieldEnum]
 
 
+export const AppSettingScalarFieldEnum = {
+  key: 'key',
+  value: 'value',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppSettingScalarFieldEnum = (typeof AppSettingScalarFieldEnum)[keyof typeof AppSettingScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -312,6 +322,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
