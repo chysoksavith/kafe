@@ -1,4 +1,12 @@
-export type PlaceTagSlug = 'wifi' | 'outlets' | 'quiet' | 'parking' | 'outdoor' | 'late-night';
+export type PlaceTagSlug =
+  | 'wifi'
+  | 'outlets'
+  | 'air-con'
+  | 'quiet'
+  | 'parking'
+  | 'card-qr'
+  | 'outdoor'
+  | 'late-night';
 
 export interface PlaceTagOption {
   slug: PlaceTagSlug;
@@ -10,8 +18,10 @@ export interface PlaceTagOption {
 export const PLACE_TAG_OPTIONS: readonly PlaceTagOption[] = [
   { slug: 'wifi', icon: 'fa-solid fa-wifi', labelKey: 'place.tags.wifi' },
   { slug: 'outlets', icon: 'fa-solid fa-plug', labelKey: 'place.tags.outlets' },
+  { slug: 'air-con', icon: 'fa-solid fa-snowflake', labelKey: 'place.tags.airCon' },
   { slug: 'quiet', icon: 'fa-solid fa-volume-low', labelKey: 'place.tags.quiet' },
   { slug: 'parking', icon: 'fa-solid fa-square-parking', labelKey: 'place.tags.parking' },
+  { slug: 'card-qr', icon: 'fa-solid fa-qrcode', labelKey: 'place.tags.cardQr' },
   { slug: 'outdoor', icon: 'fa-solid fa-tree', labelKey: 'place.tags.outdoor' },
   { slug: 'late-night', icon: 'fa-solid fa-moon', labelKey: 'place.tags.lateNight' },
 ] as const;

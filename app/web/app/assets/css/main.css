@@ -58,6 +58,16 @@ html[lang="km"] body {
   background-color: rgba(0, 0, 0, 0.28);
 }
 
+/* Completely hide scrollbars for clean horizontal arrow-navigated rails */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 /* Native MapLibre popup wrapper styled cleanly for SpotDetailCard */
 .kafe-map-popup .maplibregl-popup-content {
   padding: 0;

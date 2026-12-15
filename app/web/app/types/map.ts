@@ -18,7 +18,7 @@ export type SpotFilter = 'all' | 'nearby' | 'saved' | 'mine' | 'public' | 'share
 
 export type PlaceVisibility = 'PUBLIC' | 'PRIVATE';
 
-export type PlaceTagSlug = 'wifi' | 'outlets' | 'quiet' | 'parking' | 'outdoor' | 'late-night';
+export type { PlaceTagSlug } from '~/constants/placeTags';
 
 export interface CategoryItem {
   id: string;
