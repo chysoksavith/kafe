@@ -104,9 +104,9 @@ export class UsersService {
 
     return {
       usedPlaces,
-      maxPlaces: planModeEnabled ? (user.customMaxPlaces ?? (plan ? plan.maxPlaces : 10)) : null,
+      maxPlaces: planModeEnabled ? (user.customMaxPlaces ?? (plan ? plan.maxPlaces : 100)) : null,
       maxAttachmentsPerPlace:
-        user.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 3),
+        user.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 2),
       planModeEnabled,
       plan: {
         slug: plan?.slug ?? 'free',

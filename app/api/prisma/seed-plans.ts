@@ -4,8 +4,8 @@ export const DEFAULT_PLANS = [
   {
     slug: 'free',
     name: 'Free',
-    maxPlaces: 10,
-    maxAttachmentsPerPlace: 3,
+    maxPlaces: 100,
+    maxAttachmentsPerPlace: 2,
     priceCents: 0,
     isDefault: true,
     isActive: true,

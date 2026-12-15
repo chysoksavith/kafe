@@ -57,7 +57,7 @@ const isDraggingOver = ref(false);
 const draggedImageIndex = ref<number | null>(null);
 const dragOverImageIndex = ref<number | null>(null);
 
-const maxAttachments = computed(() => props.usage?.maxAttachmentsPerPlace ?? 3);
+const maxAttachments = computed(() => props.usage?.maxAttachmentsPerPlace ?? 2);
 const isUploadingImages = computed(() => uploadQueue.value.some((item) => !item.error));
 
 const isEditing = computed(() => Boolean(props.initialPlace));

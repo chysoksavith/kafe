@@ -214,7 +214,7 @@ function resetCustomQuotaInputs() {
 /** Formats a user's current used/max places label. */
 function formatUserQuota(userRow: AdminUserItem): string {
   const used = userRow._count?.places ?? 0;
-  const max = userRow.customMaxPlaces ?? (userRow.plan ? userRow.plan.maxPlaces : 10);
+  const max = userRow.customMaxPlaces ?? (userRow.plan ? userRow.plan.maxPlaces : 100);
   return max === null ? `${used} / ∞` : `${used} / ${max}`;
 }
 
@@ -402,7 +402,7 @@ onMounted(loadUsers);
             v-model="customMaxPlacesInput"
             type="number"
             min="0"
-            :placeholder="quotaModalUser.plan?.maxPlaces === null ? t('admin.unlimitedShort') : String(quotaModalUser.plan?.maxPlaces ?? 10)"
+            :placeholder="quotaModalUser.plan?.maxPlaces === null ? t('admin.unlimitedShort') : String(quotaModalUser.plan?.maxPlaces ?? 100)"
             :label="t('admin.customMaxPlaces')"
             :hint="t('admin.quotaOverrideHint')"
             size="sm"
@@ -411,7 +411,7 @@ onMounted(loadUsers);
             v-model="customMaxAttachmentsInput"
             type="number"
             min="0"
-            :placeholder="String(quotaModalUser.plan?.maxAttachmentsPerPlace ?? 3)"
+            :placeholder="String(quotaModalUser.plan?.maxAttachmentsPerPlace ?? 2)"
             :label="t('admin.customMaxAttachments')"
             :hint="t('admin.quotaOverrideHint')"
             size="sm"

@@ -132,7 +132,7 @@ export class PlansService {
           slug,
           name: dto.name.trim(),
           maxPlaces: dto.maxPlaces === undefined ? null : dto.maxPlaces,
-          maxAttachmentsPerPlace: dto.maxAttachmentsPerPlace ?? 3,
+          maxAttachmentsPerPlace: dto.maxAttachmentsPerPlace ?? 2,
           priceCents: dto.priceCents ?? 0,
           isDefault: dto.isDefault ?? false,
           isActive: dto.isActive ?? true,

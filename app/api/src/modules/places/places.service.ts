@@ -321,9 +321,9 @@ export class PlacesService {
           select: { slug: true, name: true, maxPlaces: true, maxAttachmentsPerPlace: true },
         }));
 
-      const maxPlaces = user?.customMaxPlaces ?? (plan ? plan.maxPlaces : 10);
+      const maxPlaces = user?.customMaxPlaces ?? (plan ? plan.maxPlaces : 100);
       const maxAttachments =
-        user?.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 3);
+        user?.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 2);
 
       const planModeEnabled = this.settingsService
         ? await this.settingsService.isPlanModeEnabled()
@@ -490,7 +490,7 @@ export class PlacesService {
             select: { slug: true, maxAttachmentsPerPlace: true },
           }));
         const maxAttachments =
-          owner?.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 3);
+          owner?.customMaxAttachmentsPerPlace ?? (plan ? plan.maxAttachmentsPerPlace : 2);
 
         const planModeEnabled = this.settingsService
           ? await this.settingsService.isPlanModeEnabled()

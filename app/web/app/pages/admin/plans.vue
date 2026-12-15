@@ -23,8 +23,8 @@ const form = reactive({
   slug: '',
   priceCents: 0,
   unlimitedPlaces: false,
-  maxPlaces: 10,
-  maxAttachmentsPerPlace: 3,
+  maxPlaces: 100,
+  maxAttachmentsPerPlace: 2,
   isDefault: false,
   isActive: true,
 });

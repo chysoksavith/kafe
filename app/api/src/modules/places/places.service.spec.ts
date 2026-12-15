@@ -99,7 +99,7 @@ describe('PlacesService', () => {
     prisma.user.findUnique.mockResolvedValue({
       customMaxPlaces: null,
       customMaxAttachmentsPerPlace: null,
-      plan: { slug: 'free', name: 'Free', maxPlaces: 10, maxAttachmentsPerPlace: 3 },
+      plan: { slug: 'free', name: 'Free', maxPlaces: 100, maxAttachmentsPerPlace: 2 },
     });
     prisma.place.count.mockResolvedValue(0);
     service = new PlacesService(prisma as never, policy, storage);
@@ -325,9 +325,9 @@ describe('PlacesService', () => {
     prisma.category.findFirst.mockResolvedValue({ id: 'cat-1' });
     prisma.user.findUnique.mockResolvedValue({
       customMaxPlaces: null,
-      plan: { slug: 'free', name: 'Free', maxPlaces: 10 },
+      plan: { slug: 'free', name: 'Free', maxPlaces: 100 },
     });
-    prisma.place.count.mockResolvedValue(10);
+    prisma.place.count.mockResolvedValue(100);
 
     await expect(
       service.createPlace(
@@ -459,7 +459,7 @@ describe('PlacesService', () => {
           categoryId: 'cat-1',
           lat: 11.5,
           lng: 104.9,
-          attachmentIds: ['a1', 'a2', 'a3', 'a4'],
+          attachmentIds: ['a1', 'a2', 'a3'],
         },
         mockActor,
       ),

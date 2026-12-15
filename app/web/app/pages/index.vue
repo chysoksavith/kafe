@@ -303,7 +303,7 @@ async function handleSubmitPlace(payload: CreatePlacePayload | UpdatePlacePayloa
       void fetchUsage();
       toast.warning(
         t('place.toast.limitReached', {
-          limit: errorData.details?.limit ?? usage.value?.maxPlaces ?? 10,
+          limit: errorData.details?.limit ?? usage.value?.maxPlaces ?? 100,
         }),
       );
       return;
@@ -311,7 +311,7 @@ async function handleSubmitPlace(payload: CreatePlacePayload | UpdatePlacePayloa
     if (errorData?.code === 'ATTACHMENT_LIMIT_REACHED') {
       toast.warning(
         t('place.images.limitReached', {
-          limit: errorData.details?.limit ?? usage.value?.maxAttachmentsPerPlace ?? 3,
+          limit: errorData.details?.limit ?? usage.value?.maxAttachmentsPerPlace ?? 2,
         }),
       );
       return;

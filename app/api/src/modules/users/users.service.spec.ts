@@ -135,8 +135,8 @@ describe('UsersService', () => {
       plan: {
         slug: 'free',
         name: 'Free',
-        maxPlaces: 10,
-        maxAttachmentsPerPlace: 3,
+        maxPlaces: 100,
+        maxAttachmentsPerPlace: 2,
       },
     });
     prismaMock.place.count.mockResolvedValue(7);
@@ -146,7 +146,7 @@ describe('UsersService', () => {
     expect(usage).toEqual({
       usedPlaces: 7,
       maxPlaces: 25,
-      maxAttachmentsPerPlace: 3,
+      maxAttachmentsPerPlace: 2,
       planModeEnabled: true,
       plan: { slug: 'free', name: 'Free' },
     });
