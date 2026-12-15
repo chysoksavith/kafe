@@ -123,6 +123,36 @@ describe('PlacesService', () => {
     expect(result.nextCursor).toBe('p1');
   });
 
+  it('filters places by normalized categorySlug and multiple tags using hasEvery', async () => {
+    prisma.place.findMany.mockResolvedValue([
+      makePlaceRecord({ id: 'p-tagged', tags: ['wifi', 'quiet', 'outlets'] }),
+    ]);
+
+    const result = await service.listPlaces(
+      { categorySlug: '  CAFE ', tags: 'WiFi, quiet, wifi', search: 'Brown' },
+      mockActor,
+    );
+
+    expect(result.items).toHaveLength(1);
+    expect(prisma.place.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: expect.arrayContaining([
+            { category: { slug: 'cafe' } },
+            { tags: { hasEvery: ['wifi', 'quiet'] } },
+          ]),
+        }),
+      }),
+    );
+  });
+
+  it('returns empty results without querying DB when tags contains an unsupported slug', async () => {
+    const result = await service.listPlaces({ tags: 'wifi,nonexistent-tag' }, mockActor);
+
+    expect(result).toEqual({ items: [], nextCursor: null });
+    expect(prisma.place.findMany).not.toHaveBeenCalled();
+  });
+
   it('rejects nearby filter without lat, lng, and radiusKm', async () => {
     await expect(service.listPlaces({ filter: 'nearby' }, mockActor)).rejects.toThrow(
       BadRequestException,

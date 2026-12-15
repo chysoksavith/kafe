@@ -150,14 +150,26 @@ export class PlacesService {
       andFilters.push({ visibility: 'PUBLIC' });
     }
 
-    if (query.categorySlug) {
-      andFilters.push({ category: { slug: query.categorySlug } });
+    const categorySlug = query.categorySlug?.trim().toLowerCase();
+    if (categorySlug) {
+      andFilters.push({ category: { slug: categorySlug } });
     }
 
     if (query.tags) {
-      const selectedTags = normalizePlaceTags(query.tags.split(','));
-      if (selectedTags.length > 0) {
-        andFilters.push({ tags: { hasEvery: selectedTags } });
+      const requestedTags = Array.from(
+        new Set(
+          query.tags
+            .split(',')
+            .map((tag) => tag.trim().toLowerCase())
+            .filter(Boolean),
+        ),
+      );
+      if (requestedTags.length > 0) {
+        const validTags = normalizePlaceTags(requestedTags);
+        if (validTags.length !== requestedTags.length) {
+          return { items: [], nextCursor: null };
+        }
+        andFilters.push({ tags: { hasEvery: validTags } });
       }
     }
 

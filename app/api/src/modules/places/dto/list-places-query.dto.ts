@@ -1,5 +1,13 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+
+/** Normalizes repeated query params (?tags=a&tags=b) into a comma-separated string. */
+function coerceCommaSeparated({ value }: { value: unknown }): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item)).join(',');
+  }
+  return value;
+}
 
 export class ListPlacesQueryDto {
   @IsOptional()
@@ -30,6 +38,7 @@ export class ListPlacesQueryDto {
   categorySlug?: string;
 
   @IsOptional()
+  @Transform(coerceCommaSeparated)
   @IsString()
   @MaxLength(120)
   tags?: string;
