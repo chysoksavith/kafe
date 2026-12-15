@@ -530,9 +530,13 @@ function handleResetView() {
                   class="absolute inline-flex h-full w-full animate-ping rounded-2xl bg-primary/20"
                 />
                 <span
-                  class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+                  class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-base-100/90 shadow-sm ring-1 ring-base-300/70"
                 >
-                  <i class="fa-solid fa-location-dot text-lg" />
+                  <img
+                    src="/images/favicon.ico"
+                    :alt="t('brand.name')"
+                    class="h-7 w-7 rounded-lg object-contain"
+                  />
                 </span>
               </div>
               <span class="text-sm font-semibold text-base-content">{{ t('map.loadingMap') }}</span>
@@ -567,8 +571,12 @@ function handleResetView() {
           <div class="relative z-10 flex flex-col items-center gap-3">
             <div class="relative flex h-11 w-11 items-center justify-center">
               <span class="absolute inline-flex h-full w-full animate-ping rounded-2xl bg-primary/20" />
-              <span class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <i class="fa-solid fa-location-dot text-lg" />
+              <span class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-base-100/90 shadow-sm ring-1 ring-base-300/70">
+                <img
+                  src="/images/favicon.ico"
+                  :alt="t('brand.name')"
+                  class="h-7 w-7 rounded-lg object-contain"
+                />
               </span>
             </div>
             <span class="text-sm font-semibold text-base-content">{{ t('map.loadingMap') }}</span>

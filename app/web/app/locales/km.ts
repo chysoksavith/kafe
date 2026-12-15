@@ -102,6 +102,7 @@ export const km = {
       notesPlaceholder: 'តើទីតាំងនេះមានអ្វីពិសេស?',
       privateToggle: 'ម្ជុលឯកជន (មានតែអ្នកប៉ុណ្ណោះដែលអាចមើលឃើញ)',
       coordinates: 'កូអរដោនេម្ជុល',
+      useCurrentLocation: 'ប្រើទីតាំងបច្ចុប្បន្ន',
       createSubmit: 'បង្កើតទីតាំង',
       saveChanges: 'រក្សាទុកការផ្លាស់ប្តូរ',
       tags: 'ស្លាកលក្ខណៈ',

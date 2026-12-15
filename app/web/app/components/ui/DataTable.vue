@@ -346,7 +346,7 @@ function handleLimitChange(event: Event) {
         <tbody>
           <tr v-if="loading">
             <td :colspan="columns.length" class="py-12 text-center text-sm text-base-content/60">
-              <span class="loading loading-spinner loading-sm mr-2 align-middle" />
+              <UiLogoLoader size="sm" class="mr-2 align-middle" />
               <span>{{ t('common.loading') }}</span>
             </td>
           </tr>

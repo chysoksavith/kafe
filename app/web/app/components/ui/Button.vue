@@ -61,7 +61,7 @@ const isDisabled = computed(() => props.disabled || props.loading)
     ]"
     v-bind="$attrs"
   >
-    <span v-if="loading" class="loading loading-spinner loading-xs" aria-hidden="true" />
+    <UiLogoLoader v-if="loading" size="xs" />
     <i v-else-if="icon" :class="icon" aria-hidden="true" />
     <slot />
   </component>

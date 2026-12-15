@@ -27,7 +27,7 @@ const emit = defineEmits<{
       :disabled="isLocating"
       @click="emit('locateMe')"
     >
-      <span v-if="isLocating" class="loading loading-spinner loading-xs text-primary" />
+      <UiLogoLoader v-if="isLocating" size="xs" />
       <i v-else class="fa-solid fa-location-crosshairs text-sm" />
     </button>
 

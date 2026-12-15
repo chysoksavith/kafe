@@ -312,7 +312,7 @@ async function handleCopyLink() {
           <i class="fa-solid fa-layer-group text-[10px] text-primary" />
           {{ t('collection.title') }}
         </span>
-        <span v-if="isListsLoading" class="loading loading-spinner loading-xs text-primary" />
+        <UiLogoLoader v-if="isListsLoading" size="xs" />
         <UiButton
           v-else
           variant="ghost"

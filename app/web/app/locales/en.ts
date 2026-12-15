@@ -102,6 +102,7 @@ export const en = {
       notesPlaceholder: 'What makes this spot special?',
       privateToggle: 'Private pin (only visible to you)',
       coordinates: 'Pin Coordinates',
+      useCurrentLocation: 'Use current location',
       createSubmit: 'Create Place',
       saveChanges: 'Save Changes',
       tags: 'Tags',

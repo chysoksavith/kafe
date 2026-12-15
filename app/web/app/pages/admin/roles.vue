@@ -209,7 +209,7 @@ onMounted(loadData);
 
     <!-- Roles Grid -->
     <div v-if="loading" class="bg-base-100 rounded-2xl border border-base-300 p-10 text-center text-sm text-base-content/60">
-      <span class="loading loading-spinner loading-sm mr-2 align-middle" />
+      <UiLogoLoader size="sm" class="mr-2 align-middle" />
       <span>{{ t('admin.loadingRoles') }}</span>
     </div>
 

@@ -317,9 +317,9 @@ function formatDistance(distanceKm: number): string {
             <p class="text-xs font-medium text-base-content/55">
               {{ t('map.resultsCount', { count: spots.length }) }}
             </p>
-            <span
+            <UiLogoLoader
               v-if="isLoading && spots.length > 0"
-              class="loading loading-spinner loading-xs text-primary/60"
+              size="xs"
             />
           </div>
           <span
@@ -510,7 +510,7 @@ function formatDistance(distanceKm: number): string {
         </form>
 
         <div v-if="isCollectionsLoading && collections.length === 0" class="flex justify-center py-8">
-          <span class="loading loading-spinner loading-md text-primary" />
+          <UiLogoLoader size="md" />
         </div>
 
         <div
@@ -525,28 +525,31 @@ function formatDistance(distanceKm: number): string {
             v-for="col in collections"
             :key="col.id"
             type="button"
-            class="flex flex-col gap-1 rounded-2xl border border-base-300/80 bg-base-100 p-3 text-left transition hover:border-primary/40 hover:bg-base-200/30 cursor-pointer"
+            class="group flex flex-col rounded-xl border border-base-300/70 bg-base-100 px-3.5 py-3 text-left transition-colors hover:border-base-content/25 hover:bg-base-200/35 cursor-pointer"
             @click="emit('openCollection', col.id)"
           >
-            <div class="flex items-center justify-between gap-2">
-              <span class="truncate text-sm font-bold text-base-content">{{ col.name }}</span>
-              <span
-                class="shrink-0 rounded-md border border-base-300 bg-base-200 px-1.5 py-0.5 text-[10px] font-semibold text-base-content/70"
-              >
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="truncate text-[13.5px] font-semibold text-base-content">
+                {{ col.name }}
+              </span>
+              <span class="shrink-0 text-xs font-medium tabular-nums text-base-content/50">
+                {{ t('collection.spotCount', { count: col.placeCount }) }}
+              </span>
+            </div>
+            <p
+              v-if="col.description"
+              class="mt-1 line-clamp-2 text-xs leading-relaxed text-base-content/60"
+            >
+              {{ col.description }}
+            </p>
+            <div class="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-base-content/50">
+              <span class="truncate">{{ col.author.name }}</span>
+              <span class="shrink-0">
                 {{
                   col.visibility === 'PUBLIC'
                     ? t('collection.publicBadge')
                     : t('place.privateBadge')
                 }}
-              </span>
-            </div>
-            <p v-if="col.description" class="line-clamp-2 text-xs text-base-content/65">
-              {{ col.description }}
-            </p>
-            <div class="flex items-center justify-between text-[11px] text-base-content/55">
-              <span>{{ col.author.name }}</span>
-              <span class="font-semibold tabular-nums">
-                {{ t('collection.spotCount', { count: col.placeCount }) }}
               </span>
             </div>
           </button>
@@ -562,9 +565,9 @@ function formatDistance(distanceKm: number): string {
           v-if="activeFilter === 'nearby' && !hasUserLocation"
           class="flex h-full flex-col items-center justify-center gap-3 px-4 text-center text-base-content/60"
         >
-          <span
+          <UiLogoLoader
             v-if="isLocating"
-            class="loading loading-spinner loading-md text-primary"
+            size="md"
           />
           <i
             v-else

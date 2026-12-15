@@ -53,6 +53,8 @@ const isPrivate = ref(false);
 const draftImages = ref<DraftPlaceImage[]>([]);
 const uploadQueue = ref<UploadProgressItem[]>([]);
 const fileInputRef = ref<HTMLInputElement | null>(null);
+const localCoordinates = ref<LngLatTuple | null>(null);
+const isLocatingCoords = ref(false);
 const isDraggingOver = ref(false);
 const draggedImageIndex = ref<number | null>(null);
 const dragOverImageIndex = ref<number | null>(null);
@@ -79,12 +81,14 @@ const categoryOptions = computed(() =>
 );
 
 const activeCoordinates = computed<LngLatTuple | null>(
-  () => props.coordinates ?? props.initialPlace?.coordinates ?? null,
+  () => localCoordinates.value ?? props.coordinates ?? props.initialPlace?.coordinates ?? null,
 );
 
 /** Resets form fields when opening the modal for add or edit mode. */
 function syncFormState() {
   uploadQueue.value = [];
+  isLocatingCoords.value = false;
+  localCoordinates.value = props.coordinates ?? props.initialPlace?.coordinates ?? null;
 
   if (props.initialPlace) {
     name.value = props.initialPlace.name;
@@ -283,6 +287,27 @@ watch(
   },
   { immediate: true },
 );
+
+/** Updates the pin coordinates using the browser's current geolocation. */
+function handleUseCurrentLocation() {
+  if (!import.meta.client || !('geolocation' in navigator)) {
+    toast.warning(t('map.geolocationUnsupported'));
+    return;
+  }
+
+  isLocatingCoords.value = true;
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      localCoordinates.value = [pos.coords.longitude, pos.coords.latitude];
+      isLocatingCoords.value = false;
+    },
+    () => {
+      toast.error(t('map.geolocationError'));
+      isLocatingCoords.value = false;
+    },
+    { enableHighAccuracy: true, timeout: 8000 },
+  );
+}
 
 /** Toggles a tag chip in the place form selection. */
 function toggleTag(slug: PlaceTagSlug) {
@@ -613,12 +638,24 @@ function handleSubmit() {
 
               <div
                 v-if="activeCoordinates"
-                class="flex items-center justify-between rounded-xl bg-base-200/70 px-3 py-2 text-xs text-base-content/70"
+                class="flex items-center justify-between gap-2 rounded-xl bg-base-200/70 px-3 py-2 text-xs text-base-content/70"
               >
-                <span class="font-medium">{{ t('place.form.coordinates') }}</span>
-                <span class="font-mono tabular-nums">
-                  {{ activeCoordinates[1].toFixed(5) }}, {{ activeCoordinates[0].toFixed(5) }}
-                </span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-medium">{{ t('place.form.coordinates') }}</span>
+                  <span class="font-mono tabular-nums text-[11px] text-base-content/60">
+                    {{ activeCoordinates[1].toFixed(5) }}, {{ activeCoordinates[0].toFixed(5) }}
+                  </span>
+                </div>
+                <UiButton
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  :loading="isLocatingCoords"
+                  @click="handleUseCurrentLocation"
+                >
+                  <i class="fa-solid fa-location-crosshairs text-[11px]" />
+                  <span>{{ t('place.form.useCurrentLocation') }}</span>
+                </UiButton>
               </div>
             </div>
 
