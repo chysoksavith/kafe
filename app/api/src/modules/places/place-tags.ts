@@ -2,8 +2,10 @@
 export const PLACE_TAG_SLUGS = [
   'wifi',
   'outlets',
+  'air-con',
   'quiet',
   'parking',
+  'card-qr',
   'outdoor',
   'late-night',
 ] as const;

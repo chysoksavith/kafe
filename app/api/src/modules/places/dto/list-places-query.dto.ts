@@ -40,7 +40,7 @@ export class ListPlacesQueryDto {
   @IsOptional()
   @Transform(coerceCommaSeparated)
   @IsString()
-  @MaxLength(120)
+  @MaxLength(250)
   tags?: string;
 
   @IsOptional()

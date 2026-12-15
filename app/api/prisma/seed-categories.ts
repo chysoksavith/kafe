@@ -6,7 +6,7 @@ export const DEFAULT_CATEGORIES = [
   {
     slug: 'cafe',
     nameEn: 'Café',
-    nameKm: 'កាហ្វេ',
+    nameKm: 'ហាងកាហ្វេ',
     icon: 'coffee',
     color: '#92400e',
     sortOrder: 1,
@@ -15,8 +15,8 @@ export const DEFAULT_CATEGORIES = [
   },
   {
     slug: 'food',
-    nameEn: 'Food',
-    nameKm: 'ម្ហូបអាហារ',
+    nameEn: 'Khmer & Dining',
+    nameKm: 'ភោជនីយដ្ឋាន',
     icon: 'utensils',
     color: '#dc2626',
     sortOrder: 2,
@@ -24,22 +24,52 @@ export const DEFAULT_CATEGORIES = [
     isActive: true,
   },
   {
-    slug: 'bakery',
-    nameEn: 'Bakery & Dessert',
-    nameKm: 'នំ និងបង្អែម',
-    icon: 'cake',
-    color: '#d97706',
+    slug: 'bbq-hotpot',
+    nameEn: 'BBQ & Hotpot',
+    nameKm: 'សាច់អាំង និងស៊ុប',
+    icon: 'fire',
+    color: '#e11d48',
     sortOrder: 3,
     isDefault: false,
     isActive: true,
   },
   {
+    slug: 'street-food',
+    nameEn: 'Street Food',
+    nameKm: 'អាហារតាមផ្លូវ',
+    icon: 'bowl-food',
+    color: '#ea580c',
+    sortOrder: 4,
+    isDefault: false,
+    isActive: true,
+  },
+  {
+    slug: 'bakery',
+    nameEn: 'Boba & Dessert',
+    nameKm: 'តែគុជ និងបង្អែម',
+    icon: 'cake',
+    color: '#d97706',
+    sortOrder: 5,
+    isDefault: false,
+    isActive: true,
+  },
+  {
+    slug: 'drinks',
+    nameEn: 'Pub & Rooftop',
+    nameKm: 'ផាប់ និងរូហ្វថប',
+    icon: 'martini-glass-citrus',
+    color: '#7c3aed',
+    sortOrder: 6,
+    isDefault: false,
+    isActive: true,
+  },
+  {
     slug: 'spot',
-    nameEn: 'Favorite Spot',
-    nameKm: 'កន្លែងចូលចិត្ត',
+    nameEn: 'Chill & Study',
+    nameKm: 'កន្លែងអង្គុយលេង',
     icon: 'map-pin',
     color: '#2563eb',
-    sortOrder: 4,
+    sortOrder: 7,
     isDefault: false,
     isActive: true,
   },
@@ -49,10 +79,20 @@ export const DEFAULT_CATEGORIES = [
     nameKm: 'ផ្សេងៗ',
     icon: 'tag',
     color: '#6b7280',
-    sortOrder: 5,
+    sortOrder: 8,
     isDefault: false,
     isActive: true,
   },
+] as const;
+
+const REMOVED_SEED_SLUGS = [
+  'milk-tea',
+  'coworking',
+  'park',
+  'shopping',
+  'attraction',
+  'stay',
+  'fitness',
 ] as const;
 
 /** Upserts default map pin categories and ensures a single default category is active. */
@@ -71,6 +111,18 @@ export async function seedCategories(prisma: PrismaClient) {
       create: category,
     });
   }
+
+  // Remove unused deprecated seed categories; deactivate if still referenced by places
+  await prisma.category.deleteMany({
+    where: {
+      slug: { in: [...REMOVED_SEED_SLUGS] },
+      places: { none: {} },
+    },
+  });
+  await prisma.category.updateMany({
+    where: { slug: { in: [...REMOVED_SEED_SLUGS] } },
+    data: { isActive: false },
+  });
 
   const existingDefault = await prisma.category.findFirst({
     where: { isDefault: true, isActive: true },
