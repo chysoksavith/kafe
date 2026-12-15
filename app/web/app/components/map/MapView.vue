@@ -52,6 +52,7 @@ let map: Map | null = null;
 let userMarker: Marker | null = null;
 let spotPopup: Popup | null = null;
 let fontsReady = false;
+let styleReady = false;
 
 const selectedSpot = computed(
   () => props.spots.find((spot) => spot.id === props.selectedSpotId) ?? null,
@@ -139,7 +140,7 @@ function buildPlacesGeoJson(): FeatureCollection<Point> {
 
 /** Adds or updates the GeoJSON source and WebGL symbol layer for place pins. */
 function syncPlacesLayer() {
-  if (!map || !map.isStyleLoaded() || !fontsReady) {
+  if (!map || !styleReady || !fontsReady) {
     return;
   }
 
@@ -308,6 +309,7 @@ watch(
     if (!map) {
       return;
     }
+    styleReady = false;
     map.setStyle(resolveStyle(nextStyleId));
   },
 );
@@ -360,10 +362,12 @@ onMounted(() => {
   });
 
   map.on('style.load', () => {
+    styleReady = true;
     syncPlacesLayer();
   });
 
   map.on('load', () => {
+    styleReady = true;
     syncPlacesLayer();
     syncUserMarker();
     syncSpotPopup();
