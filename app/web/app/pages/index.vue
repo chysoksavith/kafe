@@ -74,11 +74,16 @@ const displayedSpots = computed(() => {
   return filteredPlaces.value;
 });
 
-const effectiveSelectedPlace = computed(
-  () =>
-    displayedSpots.value.find((spot) => spot.id === selectedPlaceId.value) ??
-    selectedPlace.value,
-);
+const effectiveSelectedPlace = computed(() => {
+  const fromDisplayed = displayedSpots.value.find((spot) => spot.id === selectedPlaceId.value);
+  if (fromDisplayed) {
+    return fromDisplayed;
+  }
+  if (activeFilter.value === 'collections' && activeCollection.value) {
+    return null;
+  }
+  return selectedPlace.value;
+});
 
 const { categories, loadCategories } = useCategories();
 
@@ -367,6 +372,19 @@ function toggleTagFilter(slug: PlaceTagSlug) {
   }
 }
 
+/** Clears active category and tag filters without touching the search query. */
+function clearCategoryAndTags() {
+  selectedCategorySlug.value = null;
+  selectedTags.value = [];
+}
+
+/** Clears search, category, and tag filters together from the drawer. */
+function clearAllFilters() {
+  searchQuery.value = '';
+  selectedCategorySlug.value = null;
+  selectedTags.value = [];
+}
+
 /** Switches the active filter and opens the places panel (or shows the full map for Explore). */
 function selectFilter(filter: SpotFilter) {
   if ((filter === 'saved' || filter === 'mine' || filter === 'shared') && !user.value) {
@@ -445,6 +463,8 @@ function handleResetView() {
         :search-query="searchQuery"
         :selected-spot-id="selectedPlaceId"
         :active-filter="activeFilter"
+        :selected-category-slug="selectedCategorySlug"
+        :selected-tags="selectedTags"
         :nearby-radius-km="nearbyRadiusKm"
         :has-user-location="Boolean(userLocation)"
         :is-locating="isLocating"
@@ -455,6 +475,9 @@ function handleResetView() {
         @update:nearby-radius-km="nearbyRadiusKm = $event"
         @retry-location="handleLocateMe"
         @select-spot="handleSelectSpot"
+        @clear-category="selectedCategorySlug = null"
+        @toggle-tag="toggleTagFilter"
+        @clear-filters="clearAllFilters"
         @open-collection="handleOpenCollection"
         @close-collection="clearActiveCollection"
       />
@@ -467,6 +490,8 @@ function handleResetView() {
         :is-panel-open="isPanelOpen"
         @select-category="selectedCategorySlug = $event"
         @toggle-tag="toggleTagFilter"
+        @clear-tags="selectedTags = []"
+        @clear-filters="clearCategoryAndTags"
       />
 
       <ClientOnly>
@@ -490,8 +515,10 @@ function handleResetView() {
             <MapSpotDetailCard
               :spot="spot"
               :category="selectedPlaceCategory"
+              :selected-tags="selectedTags"
               @close="selectedPlaceId = null"
               @toggle-save="handleToggleSave"
+              @toggle-tag="toggleTagFilter"
               @edit-spot="handleOpenEdit"
               @remove-spot="handleRemoveSpot"
             />

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Place, SpotFilter, UserUsage } from '~/types/map';
+import { getPlaceTagOption } from '~/constants/placeTags';
+import type { Place, PlaceTagSlug, SpotFilter, UserUsage } from '~/types/map';
 
 const NEARBY_RADIUS_OPTIONS = [1, 3, 5, 10] as const;
 
@@ -9,6 +10,8 @@ const props = defineProps<{
   searchQuery: string;
   selectedSpotId: string | null;
   activeFilter: SpotFilter;
+  selectedCategorySlug?: string | null;
+  selectedTags?: PlaceTagSlug[];
   nearbyRadiusKm: number;
   hasUserLocation: boolean;
   isLocating?: boolean;
@@ -31,6 +34,9 @@ const emit = defineEmits<{
   'update:nearbyRadiusKm': [value: number];
   retryLocation: [];
   selectSpot: [spotId: string];
+  clearCategory: [];
+  toggleTag: [slug: PlaceTagSlug];
+  clearFilters: [];
   openCollection: [collectionId: string];
   closeCollection: [];
 }>();
@@ -189,6 +195,18 @@ function getSpotCategory(slug: string) {
   return categoryBySlug.value.get(slug) ?? null;
 }
 
+const activeCategory = computed(() =>
+  props.selectedCategorySlug ? getSpotCategory(props.selectedCategorySlug) : null,
+);
+
+const hasCategoryOrTagFilters = computed(
+  () => Boolean(props.selectedCategorySlug) || (props.selectedTags?.length ?? 0) > 0,
+);
+
+const hasAnyFilter = computed(
+  () => Boolean(props.searchQuery.trim()) || hasCategoryOrTagFilters.value,
+);
+
 /** Formats a kilometer distance into meters or kilometers for display. */
 function formatDistance(distanceKm: number): string {
   if (distanceKm < 1) {
@@ -337,6 +355,49 @@ function formatDistance(distanceKm: number): string {
                 : t('place.quota.usedOfMax', { used: usage.usedPlaces, max: usage.maxPlaces })
             }}
           </span>
+        </div>
+
+        <!-- Active Category & Tag Filter Chips -->
+        <div
+          v-if="hasCategoryOrTagFilters"
+          class="flex flex-wrap items-center gap-1.5"
+        >
+          <button
+            v-if="activeCategory"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary transition hover:bg-primary/15 cursor-pointer"
+            @click="emit('clearCategory')"
+          >
+            <i
+              v-if="getCategoryIconClass(activeCategory.icon)"
+              :class="getCategoryIconClass(activeCategory.icon)"
+              class="text-[10px]"
+              :style="activeCategory.color ? { color: activeCategory.color } : undefined"
+            />
+            <span>{{ getCategoryLabel(activeCategory) }}</span>
+            <i class="fa-solid fa-xmark text-[10px] opacity-70" />
+          </button>
+
+          <template v-for="slug in selectedTags" :key="slug">
+            <button
+              v-if="getPlaceTagOption(slug)"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary transition hover:bg-primary/15 cursor-pointer"
+              @click="emit('toggleTag', slug)"
+            >
+              <i :class="getPlaceTagOption(slug)!.icon" class="text-[10px]" />
+              <span>{{ t(getPlaceTagOption(slug)!.labelKey) }}</span>
+              <i class="fa-solid fa-xmark text-[10px] opacity-70" />
+            </button>
+          </template>
+
+          <button
+            type="button"
+            class="ml-auto text-[11px] font-medium text-base-content/55 transition hover:text-error cursor-pointer"
+            @click="emit('clearFilters')"
+          >
+            {{ t('common.reset') }}
+          </button>
         </div>
 
         <!-- Nearby Radius Selector -->
@@ -608,10 +669,27 @@ function formatDistance(distanceKm: number): string {
 
         <div
           v-else-if="spots.length === 0"
-          class="flex h-full flex-col items-center justify-center gap-2 text-center text-base-content/50"
+          class="flex h-full flex-col items-center justify-center gap-2.5 px-4 text-center text-base-content/55"
         >
-          <i class="fa-solid fa-map-pin text-xl text-primary/40" />
-          <p class="text-sm font-medium">{{ t('map.noPlacesYet') }}</p>
+          <i
+            :class="
+              hasAnyFilter
+                ? 'fa-solid fa-filter-circle-xmark text-xl text-primary/45'
+                : 'fa-solid fa-map-pin text-xl text-primary/40'
+            "
+          />
+          <p class="text-sm font-medium">
+            {{ hasAnyFilter ? t('map.noMatchingPlaces') : t('map.noPlacesYet') }}
+          </p>
+          <UiButton
+            v-if="hasAnyFilter"
+            variant="outline"
+            size="xs"
+            icon="fa-solid fa-rotate-left text-[10px]"
+            @click="emit('clearFilters')"
+          >
+            {{ t('map.clearFilters') }}
+          </UiButton>
         </div>
 
         <div v-else class="flex flex-col gap-2.5">
@@ -689,6 +767,29 @@ function formatDistance(distanceKm: number): string {
               >
                 {{ spot.notes }}
               </p>
+
+              <div v-if="spot.tags?.length" class="mt-0.5 flex flex-wrap items-center gap-1">
+                <template v-for="slug in spot.tags.slice(0, 3)" :key="slug">
+                  <span
+                    v-if="getPlaceTagOption(slug)"
+                    class="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                    :class="
+                      selectedTags?.includes(slug)
+                        ? 'bg-primary/12 text-primary font-semibold'
+                        : 'bg-base-200/80 text-base-content/65'
+                    "
+                  >
+                    <i :class="getPlaceTagOption(slug)!.icon" class="text-[9px]" />
+                    <span>{{ t(getPlaceTagOption(slug)!.labelKey) }}</span>
+                  </span>
+                </template>
+                <span
+                  v-if="spot.tags.length > 3"
+                  class="rounded-full bg-base-200/80 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-base-content/55"
+                >
+                  +{{ spot.tags.length - 3 }}
+                </span>
+              </div>
             </div>
 
             <!-- Right: Thumbnail or Category Placeholder -->

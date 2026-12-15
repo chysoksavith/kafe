@@ -33,16 +33,31 @@ export function usePlaces() {
   const isSubmitting = ref(false);
 
   let reloadTimer: ReturnType<typeof setTimeout> | null = null;
+  let activeRequestSeq = 0;
 
   /** Fetches visible places from the API using current viewport and filter state. */
   async function loadPlaces() {
-    if ((activeFilter.value === 'saved' || activeFilter.value === 'mine') && !user.value) {
+    if (reloadTimer) {
+      clearTimeout(reloadTimer);
+      reloadTimer = null;
+    }
+
+    const requestSeq = ++activeRequestSeq;
+
+    if (
+      (activeFilter.value === 'saved' ||
+        activeFilter.value === 'mine' ||
+        activeFilter.value === 'shared') &&
+      !user.value
+    ) {
       places.value = [];
+      isLoading.value = false;
       return;
     }
 
     if (activeFilter.value === 'nearby' && !userLocation.value) {
       places.value = [];
+      isLoading.value = false;
       return;
     }
 
@@ -53,6 +68,7 @@ export function usePlaces() {
       if (
         viewportBbox.value &&
         activeFilter.value !== 'saved' &&
+        activeFilter.value !== 'shared' &&
         activeFilter.value !== 'nearby'
       ) {
         query.bbox = viewportBbox.value.join(',');
@@ -74,7 +90,8 @@ export function usePlaces() {
       if (
         activeFilter.value === 'saved' ||
         activeFilter.value === 'mine' ||
-        activeFilter.value === 'public'
+        activeFilter.value === 'public' ||
+        activeFilter.value === 'shared'
       ) {
         query.filter = activeFilter.value;
       } else if (activeFilter.value === 'nearby' && userLocation.value) {
@@ -85,9 +102,14 @@ export function usePlaces() {
       }
 
       const res = await api<ApiResponse<ListPlacesResponse>>('/places', { query });
+      if (requestSeq !== activeRequestSeq) {
+        return;
+      }
       places.value = res.data.items;
     } finally {
-      isLoading.value = false;
+      if (requestSeq === activeRequestSeq) {
+        isLoading.value = false;
+      }
     }
   }
 

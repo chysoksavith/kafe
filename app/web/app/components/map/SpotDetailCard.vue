@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getPlaceTagOption } from '~/constants/placeTags';
-import type { CategoryItem, CollectionSummary, Place } from '~/types/map';
+import type { CategoryItem, CollectionSummary, Place, PlaceTagSlug } from '~/types/map';
 
 const { t } = useI18n();
 const { user } = useAuth();
@@ -17,6 +17,7 @@ const {
 const props = defineProps<{
   spot: Place;
   category?: CategoryItem | null;
+  selectedTags?: PlaceTagSlug[];
 }>();
 
 const activeImageIndex = ref(0);
@@ -123,6 +124,7 @@ const iconStyle = computed(() => {
 const emit = defineEmits<{
   close: [];
   toggleSave: [spotId: string];
+  toggleTag: [slug: PlaceTagSlug];
   editSpot: [spot: Place];
   removeSpot: [spotId: string];
 }>();
@@ -223,13 +225,21 @@ async function handleCopyLink() {
 
     <div v-if="spot.tags?.length" class="mt-2.5 flex flex-wrap gap-1">
       <template v-for="slug in spot.tags" :key="slug">
-        <span
+        <button
           v-if="getPlaceTagOption(slug)"
-          class="inline-flex items-center gap-1 rounded-full border border-base-300/80 bg-base-200/70 px-2 py-0.5 text-[11px] font-medium text-base-content/80"
+          type="button"
+          :aria-pressed="selectedTags?.includes(slug)"
+          class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium transition cursor-pointer"
+          :class="
+            selectedTags?.includes(slug)
+              ? 'border-primary bg-primary/15 text-primary'
+              : 'border-base-300/80 bg-base-200/70 text-base-content/80 hover:border-primary/40 hover:bg-primary/5'
+          "
+          @click="emit('toggleTag', slug)"
         >
           <i :class="getPlaceTagOption(slug)!.icon" class="text-[10px] text-primary" />
           <span>{{ t(getPlaceTagOption(slug)!.labelKey) }}</span>
-        </span>
+        </button>
       </template>
     </div>
 
