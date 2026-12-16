@@ -325,16 +325,25 @@ async function handleSubmitPlace(payload: CreatePlacePayload | UpdatePlacePayloa
   }
 }
 
-/** Centers the map on the selected place and closes the drawer on small screens. */
+/** Centers the map on the selected place and smoothly hands off to the spot sheet on mobile. */
 function handleSelectSpot(spotId: string) {
-  selectedPlaceId.value = spotId;
   const target = displayedSpots.value.find((s) => s.id === spotId);
   if (target) {
     mapRef.value?.flyTo(target.coordinates, Math.max(mapZoom.value, 15));
   }
-  if (import.meta.client && window.innerWidth < 640) {
+
+  const isMobile = import.meta.client && window.innerWidth < 640;
+  if (isMobile && isPanelOpen.value) {
+    clearPanelTransitionTimer();
     isPanelOpen.value = false;
+    panelTransitionTimer = setTimeout(() => {
+      panelTransitionTimer = null;
+      selectedPlaceId.value = spotId;
+    }, 215);
+    return;
   }
+
+  selectedPlaceId.value = spotId;
 }
 
 /** Toggles the saved state of a spot via the API with optimistic UI rollback. */
@@ -385,7 +394,46 @@ function clearAllFilters() {
   selectedTags.value = [];
 }
 
-/** Switches the active filter and opens the places panel (or shows the full map for Explore). */
+let panelTransitionTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Cancels any pending mobile sheet handoff timer. */
+function clearPanelTransitionTimer() {
+  if (panelTransitionTimer) {
+    clearTimeout(panelTransitionTimer);
+    panelTransitionTimer = null;
+  }
+}
+
+/** Toggles the places panel, smoothly closing any open mobile spot sheet first. */
+function handleTogglePanel() {
+  clearPanelTransitionTimer();
+  const isMobile = import.meta.client && window.innerWidth < 640;
+
+  if (isPanelOpen.value) {
+    isPanelOpen.value = false;
+    return;
+  }
+
+  if (isMobile && selectedPlaceId.value) {
+    selectedPlaceId.value = null;
+    panelTransitionTimer = setTimeout(() => {
+      panelTransitionTimer = null;
+      isPanelOpen.value = true;
+    }, 215);
+    return;
+  }
+
+  isPanelOpen.value = true;
+}
+
+/** Closes the places panel and spot sheet when the mobile More sheet opens. */
+function handleOpenMobileMenu() {
+  clearPanelTransitionTimer();
+  isPanelOpen.value = false;
+  selectedPlaceId.value = null;
+}
+
+/** Switches the active filter with a smooth close-then-open sheet transition on mobile. */
 function selectFilter(filter: SpotFilter) {
   if ((filter === 'saved' || filter === 'mine' || filter === 'shared') && !user.value) {
     toast.warning(
@@ -399,12 +447,48 @@ function selectFilter(filter: SpotFilter) {
     return;
   }
 
+  clearPanelTransitionTimer();
+
+  const isMobile = import.meta.client && window.innerWidth < 640;
+  const shouldOpenPanel = filter !== 'all';
+  const wasPanelOpen = isPanelOpen.value;
+  const hadMobileSpotOpen = isMobile && Boolean(selectedPlaceId.value);
+
+  if (filter === 'all') {
+    activeFilter.value = 'all';
+    isPanelOpen.value = false;
+    if (isMobile) {
+      selectedPlaceId.value = null;
+    }
+    return;
+  }
+
+  // Smoothly close current mobile sheet before opening the newly selected one
+  if (isMobile && (hadMobileSpotOpen || (wasPanelOpen && activeFilter.value !== filter))) {
+    selectedPlaceId.value = null;
+    isPanelOpen.value = false;
+    panelTransitionTimer = setTimeout(() => {
+      panelTransitionTimer = null;
+      activeFilter.value = filter;
+      isPanelOpen.value = shouldOpenPanel;
+      if (filter === 'nearby' && !userLocation.value) {
+        handleLocateMe();
+      }
+    }, 215);
+    return;
+  }
+
+  if (isMobile) {
+    selectedPlaceId.value = null;
+  }
   activeFilter.value = filter;
-  isPanelOpen.value = filter !== 'all';
+  isPanelOpen.value = shouldOpenPanel;
   if (filter === 'nearby' && !userLocation.value) {
     handleLocateMe();
   }
 }
+
+onBeforeUnmount(clearPanelTransitionTimer);
 
 /** Requests browser geolocation and flies the map to the user's position. */
 function handleLocateMe() {
@@ -443,15 +527,16 @@ function handleResetView() {
 
 <template>
   <div class="fixed inset-0 flex h-dvh w-full overflow-hidden bg-base-200">
-    <!-- Left Icon Sidebar Rail -->
+    <!-- Left Icon Sidebar Rail (Desktop) / Bottom Nav Bar (Mobile) -->
     <MapSidebarRail
       :active-filter="activeFilter"
       :is-panel-open="isPanelOpen"
       :is-drop-pin-mode="isDropPinMode"
       :saved-count="savedCount"
-      @toggle-panel="isPanelOpen = !isPanelOpen"
+      @toggle-panel="handleTogglePanel"
       @toggle-drop-pin="handleToggleDropPin"
       @select-filter="selectFilter"
+      @open-mobile-menu="handleOpenMobileMenu"
     />
 
     <!-- Full-Bleed Map Area (No Header) -->
@@ -644,7 +729,7 @@ function handleResetView() {
 
       <!-- Bottom-Left: Map Layer Switcher -->
       <div
-        class="pointer-events-none absolute bottom-4 left-3 z-10 transition-transform duration-250 ease-out sm:bottom-8 sm:left-6"
+        class="pointer-events-none absolute bottom-20 left-3 z-10 transition-transform duration-250 ease-out sm:bottom-8 sm:left-6"
         :class="isPanelOpen ? 'sm:translate-x-80 md:translate-x-92' : 'translate-x-0'"
       >
         <MapLayerSwitcher
@@ -655,7 +740,7 @@ function handleResetView() {
       </div>
 
       <!-- Bottom-Right: Map Controls -->
-      <div class="pointer-events-none absolute bottom-4 right-3 z-10 sm:bottom-8 sm:right-6">
+      <div class="pointer-events-none absolute right-3 bottom-20 z-10 sm:right-6 sm:bottom-8">
         <MapControls
           :bearing="mapBearing"
           :zoom="mapZoom"
@@ -667,6 +752,33 @@ function handleResetView() {
           @reset-view="handleResetView"
         />
       </div>
+
+      <!-- Mobile Resizable Spot Detail Bottom Sheet (< sm) -->
+      <UiBottomSheet
+        :is-open="Boolean(effectiveSelectedPlace)"
+        :snap-points="[40, 68, 86]"
+        :initial-snap="0"
+        :show-backdrop="false"
+        z-index-class="z-30"
+        @close="selectedPlaceId = null"
+      >
+        <div
+          v-if="effectiveSelectedPlace"
+          class="scrollbar-thin flex-1 overflow-y-auto overscroll-y-contain"
+        >
+          <MapSpotDetailCard
+            :spot="effectiveSelectedPlace"
+            :category="selectedPlaceCategory"
+            :selected-tags="selectedTags"
+            sheet-mode
+            @close="selectedPlaceId = null"
+            @toggle-save="handleToggleSave"
+            @toggle-tag="toggleTagFilter"
+            @edit-spot="handleOpenEdit"
+            @remove-spot="handleRemoveSpot"
+          />
+        </div>
+      </UiBottomSheet>
 
       <!-- Add / Edit Place Modal -->
       <MapPlaceFormModal

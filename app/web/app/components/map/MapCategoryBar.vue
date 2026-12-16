@@ -84,7 +84,7 @@ watch(
     <div class="pointer-events-auto flex w-fit max-w-full items-center gap-2 py-1">
       <!-- Bounded Scrollable Category Rail -->
       <div
-        class="relative flex min-w-0 max-w-[calc(100vw-10rem)] items-center"
+        class="relative flex min-w-0 max-w-[calc(100vw-6.5rem)] items-center"
         :class="
           isPanelOpen
             ? 'sm:max-w-md md:max-w-xl lg:max-w-2xl xl:max-w-3xl'

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { locale } = useI18n();
+const config = useRuntimeConfig();
 
 useHead({
   htmlAttrs: {
@@ -14,5 +15,5 @@ useHead({
     <NuxtPage />
   </NuxtLayout>
   <UiToastContainer />
-  <UiQueryDebugBar />
+  <UiQueryDebugBar v-if="config.public.queryDebug" />
 </template>

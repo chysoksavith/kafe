@@ -4,7 +4,7 @@ export const useApi = () => {
   const token = useCookie<string | null>('kafe_token');
   const toast = useToast();
   const { t } = useI18n();
-  const queryDebug = import.meta.dev ? useQueryDebug() : null;
+  const queryDebug = import.meta.dev && config.public.queryDebug ? useQueryDebug() : null;
 
   return $fetch.create({
     baseURL: config.public.apiBase,

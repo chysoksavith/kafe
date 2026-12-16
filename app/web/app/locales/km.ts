@@ -33,6 +33,7 @@ export const km = {
     selectAll: 'ជ្រើសរើសទាំងអស់',
     clear: 'សម្អាត',
     language: 'ភាសា',
+    more: 'បន្ថែម',
     rateLimited: 'សំណើច្រើនពេក។ សូមរង់ចាំបន្តិច ហើយព្យាយាមម្តងទៀត។',
     rateLimitedWithRetry: 'សំណើច្រើនពេក។ សូមព្យាយាមម្តងទៀតក្នុងរយៈពេល {seconds} វិនាទី។',
   },

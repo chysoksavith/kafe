@@ -91,3 +91,87 @@ html[lang="km"] body {
 .kafe-map-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
   border-left-color: rgba(255, 255, 255, 0.96);
 }
+
+/* On mobile, spot details render inside a native-feel resizable BottomSheet instead of a floating popup */
+@media (max-width: 639px) {
+  .kafe-map-popup {
+    display: none !important;
+  }
+}
+
+/* Native-feel bottom sheet & backdrop transitions (guaranteed timing, never clobbered) */
+.kafe-sheet-enter-active {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease-out;
+}
+
+.kafe-sheet-leave-active {
+  transition:
+    transform 200ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 180ms ease-in;
+}
+
+.kafe-sheet-enter-from,
+.kafe-sheet-leave-to {
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+}
+
+.kafe-sheet-enter-to,
+.kafe-sheet-leave-from {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+@media (min-width: 640px) {
+  .kafe-drawer-enter-active {
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease-out;
+  }
+
+  .kafe-drawer-leave-active {
+    transition:
+      transform 200ms cubic-bezier(0.4, 0, 1, 1),
+      opacity 160ms ease-in;
+  }
+
+  .kafe-drawer-enter-from,
+  .kafe-drawer-leave-to {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+
+  .kafe-drawer-enter-to,
+  .kafe-drawer-leave-from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .kafe-drawer-enter-active {
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease-out;
+  }
+
+  .kafe-drawer-leave-active {
+    transition:
+      transform 200ms cubic-bezier(0.4, 0, 1, 1),
+      opacity 180ms ease-in;
+  }
+
+  .kafe-drawer-enter-from,
+  .kafe-drawer-leave-to {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+  }
+
+  .kafe-drawer-enter-to,
+  .kafe-drawer-leave-from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}

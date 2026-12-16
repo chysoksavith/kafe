@@ -18,6 +18,7 @@ const props = defineProps<{
   spot: Place;
   category?: CategoryItem | null;
   selectedTags?: PlaceTagSlug[];
+  sheetMode?: boolean;
 }>();
 
 const activeImageIndex = ref(0);
@@ -146,7 +147,11 @@ async function handleCopyLink() {
 
 <template>
   <div
-    class="w-80 max-w-[calc(100vw-3rem)] rounded-2xl border border-base-300/80 bg-base-100/95 p-3.5 shadow-xl shadow-black/15 backdrop-blur-md"
+    :class="
+      sheetMode
+        ? 'w-full px-4 pt-0.5 pb-4'
+        : 'w-80 max-w-[calc(100vw-3rem)] rounded-2xl border border-base-300/80 bg-base-100/95 p-3.5 shadow-xl shadow-black/15 backdrop-blur-md'
+    "
   >
     <div class="flex items-start justify-between gap-2">
       <div class="flex items-center gap-2.5">

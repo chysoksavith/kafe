@@ -207,6 +207,36 @@ const hasAnyFilter = computed(
   () => Boolean(props.searchQuery.trim()) || hasCategoryOrTagFilters.value,
 );
 
+const isMobileViewport = ref(false);
+
+/** Syncs mobile viewport state so bottom-sheet drag styles apply only below sm breakpoint. */
+function syncViewportMode() {
+  if (import.meta.client) {
+    isMobileViewport.value = window.innerWidth < 640;
+  }
+}
+
+onMounted(() => {
+  syncViewportMode();
+  window.addEventListener('resize', syncViewportMode, { passive: true });
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncViewportMode);
+});
+
+const {
+  sheetStyle: mobileSheetStyle,
+  onHandlePointerDown,
+  onHandlePointerMove,
+  onHandlePointerUp,
+} = useBottomSheet({
+  isOpen: toRef(props, 'isOpen'),
+  snapPoints: ref([42, 72, 86]),
+  initialSnap: 1,
+  onClose: () => emit('close'),
+});
+
 /** Formats a kilometer distance into meters or kilometers for display. */
 function formatDistance(distanceKm: number): string {
   if (distanceKm < 1) {
@@ -228,24 +258,28 @@ function formatDistance(distanceKm: number): string {
   >
     <div
       v-if="isOpen"
-      class="fixed inset-y-0 left-14 right-0 z-20 bg-black/25 backdrop-blur-[1px] sm:hidden"
+      class="fixed inset-0 bottom-16 z-20 bg-black/25 backdrop-blur-[1px] sm:hidden"
       @click="emit('close')"
     />
   </Transition>
 
-  <!-- GPU-Accelerated Overlay Drawer (never resizes the MapLibre canvas) -->
-  <Transition
-    enter-active-class="transition-[transform,opacity] duration-250 ease-out will-change-transform"
-    enter-from-class="-translate-x-full opacity-0"
-    enter-to-class="translate-x-0 opacity-100"
-    leave-active-class="transition-[transform,opacity] duration-200 ease-in will-change-transform"
-    leave-from-class="translate-x-0 opacity-100"
-    leave-to-class="-translate-x-full opacity-0"
-  >
+  <!-- GPU-Accelerated Overlay Drawer (resizable bottom sheet on mobile, left panel on desktop) -->
+  <Transition name="kafe-drawer">
     <aside
       v-if="isOpen"
-      class="absolute inset-y-0 left-0 z-20 flex h-full w-full max-w-sm flex-col border-r border-base-300/80 bg-base-100 shadow-xl sm:w-80 md:w-92"
+      class="fixed inset-x-0 bottom-16 z-30 flex w-full flex-col overflow-hidden rounded-t-3xl border-t border-base-300/80 bg-base-100 shadow-2xl will-change-transform sm:absolute sm:inset-y-0 sm:right-auto sm:bottom-0 sm:left-0 sm:h-full sm:w-80 sm:rounded-none sm:border-t-0 sm:border-r sm:shadow-xl md:w-92"
+      :style="isMobileViewport ? mobileSheetStyle : undefined"
     >
+      <!-- Mobile Draggable Grab Handle -->
+      <div
+        class="flex shrink-0 touch-none select-none items-center justify-center py-3 cursor-grab active:cursor-grabbing sm:hidden"
+        @pointerdown="onHandlePointerDown"
+        @pointermove="onHandlePointerMove"
+        @pointerup="onHandlePointerUp"
+        @pointercancel="onHandlePointerUp"
+      >
+        <span class="h-1.5 w-11 rounded-full bg-base-300" />
+      </div>
       <!-- Search Bar -->
       <div class="flex flex-col gap-3 border-b border-base-200 p-3.5">
         <div class="flex items-center gap-2">
